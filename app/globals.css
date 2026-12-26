@@ -4,17 +4,13 @@
 
 :root {
   color-scheme: light;
-  --sky: #dff2ff;
-  --sky-strong: #b9e2fb;
-  --sky-deep: #397da8;
-  --milk: #fffdf8;
-  --white: #ffffff;
-  --gold: #d8b86a;
-  --gold-soft: #f4e8c8;
-  --ink: #243746;
-  --muted: #718493;
-  --line: #e3edf3;
-  --paper: #f7fbfe;
+  --brand-wine: #7F011F;
+  --light-sand: #F5EBD0;
+  --deep-espresso: #30211D;
+  --antique-gold: #C49A55;
+  --milk-white: #FFFDF8;
+  --line: #E7DCC4;
+  --muted: #75645B;
 }
 
 * { box-sizing: border-box; }
@@ -32,23 +28,19 @@ button, input { font: inherit; }
 .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
 .eyebrow { color: var(--sky-deep); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .section-space { padding: 88px 0; }
-.grid-pattern {
-  background-image: linear-gradient(rgba(255,255,255,.38) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.38) 1px, transparent 1px);
-  background-size: 42px 42px;
-}
 
 .auth-input {
   display: block;
   width: 100%;
-  border: 1px solid #dce9f1;
+  border: 1px solid #E7DCC4;
   border-radius: 14px;
   background: #fff;
   padding: 14px 16px;
-  color: #243746;
+  color: #30211D;
   outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
 .auth-input:focus {
-  border-color: #83c4e9;
-  box-shadow: 0 0 0 3px rgba(131,196,233,.2);
+  border-color: #C49A55;
+  box-shadow: 0 0 0 3px rgba(196,154,85,.2);
 }
