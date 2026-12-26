@@ -57,6 +57,7 @@ export default async function DashboardPage() {
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["Discover opportunities", "Explore tasks, freelance projects and jobs.", "/opportunities"],
+            ["Business workspace", "Request business access and publish opportunities.", "/business"],
             ["Marketplace", "Find products, digital goods and services.", "/marketplace"],
             ["Complete your profile", "Add your public details and preferences.", "/account"]
           ].map(([title, description, href]) => (
