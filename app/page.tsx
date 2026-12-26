@@ -33,8 +33,8 @@ export default function Home() {
             <a href="#businesses" className="hover:text-[#a36c13]">For businesses</a>
           </nav>
           <div className="flex items-center gap-3">
-            <a href="#get-started" className="hidden text-sm font-bold sm:block">Log in</a>
-            <a href="#get-started" className="rounded-full bg-[#D99A28] px-5 py-3 text-sm font-extrabold text-[#211608] transition hover:bg-[#F3CE7D]">Get started <span aria-hidden="true">→</span></a>
+            <a href="/login" className="hidden text-sm font-bold sm:block">Log in</a>
+            <a href="/register" className="rounded-full bg-[#D99A28] px-5 py-3 text-sm font-extrabold text-[#211608] transition hover:bg-[#F3CE7D]">Get started <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </header>
