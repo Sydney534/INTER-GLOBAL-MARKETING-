@@ -99,23 +99,23 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
               aria-haspopup="listbox"
               aria-expanded={accountMenuOpen}
               onClick={() => setAccountMenuOpen((open) => !open)}
-              className="group flex w-full items-center gap-3 rounded-2xl border border-[#e4d5c1] bg-white px-4 py-3.5 text-left shadow-sm transition hover:border-[#b27a1a] hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#D99A28]/15"
+              className="group flex w-full items-center gap-3 rounded-2xl border border-[#dce9f1] bg-white px-4 py-3.5 text-left shadow-sm transition hover:border-[#b27a1a] hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#d8b86a]/15"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff4df] text-[#80540e]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf6fd] text-[#397da8]">
                 <selectedAccount.icon size={20} strokeWidth={1.8} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#211608]">{selectedAccount.label}</span>
-                <span className="mt-0.5 block text-xs text-[#806e57]">Choose your primary account type</span>
+                <span className="block text-sm font-bold text-[#243746]">{selectedAccount.label}</span>
+                <span className="mt-0.5 block text-xs text-[#718493]">Choose your primary account type</span>
               </span>
-              <ChevronDown size={19} className={`shrink-0 text-[#80540e] transition-transform ${accountMenuOpen ? "rotate-180" : ""}`} />
+              <ChevronDown size={19} className={`shrink-0 text-[#397da8] transition-transform ${accountMenuOpen ? "rotate-180" : ""}`} />
             </button>
 
             {accountMenuOpen && (
               <div
                 role="listbox"
                 aria-labelledby="account-type-label"
-                className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-[#e7d7c0] bg-[#fffdf9] p-2 shadow-[0_18px_50px_rgba(33,22,8,0.18)]"
+                className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-[#e0edf4] bg-[#fffdf8] p-2 shadow-[0_18px_50px_rgba(33,22,8,0.18)]"
               >
                 <div className="px-3 pb-2 pt-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#967849]">Select account type</div>
                 {accountTypes.map((item) => {
@@ -131,22 +131,22 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
                         setAccountType(item.value);
                         setAccountMenuOpen(false);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${selected ? "bg-[#fff1d4]" : "hover:bg-[#f8f1e8]"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${selected ? "bg-[#eaf6fd]" : "hover:bg-[#f4f9fc]"}`}
                     >
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-[#D99A28] text-[#211608]" : "bg-[#f4eee5] text-[#705018]"}`}>
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-[#d8b86a] text-[#243746]" : "bg-[#edf5fa] text-[#705018]"}`}>
                         <Icon size={19} strokeWidth={1.8} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-[#211608]">{item.label}</span>
-                        <span className="mt-0.5 block text-xs leading-5 text-[#806e57]">{item.description}</span>
+                        <span className="block text-sm font-bold text-[#243746]">{item.label}</span>
+                        <span className="mt-0.5 block text-xs leading-5 text-[#718493]">{item.description}</span>
                       </span>
-                      {selected && <Check size={18} className="shrink-0 text-[#80540e]" />}
+                      {selected && <Check size={18} className="shrink-0 text-[#397da8]" />}
                     </button>
                   );
                 })}
               </div>
             )}
-            <p className="mt-2 text-xs leading-5 text-[#806e57]">You can start with one account type. Additional role access will be managed by platform membership rules.</p>
+            <p className="mt-2 text-xs leading-5 text-[#718493]">You can start with one account type. Additional role access will be managed by platform membership rules.</p>
           </div>
         </>
       )}
@@ -162,15 +162,15 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
       </div>
 
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {message && <p role="status" className="rounded-xl border border-[#e8d4a9] bg-[#fff5df] p-3 text-sm text-[#624713]">{message}</p>}
+      {message && <p role="status" className="rounded-xl border border-[#e5edf2] bg-[#f2f8fc] p-3 text-sm text-[#526d7c]">{message}</p>}
 
-      <button disabled={busy} className="w-full rounded-full bg-[#D99A28] px-6 py-4 font-extrabold text-[#211608] transition hover:bg-[#F3CE7D] disabled:cursor-not-allowed disabled:opacity-60">
+      <button disabled={busy} className="w-full rounded-full bg-[#d8b86a] px-6 py-4 font-extrabold text-[#243746] transition hover:bg-[#f4e8c8] disabled:cursor-not-allowed disabled:opacity-60">
         {busy ? "Please wait..." : isRegister ? "Create account" : "Log in"}
       </button>
 
-      <p className="text-center text-sm text-[#806e57]">
+      <p className="text-center text-sm text-[#718493]">
         {isRegister ? "Already have an account? " : "New to IGM? "}
-        <Link className="font-extrabold text-[#80540e] underline underline-offset-4" href={isRegister ? "/login" : "/register"}>
+        <Link className="font-extrabold text-[#397da8] underline underline-offset-4" href={isRegister ? "/login" : "/register"}>
           {isRegister ? "Log in" : "Create an account"}
         </Link>
       </p>
