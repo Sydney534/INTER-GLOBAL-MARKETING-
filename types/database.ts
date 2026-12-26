@@ -244,13 +244,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "opportunity_applications_applicant_user_id_fkey"
-            columns: ["applicant_user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "opportunity_applications_listing_id_fkey"
             columns: ["listing_id"]
             isOneToOne: false
