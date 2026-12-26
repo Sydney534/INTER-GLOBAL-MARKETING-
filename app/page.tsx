@@ -8,7 +8,7 @@ const departments = [
   { icon: ShoppingBag, title: "Global marketplace", text: "Discover physical products, digital goods and services from independent sellers." },
   { icon: Handshake, title: "Business connections", text: "Find suppliers, partners, service providers and new ways to collaborate." },
   { icon: GraduationCap, title: "Skills & learning", text: "Build practical skills through learning resources and expert-led services." },
-  { icon: ChartNoAxesCombined, title: "Grow your business", text: "Reach customers, promote your services and manage business opportunities." },
+  { icon: TrendingUp, title: "Grow your business", text: "Reach customers, promote your services and manage business opportunities." },
   { icon: Users, title: "Creator network", text: "Connect creators with brands for transparent, professional partnerships." }
 ];
 
