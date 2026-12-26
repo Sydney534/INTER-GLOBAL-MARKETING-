@@ -23,9 +23,10 @@ export default async function DashboardPage() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
 
-  const [{ data: profile }, { data: roles }] = await Promise.all([
+  const [{ data: profile }, { data: roles }, { data: ownerRecord }] = await Promise.all([
     supabase.from("profiles").select("full_name, username, preferred_currency").eq("id", user.id).maybeSingle(),
-    supabase.from("user_roles").select("role, status").eq("user_id", user.id).eq("status", "active")
+    supabase.from("user_roles").select("role, status").eq("user_id", user.id).eq("status", "active"),
+    supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle()
   ]);
 
   const displayName = profile?.full_name || user.email?.split("@")[0] || "Member";
@@ -53,6 +54,15 @@ export default async function DashboardPage() {
             )) : <span className="rounded-full bg-[#FFFDF8] px-4 py-2 text-sm font-bold text-[#30211D]">Individual member</span>}
           </div>
         </section>
+
+        {ownerRecord && (
+          <section className="mt-6">
+            <Link href="/owner" className="flex items-center justify-between rounded-2xl border border-[#D9C69D] bg-[#30211D] p-5 transition hover:border-[#D99A28]">
+              <div><p className="text-xs font-extrabold uppercase tracking-wider text-[#F3CE7D]">Founder access</p><h2 className="mt-1 font-extrabold text-white">Open Owner Control Centre</h2><p className="mt-1 text-sm text-[#E8DCCB]">Platform oversight and administrator authority.</p></div>
+              <span className="text-xl text-[#F3CE7D]">→</span>
+            </Link>
+          </section>
+        )}
 
         {roles?.some((item) => item.role === "admin" && item.status === "active") && (
           <section className="mt-6">
