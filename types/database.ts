@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      platform_owners: {
+        Row: { user_id: string; created_at: string; note: string }
+        Insert: { user_id: string; created_at?: string; note?: string }
+        Update: { user_id?: string; created_at?: string; note?: string }
+        Relationships: []
+      }
       business_members: {
         Row: {
           business_id: string
