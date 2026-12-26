@@ -31,3 +31,19 @@ button, input { font: inherit; }
   background-image: linear-gradient(rgba(243,206,125,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(243,206,125,.08) 1px, transparent 1px);
   background-size: 42px 42px;
 }
+
+.auth-input {
+  display: block;
+  width: 100%;
+  border: 1px solid #e4d5c1;
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px 16px;
+  color: #211608;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.auth-input:focus {
+  border-color: #b27a1a;
+  box-shadow: 0 0 0 3px rgba(217,154,40,.16);
+}
