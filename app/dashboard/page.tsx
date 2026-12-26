@@ -54,6 +54,15 @@ export default async function DashboardPage() {
           </div>
         </section>
 
+        {roles?.some((item) => item.role === "admin" && item.status === "active") && (
+          <section className="mt-6">
+            <Link href="/admin" className="flex items-center justify-between rounded-2xl border border-[#D9C69D] bg-white p-5 transition hover:border-[#7F011F]">
+              <div><p className="text-xs font-extrabold uppercase tracking-wider text-[#7F011F]">Administration</p><h2 className="mt-1 font-extrabold text-[#30211D]">Open admin review centre</h2><p className="mt-1 text-sm text-[#75645B]">Review account requests and marketplace submissions.</p></div>
+              <span className="text-xl text-[#7F011F]">→</span>
+            </Link>
+          </section>
+        )}
+
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["Discover opportunities", "Explore tasks, freelance projects and jobs.", "/opportunities"],
