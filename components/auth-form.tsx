@@ -54,7 +54,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+            emailRedirectTo: "https://inter-global-marketing.onrender.com/auth/callback?next=/dashboard",
             data: {
               full_name: name.trim(),
               requested_account_type: accountType
