@@ -8,12 +8,12 @@ export default async function DashboardPage() {
 
   if (!configured) {
     return (
-      <main className="min-h-screen bg-[#f7fbfe] px-6 py-20">
-        <div className="mx-auto max-w-xl rounded-3xl border border-[#e0edf4] bg-white p-8">
-          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#397da8]">Member area</p>
+      <main className="min-h-screen bg-[#F5EBD0] px-6 py-20">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#E7DCC4] bg-white p-8">
+          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">Member area</p>
           <h1 className="mt-3 text-3xl font-black">Dashboard foundation</h1>
-          <p className="mt-4 leading-7 text-[#718493]">The dashboard route is ready. Add the IGM Supabase environment variables to your hosting environment to enable accounts and private member data.</p>
-          <Link href="/register" className="mt-7 inline-flex rounded-full bg-[#d8b86a] px-6 py-3 font-extrabold text-[#243746]">Create an account</Link>
+          <p className="mt-4 leading-7 text-[#75645B]">The dashboard route is ready. Add the IGM Supabase environment variables to your hosting environment to enable accounts and private member data.</p>
+          <Link href="/register" className="mt-7 inline-flex rounded-full bg-[#7F011F] px-6 py-3 font-extrabold text-[#30211D]">Create an account</Link>
         </div>
       </main>
     );
@@ -32,25 +32,25 @@ export default async function DashboardPage() {
   const activeRoles = (roles ?? []).map((item) => item.role.replaceAll("_", " "));
 
   return (
-    <main className="min-h-screen bg-[#f7fbfe] px-6 py-12 md:py-20">
+    <main className="min-h-screen bg-[#F5EBD0] px-6 py-12 md:py-20">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#397da8]">IGM member area</p>
+            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">IGM member area</p>
             <h1 className="mt-3 text-3xl font-black md:text-4xl">Welcome, {displayName}</h1>
-            <p className="mt-2 text-sm text-[#718493]">{user.email}</p>
+            <p className="mt-2 text-sm text-[#75645B]">{user.email}</p>
           </div>
           <SignOutButton />
         </div>
 
-        <section className="mt-10 rounded-3xl border border-[#e0edf4] bg-white p-7 md:p-9">
-          <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#397da8]">Your account</p>
+        <section className="mt-10 rounded-3xl border border-[#E7DCC4] bg-white p-7 md:p-9">
+          <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#7F011F]">Your account</p>
           <h2 className="mt-3 text-xl font-extrabold">Your IGM account is connected</h2>
-          <p className="mt-2 leading-7 text-[#718493]">Your profile and approved account roles are being read from the IGM database.</p>
+          <p className="mt-2 leading-7 text-[#75645B]">Your profile and approved account roles are being read from the IGM database.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {activeRoles.length ? activeRoles.map((role) => (
-              <span key={role} className="rounded-full bg-[#eaf6fd] px-4 py-2 text-sm font-bold capitalize text-[#526d7c]">{role}</span>
-            )) : <span className="rounded-full bg-[#eaf6fd] px-4 py-2 text-sm font-bold text-[#526d7c]">Individual member</span>}
+              <span key={role} className="rounded-full bg-[#FFFDF8] px-4 py-2 text-sm font-bold capitalize text-[#30211D]">{role}</span>
+            )) : <span className="rounded-full bg-[#FFFDF8] px-4 py-2 text-sm font-bold text-[#30211D]">Individual member</span>}
           </div>
         </section>
 
@@ -60,9 +60,9 @@ export default async function DashboardPage() {
             ["Marketplace", "Find products, digital goods and services.", "/marketplace"],
             ["Complete your profile", "Add your public details and preferences.", "/account"]
           ].map(([title, description, href]) => (
-            <Link key={title} href={href} className="rounded-2xl border border-[#e0edf4] bg-white p-6 transition hover:border-[#d8b86a]">
+            <Link key={title} href={href} className="rounded-2xl border border-[#E7DCC4] bg-white p-6 transition hover:border-[#7F011F]">
               <h3 className="font-extrabold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#718493]">{description}</p>
+              <p className="mt-2 text-sm leading-6 text-[#75645B]">{description}</p>
             </Link>
           ))}
         </section>
