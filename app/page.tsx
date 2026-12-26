@@ -1,5 +1,5 @@
 import {
-  ArrowRight, BriefcaseBusiness, ChartNoAxesCombined, GraduationCap,
+  ArrowRight, BriefcaseBusiness, TrendingUp, GraduationCap,
   Handshake, ShoppingBag, Sparkles, Globe2, ShieldCheck, Users
 } from "lucide-react";
 
