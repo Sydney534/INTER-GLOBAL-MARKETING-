@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-const types = ["freelance_project", "paid_task", "job", "business_opportunity"];
+const types: ("product" | "digital_product" | "service" | "freelance_project" | "paid_task" | "job" | "business_opportunity")[] = ["freelance_project", "paid_task", "job", "business_opportunity"];
 
 const labels: Record<string, string> = {
   freelance_project: "Freelance project",
