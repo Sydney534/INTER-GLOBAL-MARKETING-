@@ -1,16 +1,72 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import SignOutButton from "@/components/sign-out-button";
 
 export default async function DashboardPage() {
   const configured = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!configured) return <main className="min-h-screen bg-[#fffaf5] px-6 py-20"><div className="mx-auto max-w-xl rounded-3xl border border-[#eadcc9] bg-white p-8"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#80540e]">Member area</p><h1 className="mt-3 text-3xl font-black">Dashboard foundation</h1><p className="mt-4 leading-7 text-[#806e57]">The dashboard route is ready. Connect IGM to its own Supabase project to enable verified accounts and private member data.</p><Link href="/register" className="mt-7 inline-flex rounded-full bg-[#D99A28] px-6 py-3 font-extrabold text-[#211608]">Create an account</Link></div></main>;
+
+  if (!configured) {
+    return (
+      <main className="min-h-screen bg-[#fffaf5] px-6 py-20">
+        <div className="mx-auto max-w-xl rounded-3xl border border-[#eadcc9] bg-white p-8">
+          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#80540e]">Member area</p>
+          <h1 className="mt-3 text-3xl font-black">Dashboard foundation</h1>
+          <p className="mt-4 leading-7 text-[#806e57]">The dashboard route is ready. Add the IGM Supabase environment variables to your hosting environment to enable accounts and private member data.</p>
+          <Link href="/register" className="mt-7 inline-flex rounded-full bg-[#D99A28] px-6 py-3 font-extrabold text-[#211608]">Create an account</Link>
+        </div>
+      </main>
+    );
+  }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-  if (error || !data?.claims) redirect("/login");
-  const claims = data.claims as Record<string, unknown>;
-  const email = typeof claims.email === "string" ? claims.email : "Member";
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) redirect("/login");
 
-  return <main className="min-h-screen bg-[#fffaf5] px-6 py-20"><div className="mx-auto max-w-4xl"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#80540e]">IGM member area</p><h1 className="mt-3 text-4xl font-black">Welcome to your dashboard</h1><p className="mt-3 text-[#806e57]">Signed in as {email}</p><div className="mt-10 rounded-3xl border border-[#eadcc9] bg-white p-8"><h2 className="text-xl font-extrabold">Your account is connected</h2><p className="mt-3 leading-7 text-[#806e57]">This is the secure starting point. Member tools, opportunities, orders and account settings will be added in their respective modules.</p></div></div></main>;
+  const [{ data: profile }, { data: roles }] = await Promise.all([
+    supabase.from("profiles").select("full_name, username, preferred_currency").eq("id", user.id).maybeSingle(),
+    supabase.from("user_roles").select("role, status").eq("user_id", user.id).eq("status", "active")
+  ]);
+
+  const displayName = profile?.full_name || user.email?.split("@")[0] || "Member";
+  const activeRoles = (roles ?? []).map((item) => item.role.replaceAll("_", " "));
+
+  return (
+    <main className="min-h-screen bg-[#fffaf5] px-6 py-12 md:py-20">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#80540e]">IGM member area</p>
+            <h1 className="mt-3 text-3xl font-black md:text-4xl">Welcome, {displayName}</h1>
+            <p className="mt-2 text-sm text-[#806e57]">{user.email}</p>
+          </div>
+          <SignOutButton />
+        </div>
+
+        <section className="mt-10 rounded-3xl border border-[#eadcc9] bg-white p-7 md:p-9">
+          <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#80540e]">Your account</p>
+          <h2 className="mt-3 text-xl font-extrabold">Your IGM account is connected</h2>
+          <p className="mt-2 leading-7 text-[#806e57]">Your profile and approved account roles are being read from the IGM database.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {activeRoles.length ? activeRoles.map((role) => (
+              <span key={role} className="rounded-full bg-[#f6ead4] px-4 py-2 text-sm font-bold capitalize text-[#624713]">{role}</span>
+            )) : <span className="rounded-full bg-[#f6ead4] px-4 py-2 text-sm font-bold text-[#624713]">Individual member</span>}
+          </div>
+        </section>
+
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Discover opportunities", "Explore tasks, freelance projects and jobs.", "/opportunities"],
+            ["Marketplace", "Find products, digital goods and services.", "/marketplace"],
+            ["Complete your profile", "Add your public details and preferences.", "/account"]
+          ].map(([title, description, href]) => (
+            <Link key={title} href={href} className="rounded-2xl border border-[#eadcc9] bg-white p-6 transition hover:border-[#D99A28]">
+              <h3 className="font-extrabold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#806e57]">{description}</p>
+            </Link>
+          ))}
+        </section>
+      </div>
+    </main>
+  );
 }
