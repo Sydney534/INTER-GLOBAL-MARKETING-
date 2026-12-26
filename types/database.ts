@@ -208,6 +208,57 @@ export type Database = {
           },
         ]
       }
+      opportunity_applications: {
+        Row: {
+          applicant_user_id: string
+          created_at: string
+          currency: string | null
+          id: string
+          listing_id: string
+          message: string
+          proposed_amount: number | null
+          status: Database["public"]["Enums"]["igm_application_status"]
+          updated_at: string
+        }
+        Insert: {
+          applicant_user_id: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          listing_id: string
+          message: string
+          proposed_amount?: number | null
+          status?: Database["public"]["Enums"]["igm_application_status"]
+          updated_at?: string
+        }
+        Update: {
+          applicant_user_id?: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          listing_id?: string
+          message?: string
+          proposed_amount?: number | null
+          status?: Database["public"]["Enums"]["igm_application_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_applications_applicant_user_id_fkey"
+            columns: ["applicant_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_applications_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -337,6 +388,7 @@ export type Database = {
         | "paid_task"
         | "job"
         | "business_opportunity"
+      igm_application_status: "pending" | "reviewing" | "accepted" | "rejected" | "withdrawn" | "completed"
       igm_membership_status: "pending" | "active" | "suspended" | "rejected"
       igm_role:
         | "individual"
@@ -491,6 +543,7 @@ export const Constants = {
         "job",
         "business_opportunity",
       ],
+      igm_application_status: ["pending", "reviewing", "accepted", "rejected", "withdrawn", "completed"],
       igm_membership_status: ["pending", "active", "suspended", "rejected"],
       igm_role: [
         "individual",
