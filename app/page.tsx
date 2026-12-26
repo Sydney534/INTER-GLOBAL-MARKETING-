@@ -34,7 +34,7 @@ export default function Home() {
           </nav>
           <div className="flex items-center gap-3">
             <a href="/login" className="hidden text-sm font-bold sm:block">Log in</a>
-            <a href="/register" className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-extrabold text-[#30211D] transition hover:bg-[#C49A55]">Get started <span aria-hidden="true">→</span></a>
+            <a href="/register" className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#650018]">Get started <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </header>
@@ -68,7 +68,7 @@ export default function Home() {
             <div className="relative rounded-[30px] border border-[#E7DCC4] bg-white p-6 shadow-xl shadow-[#30211D]/5 sm:p-8">
               <div className="flex items-center justify-between border-b border-[#E7DCC4] pb-5">
                 <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#7F011F]">The global hub</p><p className="mt-1 text-lg font-extrabold">Explore what’s possible</p></div>
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#7F011F] text-[#30211D]"><Sparkles size={21} /></span>
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#C49A55] text-[#30211D]"><Sparkles size={21} /></span>
               </div>
               <div className="mt-5 space-y-3">
                 {[
