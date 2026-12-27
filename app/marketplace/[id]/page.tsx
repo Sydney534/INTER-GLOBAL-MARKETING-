@@ -37,9 +37,9 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
             <h2 className="text-lg font-extrabold">About this listing</h2>
             <p className="mt-3 whitespace-pre-wrap leading-8 text-slate-700">{listing.description || listing.summary || "The publisher has not added further details."}</p>
           </div>
-          <div className="mt-9 rounded-2xl bg-slate-50 p-5">
+          <div className="igm-stat-card mt-9">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Listed price</p>
-            <p className="mt-2 text-2xl font-black">{listing.price_amount === null ? "Contact the publisher for pricing" : `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}`}</p>
+            <p className="mt-3"><span className="igm-price">{listing.price_amount === null ? "Contact the publisher for pricing" : `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}`}</span></p>
           </div>
           <p className="mt-6 text-sm leading-6 text-slate-500">IGM is currently displaying approved listings. Secure checkout, messaging and order management will be enabled as the transaction system is built.</p>
         </article>
