@@ -106,7 +106,7 @@ export default async function DashboardPage() {
 
       <section className="mt-6 rounded-2xl border border-[#C49A55]/60 bg-[#fffaf0] p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">Your membership</p><h2 className="mt-1 text-xl font-black capitalize">{membership?.plan ?? "Free"} plan</h2><p className="mt-1 text-sm text-[#75645B]">{(membership?.plan ?? "free") === "free" ? "One active earning role and one business workspace." : "Your paid membership entitlements are active while your membership remains valid."}</p></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">Your membership</p><h2 className="mt-1 text-xl font-black capitalize">{ownerRecord ? "Platform owner" : (membership?.plan ?? "Free") + " plan"}</h2><p className="mt-1 text-sm text-[#75645B]">{ownerRecord ? "Unlimited platform-owner access." : (membership?.plan ?? "free") === "free" ? "One active earning role and one business workspace." : "Your paid membership entitlements are active while your membership remains valid."}</p></div>
           <Link href="/pricing" className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-extrabold text-white">View membership plans →</Link>
         </div>
         {(membership?.status === "past_due" || membership?.status === "expired" || membership?.status === "cancelled") && <p className="mt-3 text-xs font-semibold text-[#7F011F]">Your paid membership is not currently active. Free plan limits apply.</p>}
