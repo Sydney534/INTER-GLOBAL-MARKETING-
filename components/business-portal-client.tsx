@@ -96,10 +96,10 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
       <h2 className="text-2xl font-black text-[#30211D]">Set up your business profile</h2>
       <p className="mt-2 text-sm leading-6 text-[#75645B]">Your business profile identifies the organisation publishing opportunities. Verification may be required before listings are approved.</p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
-        <label className="text-sm font-bold">Business name<input required maxLength={100} value={businessName} onChange={e=>setBusinessName(e.target.value)} className="igm-select mt-2" /></label>
+        <label className="text-sm font-bold">Business name<input required maxLength={100} value={businessName} onChange={e=>setBusinessName(e.target.value)} className="auth-input mt-2" /></label>
         <label className="text-sm font-bold">Business type<select value={businessType} onChange={e=>setBusinessType(e.target.value)} className="igm-select mt-2"><option>Company</option><option>Small business</option><option>Startup</option><option>Non-profit</option><option>Independent organisation</option></select></label>
-        <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="igm-select mt-2" /></label>
-        <label className="text-sm font-bold">Website (optional)<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} className="igm-select mt-2" placeholder="https://example.com" /></label>
+        <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
+        <label className="text-sm font-bold">Website (optional)<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} className="auth-input mt-2" placeholder="https://example.com" /></label>
       </div>
       <button disabled={busy} className="mt-7 rounded-full bg-[#7F011F] px-6 py-3.5 font-extrabold text-white disabled:opacity-60">{busy ? "Creating..." : "Create business profile"}</button>
     </form> : <>
@@ -108,13 +108,13 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
         <h2 className="text-2xl font-black text-[#30211D]">Create an opportunity</h2>
         <p className="mt-2 text-sm leading-6 text-[#75645B]">Every submission enters review before becoming visible to members.</p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <label className="text-sm font-bold sm:col-span-2">Opportunity title<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} className="igm-select mt-2" /></label>
+          <label className="text-sm font-bold sm:col-span-2">Opportunity title<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} className="auth-input mt-2" /></label>
           <label className="text-sm font-bold">Opportunity type<select value={listingType} onChange={e=>setListingType(e.target.value as typeof listingType)} className="igm-select mt-2"><option value="freelance_project">Freelance project</option><option value="paid_task">Paid task</option><option value="job">Job</option><option value="business_opportunity">Business opportunity</option></select></label>
-          <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="igm-select mt-2" /></label>
-          <label className="text-sm font-bold">Compensation (optional)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="igm-select mt-2" placeholder="Amount" /></label>
+          <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
+          <label className="text-sm font-bold">Compensation (optional)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="auth-input mt-2" placeholder="Amount" /></label>
           <label className="text-sm font-bold">Currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="igm-select mt-2"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option><option>GHS</option><option>KES</option><option>ZAR</option></select></label>
-          <label className="text-sm font-bold sm:col-span-2">Short summary<textarea required maxLength={300} rows={3} value={summary} onChange={e=>setSummary(e.target.value)} className="igm-select mt-2" /></label>
-          <label className="text-sm font-bold sm:col-span-2">Full details<textarea required maxLength={8000} rows={7} value={description} onChange={e=>setDescription(e.target.value)} className="igm-select mt-2" placeholder="Include requirements, deliverables, timeline and selection criteria." /></label>
+          <label className="text-sm font-bold sm:col-span-2">Short summary<textarea required maxLength={300} rows={3} value={summary} onChange={e=>setSummary(e.target.value)} className="auth-input mt-2" /></label>
+          <label className="text-sm font-bold sm:col-span-2">Full details<textarea required maxLength={8000} rows={7} value={description} onChange={e=>setDescription(e.target.value)} className="auth-input mt-2" placeholder="Include requirements, deliverables, timeline and selection criteria." /></label>
         </div>
         <button disabled={busy} className="mt-7 rounded-full bg-[#7F011F] px-6 py-3.5 font-extrabold text-white disabled:opacity-60">{busy ? "Submitting..." : "Submit for review"}</button>
       </form>
