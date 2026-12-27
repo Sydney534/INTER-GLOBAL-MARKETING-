@@ -63,8 +63,7 @@ export default function MarketplaceActionsClient({ listingId, isSignedIn, listin
       <h2 className="mt-2 text-xl font-black text-[#30211D]">Request this {listingType==="service"?"service":"item"}</h2>
       <p className="mt-2 text-sm leading-6 text-[#75645B]">This sends a request to the seller. It does not charge you or confirm payment.</p>{trackInventory&&listingType==="product"&&stockQuantity!==null&&<p className="mt-2 text-xs font-bold text-[#7F011F]">{stockQuantity} unit(s) currently available. Stock is checked again when the seller processes your request.</p>}
       {isSignedIn ? <>
-        <label className="mt-4 block text-sm font-bold text-[#30211D]" htmlFor="order-quantity">Quantity</label>
-        <input id="order-quantity" className="auth-input mt-2" type="number" min="1" max="10000" required value={quantity} onChange={e=>setQuantity(e.target.value)} />
+        {listingType!=="service"&&<><label className="mt-4 block text-sm font-bold text-[#30211D]" htmlFor="order-quantity">Quantity</label><input id="order-quantity" className="auth-input mt-2" type="number" min="1" max="10000" required value={quantity} onChange={e=>setQuantity(e.target.value)} /></>}
         <label className="mt-3 block text-sm font-bold text-[#30211D]" htmlFor="order-note">Note to seller (optional)</label>
         <textarea id="order-note" className="auth-input mt-2 resize-y" rows={3} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)} placeholder="Add any useful details..." />
         <button disabled={busy!==null} className="mt-4 w-full rounded-xl border border-[#7F011F] bg-[#7F011F] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{busy==="order"?"Submitting...":"Submit purchase request"}</button>
