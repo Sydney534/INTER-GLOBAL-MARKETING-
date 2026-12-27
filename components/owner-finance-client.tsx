@@ -14,19 +14,19 @@ function money(amount:number,currency:string) {
 
 export default function OwnerFinanceClient({entries}:{entries:Entry[]}) {
   const posted=entries.filter(e=>e.status==="posted");
-  const pending=entries.filter(e=>e.status==="pending");
+  const reversed=entries.filter(e=>e.status==="reversed");
   const currencies=[...new Set(entries.map(e=>e.currency))];
   const groups=new Set(entries.map(e=>e.transaction_group_id)).size;
   return <section id="financial-centre" className="mt-8 rounded-3xl border border-[#E7DCC5] bg-white p-5 shadow-sm md:p-7">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-widest text-[#7F011F]">Finance and settlement</p>
         <h2 className="mt-1 text-2xl font-black text-[#30211D]">Owner Financial Centre</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#75665C]">Append-only financial ledger. Only verified backend payment events should create posted entries.</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#75665C]">Append-only financial ledger. Entries are posted only through balanced, verified backend events.</p>
       </div>
       <span className="rounded-full border border-[#E7DCC5] px-3 py-1 text-xs font-bold text-[#66564D]">Ledger foundation</span>
     </div>
     <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {[["Ledger entries",entries.length],["Transaction groups",groups],["Posted entries",posted.length],["Pending entries",pending.length]].map(([label,value])=>
+      {[["Ledger entries",entries.length],["Transaction groups",groups],["Posted entries",posted.length],["Reversed entries",reversed.length]].map(([label,value])=>
         <article key={label} className="rounded-2xl border border-[#E7DCC5] bg-[#FAF5EA] p-4"><p className="text-xs font-semibold text-[#75665C]">{label}</p><p className="mt-2 text-2xl font-black text-[#30211D]">{value}</p></article>)}
     </div>
     {currencies.length>0 && <p className="mt-4 text-xs text-[#75665C]">Currencies recorded: {currencies.join(", ")}. Different currencies are kept separate and are never added together.</p>}
@@ -50,7 +50,7 @@ export default function OwnerFinanceClient({entries}:{entries:Entry[]}) {
     <div className="mt-5 rounded-2xl bg-[#F8F2E5] p-4 text-sm leading-6 text-[#66564D]">
       <p className="font-bold text-[#30211D]">Commission calculation engine</p>
       <p className="mt-1">The database now includes a secure calculator that accepts a gross amount and an explicitly configured rate in basis points. No commission rate has been assumed or applied to existing orders.</p>
-      <p className="mt-1">No payment provider is connected yet. This screen does not collect money, initiate payouts, or represent pending orders as earnings.</p>
+      <p className="mt-1">No payment provider is connected yet. This screen does not collect money, initiate payouts, or represent purchase requests as earnings.</p>
     </div>
   </section>;
 }

@@ -456,6 +456,8 @@ export type Database = {
       }
     }
     Functions: {
+      post_igm_financial_transaction: { Args: { p_entries: Json }; Returns: string }
+      calculate_igm_commission: { Args: { p_gross_amount: number; p_rate_bps: number }; Returns: { platform_fee:number; seller_net:number }[] }
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
       create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
