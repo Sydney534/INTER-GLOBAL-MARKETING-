@@ -6,7 +6,7 @@ const types=[{value:"all",label:"All listings"},{value:"product",label:"Physical
 export default async function MarketplacePage({searchParams}:{searchParams:Promise<{q?:string;type?:string;category?:string}>}){
  const params=await searchParams;
  const query=(params.q??"").trim().slice(0,80);
- const selectedType=types.some(x=>x.value===params.type)?params.type!:"all";
+ const selectedType=(types.some(x=>x.value===params.type)?params.type!:"all") as "all"|"product"|"digital_product"|"service";
  const categoryId=params.category??"";
  const supabase=await createClient();
  let listingQuery=supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,country_code,created_at,category_id").in("listing_type",["product","digital_product","service"]).eq("status","active").order("created_at",{ascending:false}).limit(60);
