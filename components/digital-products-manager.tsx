@@ -61,6 +61,7 @@ export default function DigitalProductsManager({userId,initialListings,initialAs
    reset();router.refresh();
   }catch(err){
    if(newPath){try{await createClient().storage.from("igm-digital-products").remove([newPath]);}catch{}}
+   if(createdListingId){try{await createClient().from("marketplace_listings").delete().eq("id",createdListingId).eq("owner_user_id",userId);}catch{}}
    setError(err instanceof Error?err.message:"Unable to save the digital product.");
   }finally{setBusy(false);}
  }
