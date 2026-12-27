@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
 
@@ -50,7 +51,7 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
   }
 
   if (checking) return <div className="rounded-3xl border border-[#E7DCC4] bg-white p-6 text-sm text-[#75645B]">Checking your application status…</div>;
-  if (existingStatus) return <div className="rounded-3xl border border-[#E7DCC4] bg-white p-6"><h2 className="text-xl font-extrabold text-[#30211D]">You have already applied</h2><p className="mt-2 text-sm text-[#75645B]">Current status: <strong className="capitalize">{existingStatus.replaceAll("_"," ")}</strong></p><a href="/opportunities/applications" className="mt-4 inline-flex text-sm font-bold text-[#7F011F]">Track your application →</a></div>;
+  if (existingStatus) return <div className="rounded-3xl border border-[#E7DCC4] bg-white p-6"><h2 className="text-xl font-extrabold text-[#30211D]">You have already applied</h2><p className="mt-2 text-sm text-[#75645B]">Current status: <strong className="capitalize">{existingStatus.replaceAll("_"," ")}</strong></p><Link href="/opportunities/applications" className="mt-4 inline-flex text-sm font-bold text-[#7F011F]">Track your application →</Link></div>;
 
   return (
     <form onSubmit={submit} className="rounded-3xl border border-[#E7DCC4] bg-white p-6 shadow-sm">
