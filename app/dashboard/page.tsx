@@ -6,6 +6,7 @@ import SignOutButton from "@/components/sign-out-button";
 const shortcuts=[
  {title:"Find opportunities",description:"Browse paid tasks, freelance projects and jobs.",href:"/opportunities",tag:"Work"},
  {title:"Explore marketplace",description:"Discover physical products, digital goods and services.",href:"/marketplace",tag:"Trade"},
+ {title:"Individual seller workspace",description:"Request seller access and publish listings under your own member profile.",href:"/seller",tag:"Sell"},
  {title:"Orders and enquiries",description:"Track purchase requests and talk with buyers or sellers.",href:"/transactions",tag:"Marketplace"},
  {title:"Notifications",description:"See new messages and marketplace order updates.",href:"/notifications",tag:"Updates"},
  {title:"Business workspace",description:"Manage a business profile and submit opportunities.",href:"/business",tag:"Business"},
