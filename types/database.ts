@@ -154,6 +154,10 @@ export type Database = {
           owner_user_id: string
           price_amount: number | null
           published_at: string | null
+          sku: string | null
+          track_inventory: boolean
+          stock_quantity: number | null
+          storefront_featured: boolean
           slug: string
           status: Database["public"]["Enums"]["igm_listing_status"]
           summary: string | null
@@ -191,6 +195,10 @@ export type Database = {
           owner_user_id?: string
           price_amount?: number | null
           published_at?: string | null
+          sku?: string | null
+          track_inventory?: boolean
+          stock_quantity?: number | null
+          storefront_featured?: boolean
           slug?: string
           status?: Database["public"]["Enums"]["igm_listing_status"]
           summary?: string | null
@@ -416,6 +424,7 @@ export type Database = {
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
       create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
+      update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
       update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
     }
     Enums: {
