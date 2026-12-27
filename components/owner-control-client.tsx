@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import IGMSelect from "@/components/igm-select";
 
 type Profile = { id: string; full_name: string; username: string | null; created_at: string };
 type Admin = { id: string; user_id: string; status: string; granted_at: string | null; full_name: string };
@@ -48,10 +49,7 @@ export default function OwnerControlClient({ ownerId, profiles, admins }: { owne
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="mt-5 rounded-xl border border-[#E8CDBB] bg-[#FFF9F1] p-3 text-sm text-[#211608]">{notice}</p>}
       <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
-        <select value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} className="igm-select">
-          <option value="">Select a registered member</option>
-          {eligibleUsers.map((profile) => <option key={profile.id} value={profile.id}>{profile.full_name || "IGM member"}{profile.username ? " · @" + profile.username : ""} · {profile.id.slice(0, 8)}</option>)}
-        </select>
+        <IGMSelect ariaLabel="Select a registered member" value={selectedUser} onChange={setSelectedUser} placeholder="Select a registered member" options={eligibleUsers.map((profile) => ({value:profile.id,label:(profile.full_name || "IGM member")+(profile.username ? " · @"+profile.username : "")+" · "+profile.id.slice(0,8)}))} />
         <button onClick={grantAdmin} disabled={!selectedUser || !!busy} className="rounded-xl bg-[#D99A28] px-6 py-3 text-sm font-extrabold text-[#211608] disabled:opacity-50">{busy === selectedUser && selectedUser ? "Saving..." : "Grant administrator access"}</button>
       </div>
       <p className="mt-3 text-xs text-[#8A6B3E]">Only registered IGM accounts can be appointed. Your owner account cannot be downgraded here.</p>
