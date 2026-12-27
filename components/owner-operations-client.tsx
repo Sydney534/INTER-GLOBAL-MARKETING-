@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
 type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string };
 type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string | null; owner_user_id: string; created_at: string };
 type Application = { id: string; listing_id: string; applicant_user_id: string; status: string; created_at: string };
-type RoleRequest = { id: string; user_id: string; requested_role: string; status: string; created_at: string };
+type RoleRequest = { id: string; user_id: string; requested_role: string; status: string; note?: string | null; created_at: string };
 
 function date(value: string) {
   return new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -16,10 +18,41 @@ function shortId(value: string) { return value.slice(0, 8); }
 export default function OwnerOperationsClient({ members, businesses, listings, applications, requests }:{
   members: Member[]; businesses: Business[]; listings: Listing[]; applications: Application[]; requests: RoleRequest[];
 }) {
-  const [query, setQuery] = useState("");
+  const [roleRequests, setRoleRequests] = useState(requests);
+  const [busyRequest, setBusyRequest] = useState("");
+  const [requestMessage, setRequestMessage] = useState("");
+  const router = useRouter();
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
   const [businessStatus, setBusinessStatus] = useState("all");
+
+  async function reviewRoleRequest(item: RoleRequest, approve: boolean) {
+    setBusyRequest(item.id); setRequestMessage("");
+    try {
+      const supabase = createClient();
+      if (approve) {
+        const { error: grantError } = await supabase.from("user_roles").insert({
+          user_id: item.user_id,
+          role: item.requested_role as "individual" | "freelancer" | "seller" | "affiliate" | "business" | "creator",
+          status: "active",
+          granted_by: (await supabase.auth.getUser()).data.user?.id,
+          granted_at: new Date().toISOString()
+        });
+        if (grantError) throw grantError;
+      }
+      const { error } = await supabase.from("role_requests").update({
+        status: approve ? "active" : "rejected",
+        reviewed_by: (await supabase.auth.getUser()).data.user?.id,
+        reviewed_at: new Date().toISOString()
+      }).eq("id", item.id).eq("status", "pending");
+      if (error) throw error;
+      setRoleRequests(old => old.filter(x => x.id !== item.id));
+      setRequestMessage(approve ? "Role approved successfully." : "Role request rejected.");
+      router.refresh();
+    } catch (e) {
+      setRequestMessage(e instanceof Error ? e.message : "Unable to process this role request.");
+    } finally { setBusyRequest(""); }
+  }
 
   const filteredMembers = useMemo(() => {
     const q = memberQuery.trim().toLowerCase();
@@ -50,7 +83,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Listings awaiting review</p><p className="mt-2 text-2xl font-black text-slate-950">{listings.filter(x=>x.status==="pending_review").length}</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Unverified businesses</p><p className="mt-2 text-2xl font-black text-slate-950">{businesses.filter(x=>x.verification_status==="unverified").length}</p></article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Pending role requests</p><p className="mt-2 text-2xl font-black text-slate-950">{requests.filter(x=>x.status==="pending").length}</p></article>
+        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Pending role requests</p><p className="mt-2 text-2xl font-black text-slate-950">{roleRequests.filter(x=>x.status==="pending").length}</p></article>
       </div>
     </section>
 
@@ -77,7 +110,8 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
 
     <section id="requests" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
       <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Account permissions</p><h2 className="mt-1 text-2xl font-black text-slate-950">Role requests</h2><p className="mt-1 text-sm text-slate-500">Latest 100 requests for additional platform roles.</p>
-      <div className="mt-4 space-y-2">{requests.map(r=><article key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><div><p className="font-bold capitalize text-slate-900">{r.requested_role.replaceAll("_"," ")}</p><p className="mt-1 text-xs text-slate-500">Member {shortId(r.user_id)} · {date(r.created_at)}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{r.status}</span></article>)}{requests.length===0 && <p className="py-5 text-sm text-slate-500">No role requests have been submitted.</p>}</div>
+      {requestMessage && <p role="status" className="mt-4 rounded-xl border border-[#D9C69D] bg-[#F5EBD0] p-3 text-sm text-[#30211D]">{requestMessage}</p>}
+      <div className="mt-4 space-y-3">{roleRequests.map(r=><article key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-4"><div><p className="font-bold capitalize text-slate-900">{r.requested_role.replaceAll("_"," ")}</p><p className="mt-1 text-xs text-slate-500">Member {shortId(r.user_id)} · {date(r.created_at)}</p>{r.note && <p className="mt-2 max-w-xl text-sm text-slate-600">{r.note}</p>}<span className="mt-2 inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-bold capitalize text-amber-800">{r.status}</span></div>{r.status==="pending" && <div className="flex gap-2"><button disabled={!!busyRequest} onClick={()=>reviewRoleRequest(r,false)} className="rounded-full border border-[#7F011F]/20 px-4 py-2 text-sm font-bold text-[#7F011F] disabled:opacity-50">Reject</button><button disabled={!!busyRequest} onClick={()=>reviewRoleRequest(r,true)} className="rounded-full bg-[#7F011F] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busyRequest===r.id?"Saving...":"Approve"}</button></div>}</article>)}{roleRequests.length===0 && <p className="py-5 text-sm text-slate-500">No role requests have been submitted.</p>}</div>
     </section>
   </div>;
 }
