@@ -232,6 +232,12 @@ export type Database = {
         Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
         Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
       }
+      notifications: {
+        Row: { id:string; user_id:string; actor_user_id:string|null; notification_type:string; title:string; body:string; target_url:string; is_read:boolean; created_at:string }
+        Insert: { id?:string; user_id:string; actor_user_id?:string|null; notification_type:string; title:string; body:string; target_url?:string; is_read?:boolean; created_at?:string }
+        Update: { id?:string; user_id?:string; actor_user_id?:string|null; notification_type?:string; title?:string; body?:string; target_url?:string; is_read?:boolean; created_at?:string }
+        Relationships: []
+      }
       opportunity_applications: {
         Row: {
           applicant_user_id: string
