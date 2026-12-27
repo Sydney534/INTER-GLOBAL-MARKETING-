@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo,useState } from "react";
+import { useEffect,useMemo,useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -11,8 +11,8 @@ type Note={id:string;customer_user_id:string;note:string;updated_at:string};
 export default function SellerCustomersClient({customers,initialNotes}:{customers:Customer[];initialNotes:Note[]}){
  const [search,setSearch]=useState("");const [filter,setFilter]=useState<"all"|"repeat">("all");const [selected,setSelected]=useState<string|null>(customers[0]?.id??null);const [notes,setNotes]=useState(initialNotes);const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");const router=useRouter();
  const filtered=useMemo(()=>customers.filter(c=>(filter==="all"||c.completed_orders>=2)&&[c.full_name,c.username,c.country_code].some(v=>(v??"").toLowerCase().includes(search.trim().toLowerCase()))),[customers,filter,search]);
- const active=customers.find(c=>c.id===selected)??null;const activeNote=notes.find(n=>n.customer_user_id===selected);
- async function saveNote(){if(!active)return;const text=draft.trim();if(!text){setError("Write a note before saving.");return;}setBusy(true);setError("");setNotice("");try{const supabase=createClient();const {data,error}=await supabase.from("seller_customer_notes").upsert({seller_user_id:active?undefined:undefined,customer_user_id:active.id,note:text,updated_at:new Date().toISOString()},{onConflict:"seller_user_id,customer_user_id"});if(error)throw error;setNotice("Private customer note saved.");router.refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to save this note.");}finally{setBusy(false);}}
+ const active=customers.find(c=>c.id===selected)??null;const activeNote=notes.find(n=>n.customer_user_id===selected);\n useEffect(()=>{setDraft(activeNote?.note??"");},[selected,activeNote?.id,activeNote?.updated_at]);
+ async function saveNote(){if(!active)return;const text=draft.trim();if(!text){setError("Write a note before saving.");return;}setBusy(true);setError("");setNotice("");try{const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)throw new Error("Please sign in again.");const {data,error}=await supabase.from("seller_customer_notes").upsert({seller_user_id:user.id,customer_user_id:active.id,note:text,updated_at:new Date().toISOString()},{onConflict:"seller_user_id,customer_user_id"}).select("id,customer_user_id,note,updated_at").single();if(error)throw error;setNotes(old=>[...old.filter(n=>n.customer_user_id!==active.id),data]);setNotice("Private customer note saved.");router.refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to save this note.");}finally{setBusy(false);}}
  async function removeNote(){if(!active||!activeNote)return;setBusy(true);setError("");setNotice("");try{const supabase=createClient();const {error}=await supabase.from("seller_customer_notes").delete().eq("id",activeNote.id);if(error)throw error;setNotes(old=>old.filter(n=>n.id!==active.id));setDraft("");setNotice("Private note deleted.");router.refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to delete this note.");}finally{setBusy(false);}}
  function chooseCustomer(id:string){setSelected(id);setDraft(notes.find(n=>n.customer_user_id===id)?.note??"");setError("");setNotice("");}
  const repeatCount=customers.filter(c=>c.completed_orders>=2).length;
