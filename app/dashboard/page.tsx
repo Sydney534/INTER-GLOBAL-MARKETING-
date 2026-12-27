@@ -155,7 +155,19 @@ export default async function DashboardPage() {
 
           <section>
             <div className="flex items-end justify-between gap-3 border-b border-[#d8c9b2] pb-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">Business portfolio</p><h2 className="mt-2 text-2xl font-black tracking-tight">Your businesses</h2></div><Link href="/businesses" className="shrink-0 text-xs font-extrabold text-[#7F011F] hover:underline">Open portfolio ↗</Link></div>
-            {businesses?.length ? <div className="divide-y divide-[#d8c9b2]">{businesses.map(business => <div key={business.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="truncate text-sm font-bold">{business.name}</p><p className="mt-1 text-xs text-[#9a826e]">Added {formatDate(business.created_at)}</p></div><span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wide text-[#7F011F]">{business.verification_status.replaceAll("_", " ")}</span></div>)}</div> : <div className="py-5"><p className="text-sm font-semibold">Your business portfolio is ready when you are.</p><Link href="/businesses" className="mt-2 inline-block text-xs font-extrabold text-[#7F011F] hover:underline">Set up a business →</Link></div>}
+            {businesses?.length ? <div className="mt-4 grid gap-3">{businesses.map(business => {
+              const isVerified = business.verification_status === "verified";
+              return <article key={business.id} className={isVerified ? "rounded-2xl border-2 border-[#C49A55] bg-[#fffaf0] p-4 shadow-[0_6px_20px_rgba(196,154,85,0.16)] sm:p-5" : "rounded-2xl border border-[#d8c9b2] bg-[#fffaf0]/70 p-4 sm:p-5"}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0"><p className="break-words text-base font-extrabold text-[#30211D] sm:text-lg">{business.name}</p><p className="mt-1 text-xs text-[#9a826e]">Added {formatDate(business.created_at)}</p></div>
+                  {isVerified ? <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#C49A55] bg-[#F5EBD0] px-3 py-2 text-sm font-black text-[#76572e] sm:text-base">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 sm:h-6 sm:w-6"><circle cx="12" cy="12" r="10" fill="#C49A55"/><path d="m7 12.2 3.2 3.1L17.5 8" stroke="#30211D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    Verified
+                  </span> : <span className="shrink-0 rounded-full border border-[#d8c9b2] bg-[#F5EBD0] px-3 py-1.5 text-xs font-extrabold capitalize text-[#7F011F]">{business.verification_status.replaceAll("_", " ")}</span>}
+                </div>
+                {isVerified && <p className="mt-3 text-sm font-semibold text-[#76572e]">This business is verified by INTER GLOBAL MARKETING.</p>}
+              </article>;
+            })}</div> : <div className="py-5"><p className="text-sm font-semibold">Your business portfolio is ready when you are.</p><Link href="/businesses" className="mt-2 inline-block text-xs font-extrabold text-[#7F011F] hover:underline">Set up a business →</Link></div>}
           </section>
         </div>
       </section>
