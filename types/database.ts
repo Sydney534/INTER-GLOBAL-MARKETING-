@@ -262,6 +262,30 @@ export type Database = {
           },
         ]
       }
+      freelancer_profiles: {
+        Row: { user_id:string; headline:string; professional_summary:string; skills:string[]; categories:string[]; languages:string[]; hourly_rate:number|null; currency:string; availability_status:string; years_experience:number|null; is_published:boolean; created_at:string; updated_at:string }
+        Insert: { user_id:string; headline?:string; professional_summary?:string; skills?:string[]; categories?:string[]; languages?:string[]; hourly_rate?:number|null; currency?:string; availability_status?:string; years_experience?:number|null; is_published?:boolean; created_at?:string; updated_at?:string }
+        Update: { user_id?:string; headline?:string; professional_summary?:string; skills?:string[]; categories?:string[]; languages?:string[]; hourly_rate?:number|null; currency?:string; availability_status?:string; years_experience?:number|null; is_published?:boolean; created_at?:string; updated_at?:string }
+        Relationships: []
+      }
+      freelancer_portfolio_items: {
+        Row: { id:string; freelancer_user_id:string; title:string; description:string; category:string|null; project_url:string|null; completed_at:string|null; display_order:number; is_public:boolean; created_at:string; updated_at:string }
+        Insert: { id?:string; freelancer_user_id:string; title:string; description?:string; category?:string|null; project_url?:string|null; completed_at?:string|null; display_order?:number; is_public?:boolean; created_at?:string; updated_at?:string }
+        Update: { id?:string; freelancer_user_id?:string; title?:string; description?:string; category?:string|null; project_url?:string|null; completed_at?:string|null; display_order?:number; is_public?:boolean; created_at?:string; updated_at?:string }
+        Relationships: []
+      }
+      freelance_service_packages: {
+        Row: { id:string; listing_id:string; tier:string; package_name:string; description:string; price_amount:number; currency:string; delivery_days:number; revisions:number; features:string[]; is_active:boolean; created_at:string; updated_at:string }
+        Insert: { id?:string; listing_id:string; tier:string; package_name:string; description?:string; price_amount:number; currency?:string; delivery_days?:number; revisions?:number; features?:string[]; is_active?:boolean; created_at?:string; updated_at?:string }
+        Update: { id?:string; listing_id?:string; tier?:string; package_name?:string; description?:string; price_amount?:number; currency?:string; delivery_days?:number; revisions?:number; features?:string[]; is_active?:boolean; created_at?:string; updated_at?:string }
+        Relationships: [{ foreignKeyName:"freelance_service_packages_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
+      freelance_project_updates: {
+        Row: { id:string; order_id:string; sender_user_id:string; update_type:string; content:string; attachment_url:string|null; created_at:string }
+        Insert: { id?:string; order_id:string; sender_user_id:string; update_type?:string; content:string; attachment_url?:string|null; created_at?:string }
+        Update: { id?:string; order_id?:string; sender_user_id?:string; update_type?:string; content?:string; attachment_url?:string|null; created_at?:string }
+        Relationships: [{ foreignKeyName:"freelance_project_updates_order_id_fkey"; columns:["order_id"]; isOneToOne:false; referencedRelation:"marketplace_orders"; referencedColumns:["id"] }]
+      }
       seller_customer_notes: {
         Row: { id:string; seller_user_id:string; customer_user_id:string; note:string; created_at:string; updated_at:string }
         Insert: { id?:string; seller_user_id:string; customer_user_id:string; note:string; created_at?:string; updated_at?:string }
