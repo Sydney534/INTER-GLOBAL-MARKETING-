@@ -48,7 +48,7 @@ button, input, select, textarea { font: inherit; }
 [class~="border-slate-600"] { border-color: rgba(255,253,249,.35) !important; }
 
 
-.igm-select {
+.igm-select, select {
   appearance: none;
   width: 100%;
   min-width: 150px;
@@ -68,12 +68,12 @@ button, input, select, textarea { font: inherit; }
   background-position: right 14px center;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
-.igm-select:hover { border-color: var(--antique-gold); }
-.igm-select:focus {
+.igm-select:hover, select:hover { border-color: var(--antique-gold); }
+.igm-select:focus, select:focus {
   border-color: var(--brand-wine);
   box-shadow: 0 0 0 3px rgba(127,1,31,.10);
 }
-.igm-select option { background: var(--milk-white); color: var(--deep-espresso); }
+.igm-select option, select option { background: var(--milk-white); color: var(--deep-espresso); }
 
 .auth-input {
   display: block;
