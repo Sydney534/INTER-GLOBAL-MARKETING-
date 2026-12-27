@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import AccountForm from "@/components/account-form";
+
+export default async function AccountPage(){
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)redirect("/login");
+  const {data:profile}=await supabase.from("profiles").select("full_name,username,country_code,preferred_currency,preferred_language,bio").eq("id",user.id).maybeSingle();
+  return <main className="min-h-screen bg-slate-50 px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-3xl">
+    <Link href="/dashboard" className="text-sm font-semibold text-slate-600">← Dashboard</Link>
+    <p className="mt-8 text-xs font-bold uppercase tracking-widest text-slate-500">Account settings</p>
+    <h1 className="mt-2 text-3xl font-black text-slate-950">Your profile</h1>
+    <p className="mt-2 text-sm leading-6 text-slate-600">Manage the public details and regional preferences attached to your IGM account.</p>
+    <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Login email</p><p className="mt-1 break-all font-semibold text-slate-900">{user.email}</p><p className="mt-2 text-xs text-slate-500">Email changes and password security are managed separately.</p></div>
+    <AccountForm userId={user.id} initial={profile??{full_name:null,username:null,country_code:null,preferred_currency:"USD",preferred_language:"en",bio:null}}/>
+  </div></main>;
+}
