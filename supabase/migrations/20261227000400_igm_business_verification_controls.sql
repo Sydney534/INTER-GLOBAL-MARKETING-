@@ -76,11 +76,11 @@ begin
   values
     (v_business.owner_user_id, v_actor, 'business_verification',
      case p_action when 'verify' then 'Business verified' when 'reject' then 'Business verification not approved' else 'Business verification revoked' end,
-     case p_action
+     left(case p_action
        when 'verify' then 'Your business ' || v_business.name || ' has been verified by IGM.'
        when 'reject' then 'Your business ' || v_business.name || ' was not approved. Reason: ' || v_reason
        else 'Verification for ' || v_business.name || ' has been revoked. ' || coalesce(v_reason, '')
-     end,
+     end, 500),
      '/businesses');
 
   return v_new_status;
