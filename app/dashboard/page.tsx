@@ -40,6 +40,7 @@ export default async function DashboardPage() {
     { count: requestsCount },
     { count: ordersCount },
     { count: enquiriesCount },
+    { count: unreadNotificationsCount },
     { count: opportunityCount },
     { count: marketplaceCount },
     { data: recentApplications },
@@ -54,6 +55,7 @@ export default async function DashboardPage() {
     supabase.from("role_requests").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.from("marketplace_orders").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
     supabase.from("marketplace_enquiries").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("is_read", false),
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active"),
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).in("listing_type", ["product", "digital_product", "service"]).eq("status", "active"),
     supabase.from("opportunity_applications").select("id,listing_id,status,created_at").eq("applicant_user_id", user.id).order("created_at", { ascending: false }).limit(4),
@@ -70,11 +72,13 @@ export default async function DashboardPage() {
   const name = profile?.full_name || user.email?.split("@")[0] || "Member";
   const activeRoles = (roles ?? []).map(x => x.role.replaceAll("_", " "));
   const isAdmin = roles?.some(x => x.role === "admin") ?? false;
-  const metrics = [
-    { label: "Applications", value: applicationsCount ?? 0 },
-    { label: "Businesses", value: businessCount ?? 0 },
-    { label: "Open opportunities", value: opportunityCount ?? 0 },
-    { label: "Marketplace listings", value: marketplaceCount ?? 0 },
+  const stats = [
+    { label: "Applications submitted", value: applicationsCount ?? 0, mark: "01" },
+    { label: "Your businesses", value: businessCount ?? 0, mark: "02" },
+    { label: "Role requests", value: requestsCount ?? 0, mark: "03" },
+    { label: "Marketplace orders", value: ordersCount ?? 0, mark: "04" },
+    { label: "Enquiries", value: enquiriesCount ?? 0, mark: "05" },
+    { label: "Unread notifications", value: unreadNotificationsCount ?? 0, mark: "06" },
   ];
 
   return <main className="min-h-screen bg-[#F5EBD0] px-4 py-5 text-[#30211D] sm:px-6 md:px-8 md:py-8">
@@ -96,12 +100,14 @@ export default async function DashboardPage() {
         <p className="mt-6 text-sm font-semibold text-[#C49A55]">A World of Opportunities.</p>
       </section>
 
-      <section className="border-y border-[#d8c9b2] py-6">
-        <div className="grid grid-cols-2 gap-y-7 sm:grid-cols-4 sm:gap-0">
-          {metrics.map((metric, index) => <div key={metric.label} className={`min-w-0 ${index % 2 === 1 ? "border-l border-[#d8c9b2] pl-5 sm:pl-7" : "pr-4"} ${index >= 2 ? "pt-1 sm:pt-0" : ""} ${index === 2 || index === 3 ? "sm:border-l sm:border-[#d8c9b2] sm:pl-7" : ""}`}>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#8b705d] sm:text-[11px]">{metric.label}</p>
-            <p className="mt-2 text-4xl font-black tabular-nums tracking-tight text-[#7F011F] sm:text-5xl">{metric.value.toLocaleString()}</p>
-          </div>)}
+      <section className="mt-6">
+        <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.18em] text-[#8b705d]">At a glance</p><h2 className="mt-1 text-2xl font-black text-[#30211D]">Your activity</h2></div><span className="text-xs font-semibold text-[#806b5d]">Account overview</span></div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {stats.map(item => <article key={item.mark} className="relative flex min-h-[126px] flex-col justify-between overflow-hidden rounded-2xl border border-[#e1d2ba] bg-[#fffaf0] p-4 shadow-[0_5px_18px_rgba(48,33,29,0.05)] transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[145px] sm:p-5">
+            <div className="absolute inset-x-0 top-0 h-1 bg-[#C49A55]" />
+            <div className="flex items-start justify-between gap-2"><p className="max-w-[12rem] text-xs font-semibold leading-5 text-[#806b5d] sm:text-sm">{item.label}</p><span className="text-[10px] font-extrabold tracking-widest text-[#b49a79]">{item.mark}</span></div>
+            <p className="mt-4 text-3xl font-black tabular-nums text-[#7F011F] sm:text-4xl">{item.value}</p>
+          </article>)}
         </div>
       </section>
 
