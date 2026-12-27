@@ -395,7 +395,10 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_member_profiles: {
+        Row: { id: string; username: string | null; full_name: string | null; avatar_url: string | null; country_code: string | null; bio: string | null; created_at: string }
+        Relationships: []
+      }
     }
     Functions: {
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
