@@ -28,7 +28,7 @@ export default async function DashboardPage() {
     supabase.from("role_requests").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.from("marketplace_orders").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
     supabase.from("marketplace_enquiries").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("is_read", false),
   ]);
 
   const name = profile?.full_name || user.email?.split("@")[0] || "Member";
