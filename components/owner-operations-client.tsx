@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
 type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string };
-type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string; owner_user_id: string; created_at: string };
+type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string | null; owner_user_id: string; created_at: string };
 type Application = { id: string; listing_id: string; applicant_user_id: string; status: string; created_at: string };
 type RoleRequest = { id: string; user_id: string; requested_role: string; status: string; created_at: string };
 
