@@ -48,7 +48,7 @@ export default function OwnerControlClient({ ownerId, profiles, admins }: { owne
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="mt-5 rounded-xl border border-[#E8CDBB] bg-[#FFF9F1] p-3 text-sm text-[#211608]">{notice}</p>}
       <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
-        <select value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} className="min-h-12 rounded-xl border border-[#E8CDBB] bg-white px-4 text-sm text-[#211608] outline-none focus:border-[#D99A28]">
+        <select value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} className="igm-select">
           <option value="">Select a registered member</option>
           {eligibleUsers.map((profile) => <option key={profile.id} value={profile.id}>{profile.full_name || "IGM member"}{profile.username ? " · @" + profile.username : ""} · {profile.id.slice(0, 8)}</option>)}
         </select>
