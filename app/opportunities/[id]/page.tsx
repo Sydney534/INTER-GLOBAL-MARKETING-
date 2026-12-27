@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ApplicationForm from "@/components/application-form";
+import OpportunitySaveButton from "@/components/opportunity-save-button";
 
 const labels: Record<string, string> = {
   freelance_project: "Freelance project",
@@ -38,7 +39,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
             {listing.summary && <p className="mt-7 text-lg leading-8 text-[#57443E]">{listing.summary}</p>}
             <div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-[#75645B]">{listing.description || "The publisher has not added further details yet."}</div>
           </article>
-          <ApplicationForm listingId={listing.id} />
+          <div className="space-y-4"><div className="flex justify-end"><OpportunitySaveButton listingId={listing.id} /></div><ApplicationForm listingId={listing.id} /></div>
         </div>
       </div>
     </main>
