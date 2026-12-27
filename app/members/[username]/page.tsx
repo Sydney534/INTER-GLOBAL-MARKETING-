@@ -13,6 +13,8 @@ export default async function PublicMemberPage({params}:{params:Promise<{usernam
   supabase.from("marketplace_reviews").select("id,rating,review_text,created_at").eq("seller_user_id",profile.id).order("created_at",{ascending:false}).limit(20),
   supabase.from("public_seller_storefronts").select("display_name,tagline,announcement").eq("user_id",profile.id).maybeSingle()
  ]);
+ const {data:promotions}=await supabase.from("seller_promotions").select("listing_id,discount_type,discount_value,starts_at,ends_at").eq("seller_user_id",profile.id).eq("status","active").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString());
+ const promoByListing=new Map((promotions??[]).map(p=>[p.listing_id,p]));
  const count=reviews?.length??0;
  const average=count?reviews!.reduce((sum,r)=>sum+r.rating,0)/count:0;
  return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-5xl">
