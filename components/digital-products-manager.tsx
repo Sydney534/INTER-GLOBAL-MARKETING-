@@ -26,16 +26,16 @@ export default function DigitalProductsManager({userId,initialListings,initialAs
    if(!editing&&!file)throw new Error("Choose the digital file customers will receive.");
    if(file&&(!allowedTypes.has(file.type)||file.size<=0||file.size>104857600))throw new Error("Use a supported PDF, Office, ZIP, JPG, PNG, WEBP or TXT file under 100 MB.");
    const supabase=createClient();let listingId=editing?.id??null;
-   if(editing&&file){
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-180);
-    newPath=userId+"/"+editing.id+"/"+crypto.randomUUID()+"-"+safeName;
-    const {error}=await supabase.storage.from("igm-digital-products").upload(newPath,file,{contentType:file.type,upsert:false});
-    if(error)throw error;
-   }
    const slug=title.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"digital-product";
    if(editing){
     const {error}=await supabase.from("marketplace_listings").update({title:title.trim(),slug:slug+"-"+editing.id.slice(0,8),summary:summary.trim(),description:description.trim(),price_amount:price?Number(price):null,currency:price?currency:null,category_id:categoryId||null,business_id:businessId||null,status:"pending_review"}).eq("id",editing.id).eq("owner_user_id",userId);
     if(error)throw error;
+    if(file){
+     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-180);
+     newPath=userId+"/"+editing.id+"/"+crypto.randomUUID()+"-"+safeName;
+     const {error:uploadError}=await supabase.storage.from("igm-digital-products").upload(newPath,file,{contentType:file.type,upsert:false});
+     if(uploadError)throw uploadError;
+    }
     if(file&&newPath){
      const asset=initialAssets.find(x=>x.listing_id===editing.id);
      if(asset){
@@ -50,7 +50,7 @@ export default function DigitalProductsManager({userId,initialListings,initialAs
     setNotice("Product updated and sent back for review. Changes will appear publicly after approval.");
    }else{
     const {data:listing,error}=await supabase.from("marketplace_listings").insert({owner_user_id:userId,business_id:businessId||null,listing_type:"digital_product",category_id:categoryId||null,title:title.trim(),slug:slug+"-"+crypto.randomUUID().slice(0,8),summary:summary.trim(),description:description.trim(),price_amount:price?Number(price):null,currency:price?currency:null,country_code:"NG",status:"pending_review"}).select("id").single();
-    if(error)throw error;listingId=listing.id;
+    if(error)throw error;listingId=listing.id;createdListingId=listing.id;
     const safeName=file!.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-180);newPath=userId+"/"+listing.id+"/"+crypto.randomUUID()+"-"+safeName;
     const {error:uploadError}=await supabase.storage.from("igm-digital-products").upload(newPath,file!,{contentType:file!.type,upsert:false});
     if(uploadError)throw uploadError;
