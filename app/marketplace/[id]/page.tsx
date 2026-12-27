@@ -20,7 +20,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   ]);
 
   if (error || !listing) notFound();
-  const {data:reviews}=await supabase.from("marketplace_reviews").select("id,rating,review_text,created_at").eq("listing_id",id).order("created_at",{ascending:false}).limit(20);
+  const {data:reviews}=await supabase.from("marketplace_reviews").select("id,rating,review_text,created_at").eq("seller_user_id",listing.owner_user_id).order("created_at",{ascending:false}).limit(20);
   const reviewCount=reviews?.length??0;
   const averageRating=reviewCount?reviews!.reduce((sum,item)=>sum+item.rating,0)/reviewCount:0;
 
@@ -35,13 +35,13 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
           <div className="mt-7 flex flex-wrap gap-3 border-y border-slate-200 py-4 text-sm text-slate-600">
             <span>{listing.country_code || "Location not specified"}</span><span>·</span><span>Listed {new Date(listing.created_at).toLocaleDateString()}</span>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm"><span className="font-extrabold text-[#7F011F]">{reviewCount?`${averageRating.toFixed(1)} / 5 ★`:"No ratings yet"}</span><span className="text-slate-500">{reviewCount} verified review{reviewCount===1?"":"s"}</span></div>
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm"><span className="font-extrabold text-[#7F011F]">{reviewCount?`${averageRating.toFixed(1)} / 5 ★`:"No seller ratings yet"}</span><span className="text-slate-500">{reviewCount} verified review{reviewCount===1?"":"s"}</span></div>
           <div className="mt-7"><h2 className="text-lg font-extrabold">About this listing</h2><p className="mt-3 whitespace-pre-wrap leading-8 text-slate-700">{listing.description || listing.summary || "The publisher has not added further details."}</p></div>
           <div className="mt-9 rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Listed price</p>
             <p className="mt-3"><span className="text-base font-bold text-slate-900">{listing.price_amount === null ? "Contact the publisher for pricing" : `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}`}</span></p>
           </div>
-          <section className="mt-9 border-t border-slate-200 pt-7"><h2 className="text-xl font-black text-slate-950">Buyer reviews</h2>{!reviews?.length?<p className="mt-3 text-sm text-slate-500">No verified buyer reviews yet.</p>:<div className="mt-4 grid gap-3">{reviews.map(review=><article key={review.id} className="rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-extrabold text-[#7F011F]">{review.rating} / 5 ★</p><time className="text-xs text-[#75645B]">{new Date(review.created_at).toLocaleDateString()}</time></div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#30211D]">{review.review_text}</p><p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[#75645B]">Verified completed order</p></article>)}</div>}</section>
+          <section className="mt-9 border-t border-slate-200 pt-7"><h2 className="text-xl font-black text-slate-950">Recent buyer reviews for this seller</h2>{!reviews?.length?<p className="mt-3 text-sm text-slate-500">This seller has not received a verified review yet.</p>:<div className="mt-4 grid gap-3">{reviews.map(review=><article key={review.id} className="rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-extrabold text-[#7F011F]">{review.rating} / 5 ★</p><time className="text-xs text-[#75645B]">{new Date(review.created_at).toLocaleDateString()}</time></div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#30211D]">{review.review_text}</p><p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-[#75645B]">Verified completed order</p></article>)}</div>}</section>
           {listing.owner_user_id===user?.id ? <div className="mt-7 rounded-2xl border border-[#E7DCC4] bg-[#F5EBD0] p-5 text-sm font-semibold text-[#30211D]">This is your listing. Buyer enquiries and purchase requests will appear in your transactions workspace.</div> : <MarketplaceActionsClient listingId={listing.id} listingType={listing.listing_type} isSignedIn={!!user}/>}
         </article>
       </div>
