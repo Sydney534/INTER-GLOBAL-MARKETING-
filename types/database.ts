@@ -32,6 +32,12 @@ export type Database = {
         Update: { user_id?: string; created_at?: string; note?: string }
         Relationships: []
       }
+      user_business_entitlements: {
+        Row: { user_id: string; max_businesses: number; status: string; source: string; updated_at: string }
+        Insert: { user_id: string; max_businesses?: number; status?: string; source?: string; updated_at?: string }
+        Update: { user_id?: string; max_businesses?: number; status?: string; source?: string; updated_at?: string }
+        Relationships: []
+      }
       business_members: {
         Row: {
           business_id: string
