@@ -30,19 +30,21 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     setBusyRequest(item.id); setRequestMessage("");
     try {
       const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session has expired. Please sign in again.");
       if (approve) {
         const { error: grantError } = await supabase.from("user_roles").insert({
           user_id: item.user_id,
           role: item.requested_role as "individual" | "freelancer" | "seller" | "affiliate" | "business" | "creator",
           status: "active",
-          granted_by: (await supabase.auth.getUser()).data.user?.id,
+          granted_by: user.id,
           granted_at: new Date().toISOString()
         });
         if (grantError) throw grantError;
       }
       const { error } = await supabase.from("role_requests").update({
         status: approve ? "active" : "rejected",
-        reviewed_by: (await supabase.auth.getUser()).data.user?.id,
+        reviewed_by: user.id,
         reviewed_at: new Date().toISOString()
       }).eq("id", item.id).eq("status", "pending");
       if (error) throw error;
