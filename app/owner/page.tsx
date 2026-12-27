@@ -35,7 +35,8 @@ export default async function OwnerPage() {
     supabase.from("marketplace_enquiries").select("id,buyer_user_id,created_at").order("created_at", { ascending: false }).limit(2000),
     supabase.from("marketplace_listings").select("id,title").limit(5000),
     supabase.from("platform_audit_logs").select("id,actor_user_id,action,entity_table,entity_id,changed_fields,created_at").order("created_at", { ascending: false }).limit(250),
-    supabase.from("platform_financial_transactions").select("id,transaction_group_id,account_type,account_user_id,entry_side,amount,currency,source_type,source_id,status,provider,provider_reference,description,created_at,posted_at").order("created_at", { ascending: false }).limit(300),\n    supabase.from("business_verification_reviews").select("id,business_id,actor_user_id,action,previous_status,new_status,reason,created_at").order("created_at", { ascending: false }).limit(100)
+    supabase.from("platform_financial_transactions").select("id,transaction_group_id,account_type,account_user_id,entry_side,amount,currency,source_type,source_id,status,provider,provider_reference,description,created_at,posted_at").order("created_at", { ascending: false }).limit(300),
+    supabase.from("business_verification_reviews").select("id,business_id,actor_user_id,action,previous_status,new_status,reason,created_at").order("created_at", { ascending: false }).limit(100)
   ]);
 
   const profiles = profilesResult.data ?? [];
