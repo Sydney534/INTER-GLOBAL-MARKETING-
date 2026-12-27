@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +16,7 @@ export default function MarketplaceActionsClient({ listingId, isSignedIn, listin
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  async function submitEnquiry(event: React.FormEvent<HTMLFormElement>) {
+  async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(""); setSuccess(""); setBusy("enquiry");
     const supabase = createClient();
