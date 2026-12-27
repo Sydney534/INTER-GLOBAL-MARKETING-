@@ -11,6 +11,9 @@ create table if not exists public.business_verification_reviews (
 );
 
 alter table public.business_verification_reviews enable row level security;
+
+-- Business verification decisions are reserved for the platform owner RPC.
+drop policy if exists "Admins can review business verification" on public.businesses;
 drop policy if exists "Platform owners can read business verification history" on public.business_verification_reviews;
 create policy "Platform owners can read business verification history"
 on public.business_verification_reviews for select to authenticated
