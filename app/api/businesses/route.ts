@@ -19,11 +19,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Enter a valid http or https website URL." }, { status: 400 });
     }
   }
-  const [{ data: role }, { data: owner }] = await Promise.all([
-    supabase.from("user_roles").select("user_id").eq("user_id", user.id).eq("role", "business").eq("status", "active").maybeSingle(),
-    supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle()
-  ]);
-  if (!role && !owner) return NextResponse.json({ error: "Business access is required before creating a business." }, { status: 403 });
   const slugBase = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "business";
   const { data: business, error } = await supabase.from("businesses").insert({
     owner_user_id: user.id,
@@ -35,6 +30,9 @@ export async function POST(request: Request) {
     description: typeof body?.description === "string" ? body.description.slice(0, 2000) : null,
     verification_status: "unverified"
   }).select("id,name,slug,verification_status").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    const message = error.message.includes("BUSINESS_LIMIT_REACHED") ? "You have reached your business limit. Upgrade your plan to add another business." : error.message;
+    return NextResponse.json({ error: message }, { status: 403 });
+  }
   return NextResponse.json({ business }, { status: 201 });
 }
