@@ -25,7 +25,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
   const [businessStatus, setBusinessStatus] = useState("all");
-  const [reviews, setReviews] = useState(verificationHistory);
+  const reviews = verificationHistory;
   const [reviewReasons, setReviewReasons] = useState<Record<string,string>>({});
   const [busyBusiness, setBusyBusiness] = useState("");
   const [verificationMessage, setVerificationMessage] = useState("");
