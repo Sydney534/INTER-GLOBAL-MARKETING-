@@ -555,6 +555,7 @@ export type Database = {
       }
     }
     Functions: {
+      submit_affiliate_conversion: { Args:{p_link_id:string;p_sale_amount:number;p_currency:string;p_external_reference?:string|null}; Returns:string }
       review_affiliate_application: { Args:{p_application_id:string;p_action:string}; Returns:string }
       record_affiliate_click: { Args:{p_code:string}; Returns:string }
       owner_review_affiliate_campaign: { Args:{p_campaign_id:string;p_action:string;p_reason?:string|null}; Returns:string }
