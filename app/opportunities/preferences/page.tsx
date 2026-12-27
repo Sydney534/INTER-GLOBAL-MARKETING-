@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import OpportunityPreferencesForm from "@/components/opportunity-preferences-form";
+export default async function OpportunityPreferencesPage(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data}=await supabase.from("user_opportunity_preferences").select("preferred_types,skills,keywords").eq("user_id",user.id).maybeSingle();return <main className="min-h-screen bg-[#F5EBD0] px-5 py-12 md:px-8"><div className="mx-auto max-w-3xl"><Link href="/opportunities" className="text-sm font-bold text-[#7F011F]">← Opportunities</Link><p className="mt-8 text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">Personalised discovery</p><h1 className="mt-2 text-4xl font-black text-[#30211D]">Opportunity preferences</h1><p className="mt-3 leading-7 text-[#75645B]">Set the types of opportunities and topics you want prioritised in your discovery feed.</p><OpportunityPreferencesForm userId={user.id} initial={data??{preferred_types:[],skills:[],keywords:[]}}/></div></main>}
