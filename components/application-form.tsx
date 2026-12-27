@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
@@ -13,6 +13,9 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [existingStatus, setExistingStatus] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => { let active = true; (async () => { const supabase = createClient(); const { data: { user } } = await supabase.auth.getUser(); if (user) { const { data } = await supabase.from("opportunity_applications").select("status").eq("applicant_user_id", user.id).eq("listing_id", listingId).maybeSingle(); if (active && data) setExistingStatus(data.status); } if (active) setChecking(false); })(); return () => { active = false; }; }, [listingId]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,6 +29,7 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
         router.push("/login");
         return;
       }
+      if (amount && (!Number.isFinite(Number(amount)) || Number(amount) < 0)) throw new Error("Enter a valid proposed amount.");
       const { error: insertError } = await supabase.from("opportunity_applications").insert({
         listing_id: listingId,
         applicant_user_id: user.id,
@@ -34,6 +38,7 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
         currency: amount ? currency : null
       });
       if (insertError) throw insertError;
+      setExistingStatus("pending");
       setNotice("Your application has been submitted.");
       setMessage("");
       setAmount("");
