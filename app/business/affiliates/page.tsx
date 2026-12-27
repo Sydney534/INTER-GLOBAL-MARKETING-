@@ -13,10 +13,9 @@ export default async function BusinessAffiliatesPage(){
  const ids=(businesses??[]).map(b=>b.id);
  const {data:campaigns}=ids.length?await db.from("affiliate_campaigns").select("id,business_id,title,status,commission_type,commission_value,currency,created_at").in("business_id",ids).order("created_at",{ascending:false}):{data:[]};
  const campaignIds=(campaigns??[]).map(c=>c.id);
- const [{data:applications},{data:links},{data:conversions}]=await Promise.all([
-  campaignIds.length?db.from("affiliate_applications").select("id,campaign_id,affiliate_user_id,message,status,created_at").in("campaign_id",campaignIds).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
-  campaignIds.length?db.from("affiliate_links").select("id,campaign_id,affiliate_user_id,code").in("campaign_id",campaignIds):Promise.resolve({data:[]}),
-  campaignIds.length?db.from("affiliate_conversions").select("id,link_id,campaign_id,sale_amount,currency,commission_amount,status,created_at").in("campaign_id",campaignIds).order("created_at",{ascending:false}):Promise.resolve({data:[]})
- ]);
+ const applicationsResult=campaignIds.length?await db.from("affiliate_applications").select("id,campaign_id,affiliate_user_id,message,status,created_at").in("campaign_id",campaignIds).order("created_at",{ascending:false}):null;
+ const linksResult=campaignIds.length?await db.from("affiliate_links").select("id,campaign_id,affiliate_user_id,code").in("campaign_id",campaignIds):null;
+ const conversionsResult=campaignIds.length?await db.from("affiliate_conversions").select("id,link_id,campaign_id,sale_amount,currency,commission_amount,status,created_at").in("campaign_id",campaignIds).order("created_at",{ascending:false}):null;
+ const applications=applicationsResult?.data??[];const links=linksResult?.data??[];const conversions=conversionsResult?.data??[];
  return <main className="min-h-screen bg-[#F5EBD0] px-5 py-10 md:px-8 md:py-14"><div className="mx-auto max-w-6xl"><Link href="/business" className="text-sm font-bold text-[#7F011F]">← Business workspace</Link><header className="mt-8 max-w-3xl"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">Business growth tools</p><h1 className="mt-3 text-4xl font-black text-[#30211D]">Affiliate campaign centre</h1><p className="mt-4 leading-7 text-[#75645B]">Launch campaigns, define commission terms and approve affiliates who want to promote your offers.</p></header><BusinessAffiliateClient userId={user.id} businesses={businesses??[]} campaigns={campaigns??[]} applications={applications??[]} links={links??[]} conversions={conversions??[]}/></div></main>;
 }
