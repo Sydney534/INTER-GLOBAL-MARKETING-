@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
-type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string };
+type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; has_review:boolean };
 type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
@@ -17,6 +17,8 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
   const [reply,setReply]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState<string|null>(null);
   const [error,setError]=useState("");
+  const [reviewRatings,setReviewRatings]=useState<Record<string,number>>({});
+  const [reviewTexts,setReviewTexts]=useState<Record<string,string>>({});
   const router=useRouter();
 
   async function sendReply(id:string) {
@@ -27,6 +29,18 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
     setBusy(null);
     if(sendError){setError(sendError.message);return;}
     setReply(old=>({...old,[id]:""})); router.refresh();
+  }
+
+  async function submitReview(orderId:string) {
+    const rating=reviewRatings[orderId]||5;
+    const reviewText=(reviewTexts[orderId]||"").trim();
+    if(reviewText.length<5){setError("Please write at least 5 characters for your review.");return;}
+    setBusy(orderId);setError("");
+    const supabase=createClient();
+    const {error:reviewError}=await supabase.rpc("create_marketplace_review",{p_order_id:orderId,p_rating:rating,p_review_text:reviewText});
+    setBusy(null);
+    if(reviewError){setError(reviewError.message);return;}
+    router.refresh();
   }
 
   async function orderAction(id:string,action:string) {
@@ -51,6 +65,14 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
         <div className="mt-4 grid gap-2 rounded-xl bg-[#F5EBD0] p-4 text-sm sm:grid-cols-3"><p><span className="block text-xs text-[#75645B]">Quantity</span><b>{order.quantity}</b></p><p><span className="block text-xs text-[#75645B]">Unit price</span><b>{order.unit_price===null?"To be agreed":`${order.currency||""} ${Number(order.unit_price).toLocaleString()}`}</b></p><p><span className="block text-xs text-[#75645B]">Request total</span><b>{order.total_amount===null?"To be agreed":`${order.currency||""} ${Number(order.total_amount).toLocaleString()}`}</b></p></div>
         {order.buyer_note&&<p className="mt-3 text-sm leading-6 text-[#75645B]">Buyer note: {order.buyer_note}</p>}
         <p className="mt-3 text-xs leading-5 text-[#75645B]">No payment has been collected through IGM. This is an order request and status record only.</p>
+        {!isSeller&&order.status==="completed"&&(order.has_review?<p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-bold text-green-800">Review submitted. Thank you for sharing your experience.</p>:<div className="mt-5 rounded-2xl border border-[#C49A55] bg-[#FFFDF9] p-4">
+          <h3 className="font-extrabold text-[#30211D]">Rate this experience</h3>
+          <p className="mt-1 text-xs text-[#75645B]">Only buyers with completed orders can leave a verified review.</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose a rating">{[1,2,3,4,5].map(n=><button type="button" key={n} onClick={()=>setReviewRatings(old=>({...old,[order.id]:n}))} aria-pressed={(reviewRatings[order.id]||5)===n} className={\`rounded-lg border px-3 py-2 text-sm font-extrabold \${(reviewRatings[order.id]||5)>=n?"border-[#C49A55] bg-[#F5EBD0] text-[#7F011F]":"border-slate-200 bg-white text-slate-400"}\`}>{n} ★</button>)}</div>
+          <label htmlFor={\`review-\${order.id}\`} className="mt-3 block text-sm font-bold text-[#30211D]">Your review</label>
+          <textarea id={\`review-\${order.id}\`} rows={3} maxLength={2000} value={reviewTexts[order.id]||""} onChange={e=>setReviewTexts(old=>({...old,[order.id]:e.target.value}))} className="auth-input mt-2 resize-y" placeholder="Describe your experience with this seller..."/>
+          <button type="button" onClick={()=>submitReview(order.id)} disabled={busy===order.id||!(reviewTexts[order.id]||"").trim()} className="mt-3 rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{busy===order.id?"Submitting...":"Submit verified review"}</button>
+        </div>)}
         <div className="mt-4 flex flex-wrap gap-2">
           {isSeller&&order.status==="requested"&&<><Action label="Accept" onClick={()=>orderAction(order.id,"accept")} disabled={busy===order.id}/><Action label="Decline" onClick={()=>orderAction(order.id,"decline")} disabled={busy===order.id} secondary/></>}
           {isSeller&&order.status==="accepted"&&<Action label="Mark processing" onClick={()=>orderAction(order.id,"processing")} disabled={busy===order.id}/>}
