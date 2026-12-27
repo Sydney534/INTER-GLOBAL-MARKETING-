@@ -9,7 +9,7 @@ const shortcuts=[
  {title:"Individual seller workspace",description:"Request seller access and publish listings under your own member profile.",href:"/seller",tag:"Sell"},
  {title:"Orders and enquiries",description:"Track purchase requests and talk with buyers or sellers.",href:"/transactions",tag:"Marketplace"},
  {title:"Notifications",description:"See new messages and marketplace order updates.",href:"/notifications",tag:"Updates"},
- {title:"Business workspace",description:"Manage a business profile and submit opportunities.",href:"/business",tag:"Business"},
+ {title:"My businesses",description:"Create and manage businesses under your IGM account.",href:"/businesses",tag:"Business"},
  {title:"Your profile",description:"Update your public details and preferences.",href:"/account",tag:"Account"}
 ];
 
