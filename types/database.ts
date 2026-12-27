@@ -345,6 +345,18 @@ export type Database = {
           },
         ]
       }
+      user_opportunity_preferences: {
+        Row: { user_id:string; preferred_types:string[]; skills:string[]; keywords:string[]; updated_at:string }
+        Insert: { user_id:string; preferred_types?:string[]; skills?:string[]; keywords?:string[]; updated_at?:string }
+        Update: { user_id?:string; preferred_types?:string[]; skills?:string[]; keywords?:string[]; updated_at?:string }
+        Relationships: []
+      }
+      saved_opportunities: {
+        Row: { id:string; user_id:string; listing_id:string; created_at:string }
+        Insert: { id?:string; user_id:string; listing_id:string; created_at?:string }
+        Update: { id?:string; user_id?:string; listing_id?:string; created_at?:string }
+        Relationships: [{ foreignKeyName:"saved_opportunities_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
