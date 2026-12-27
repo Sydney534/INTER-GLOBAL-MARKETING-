@@ -33,7 +33,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
             <h1 className="mt-5 text-3xl font-black tracking-tight text-[#30211D] md:text-4xl">{listing.title}</h1>
             <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-[#75645B]">
               {listing.country_code && <span>{listing.country_code}</span>}
-              {listing.price_amount !== null && <span className="igm-price">{listing.currency ?? ""} {Number(listing.price_amount).toLocaleString()}</span>}
+              {listing.price_amount !== null && <span className="text-sm font-semibold text-[#75645B]">{listing.currency ?? ""} {Number(listing.price_amount).toLocaleString()}</span>}
             </div>
             {listing.summary && <p className="mt-7 text-lg leading-8 text-[#57443E]">{listing.summary}</p>}
             <div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-[#75645B]">{listing.description || "The publisher has not added further details yet."}</div>
