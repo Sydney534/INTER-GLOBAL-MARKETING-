@@ -82,3 +82,29 @@ revoke all on function public.add_marketplace_shipment(uuid,text,text,text,text)
 grant execute on function public.add_marketplace_shipment(uuid,text,text,text,text) to authenticated;
 revoke all on function public.confirm_marketplace_delivery(uuid) from public, anon;
 grant execute on function public.confirm_marketplace_delivery(uuid) to authenticated;
+
+ 
+-- Prevent a seller from completing a physical product order before buyer delivery confirmation.
+create or replace function public.guard_physical_order_completion()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_listing_type text;
+begin
+  if new.status = 'completed' and old.status <> 'completed' then
+    select l.listing_type::text into v_listing_type
+      from public.marketplace_listings l where l.id = new.listing_id;
+    if v_listing_type = 'product' and new.delivered_at is null then
+      raise exception 'A physical product order can be completed only after the buyer confirms delivery.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists marketplace_order_completion_guard on public.marketplace_orders;
+create trigger marketplace_order_completion_guard
+before update of status on public.marketplace_orders
+for each row execute function public.guard_physical_order_completion();
