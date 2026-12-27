@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -6,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
-type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; has_review:boolean };
+type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; listing_type:string; has_review:boolean };
 type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
@@ -73,7 +74,7 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
           <textarea id={`review-${order.id}`} rows={3} maxLength={2000} value={reviewTexts[order.id]||""} onChange={e=>setReviewTexts(old=>({...old,[order.id]:e.target.value}))} className="auth-input mt-2 resize-y" placeholder="Describe your experience with this seller..."/>
           <button type="button" onClick={()=>submitReview(order.id)} disabled={busy===order.id||!(reviewTexts[order.id]||"").trim()} className="mt-3 rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{busy===order.id?"Submitting...":"Submit verified review"}</button>
         </div>)}
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">{order.listing_type==="service"&&<Link href={"/projects/"+order.id} className="rounded-full border border-[#C49A55] px-4 py-2 text-xs font-extrabold text-[#7F011F]">Open project room →</Link>}
           {isSeller&&order.status==="requested"&&<><Action label="Accept" onClick={()=>orderAction(order.id,"accept")} disabled={busy===order.id}/><Action label="Decline" onClick={()=>orderAction(order.id,"decline")} disabled={busy===order.id} secondary/></>}
           {isSeller&&order.status==="accepted"&&<Action label="Mark processing" onClick={()=>orderAction(order.id,"processing")} disabled={busy===order.id}/>}
           {isSeller&&order.status==="processing"&&<Action label="Mark completed" onClick={()=>orderAction(order.id,"complete")} disabled={busy===order.id}/>}
