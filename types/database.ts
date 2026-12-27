@@ -214,6 +214,24 @@ export type Database = {
           },
         ]
       }
+      marketplace_enquiries: {
+        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; updated_at:string }
+        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status?:string; created_at?:string; updated_at?:string }
+        Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; status?:string; created_at?:string; updated_at?:string }
+        Relationships: [{ foreignKeyName:"marketplace_enquiries_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
+      marketplace_enquiry_messages: {
+        Row: { id:string; enquiry_id:string; sender_user_id:string; message:string; created_at:string }
+        Insert: { id?:string; enquiry_id:string; sender_user_id:string; message:string; created_at?:string }
+        Update: { id?:string; enquiry_id?:string; sender_user_id?:string; message?:string; created_at?:string }
+        Relationships: [{ foreignKeyName:"marketplace_enquiry_messages_enquiry_id_fkey"; columns:["enquiry_id"]; isOneToOne:false; referencedRelation:"marketplace_enquiries"; referencedColumns:["id"] }]
+      }
+      marketplace_orders: {
+        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; updated_at:string }
+        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
+        Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
+        Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
       opportunity_applications: {
         Row: {
           applicant_user_id: string
@@ -369,6 +387,9 @@ export type Database = {
     }
     Functions: {
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
+      create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
+      create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
+      update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
