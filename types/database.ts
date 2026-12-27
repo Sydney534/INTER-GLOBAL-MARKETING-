@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      platform_financial_transactions: {
+        Row: { id:string; transaction_group_id:string; account_type:string; account_user_id:string|null; entry_side:string; amount:number; currency:string; source_type:string; source_id:string|null; status:string; provider:string|null; provider_reference:string|null; description:string|null; metadata:Json; created_at:string; posted_at:string|null }
+        Insert: { id?:string; transaction_group_id:string; account_type:string; account_user_id?:string|null; entry_side:string; amount:number; currency:string; source_type:string; source_id?:string|null; status?:string; provider?:string|null; provider_reference?:string|null; description?:string|null; metadata?:Json; created_at?:string; posted_at?:string|null }
+        Update: { id?:string; transaction_group_id?:string; account_type?:string; account_user_id?:string|null; entry_side?:string; amount?:number; currency?:string; source_type?:string; source_id?:string|null; status?:string; provider?:string|null; provider_reference?:string|null; description?:string|null; metadata?:Json; created_at?:string; posted_at?:string|null }
+        Relationships: []
+      }
       platform_audit_logs: {
         Row: { id:string; actor_user_id:string|null; action:string; entity_table:string; entity_id:string; changed_fields:string[]; created_at:string }
         Insert: { id?:string; actor_user_id?:string|null; action:string; entity_table:string; entity_id:string; changed_fields?:string[]; created_at?:string }
