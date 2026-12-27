@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Campaign={id:string;business_id:string;title:string;description:string;destination_url:string;commission_type:string;commission_value:number;currency:string;attribution_window_days:number};
 type Application={id:string;campaign_id:string;status:string;created_at:string};
-type AffiliateLink={id:string;campaign_id:string;code:string;created_at:string;clicks:number};\ntype Conversion={id:string;campaign_id:string;sale_amount:number;currency:string;commission_amount:number;status:string;created_at:string};
+type AffiliateLink={id:string;campaign_id:string;code:string;created_at:string;clicks:number};
+type Conversion={id:string;campaign_id:string;sale_amount:number;currency:string;commission_amount:number;status:string;created_at:string};
 export default function AffiliateHubClient({userId,campaigns,applications,links,conversions,hasAffiliateRole,roleRequestStatus}:{userId:string;campaigns:Campaign[];applications:Application[];links:AffiliateLink[];conversions:Conversion[];hasAffiliateRole:boolean;roleRequestStatus:string|null}){
  const [apps,setApps]=useState(applications);const [myLinks]=useState(links);const [busy,setBusy]=useState("");const [message,setMessage]=useState("");const [note,setNote]=useState("");
  async function requestRole(){setBusy("role");setMessage("");try{const db=createClient();const {error}=await db.from("role_requests").insert({user_id:userId,requested_role:"affiliate",note:"Requesting access to participate in IGM affiliate campaigns.",status:"pending"});if(error)throw error;setMessage("Affiliate access request submitted for review.");}catch(e){setMessage(e instanceof Error?e.message:"Unable to submit request.");}finally{setBusy("");}}
