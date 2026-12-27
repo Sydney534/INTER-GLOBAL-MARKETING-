@@ -57,11 +57,11 @@ export default async function DashboardPage() {
     supabase.from("marketplace_orders").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
     supabase.from("marketplace_enquiries").select("id", { count: "exact", head: true }).or(`buyer_user_id.eq.${user.id},seller_user_id.eq.${user.id}`),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("is_read", false),
-    supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active"),
+    supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active").or("application_deadline.is.null,application_deadline.gte."+new Date().toISOString()),
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).in("listing_type", ["product", "digital_product", "service"]).eq("status", "active"),
     supabase.from("opportunity_applications").select("id,listing_id,status,created_at").eq("applicant_user_id", user.id).order("created_at", { ascending: false }).limit(4),
     supabase.from("businesses").select("id,name,verification_status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }).limit(4),
-    supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,created_at").in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active").order("created_at", { ascending: false }).limit(4),
+    supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,created_at").in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active").or("application_deadline.is.null,application_deadline.gte."+new Date().toISOString()).order("created_at", { ascending: false }).limit(4),
     supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,created_at").in("listing_type", ["product", "digital_product", "service"]).eq("status", "active").order("created_at", { ascending: false }).limit(4),
   ]);
 
@@ -149,7 +149,7 @@ export default async function DashboardPage() {
                 <div className="min-w-0"><p className="truncate text-sm font-bold text-[#30211D]">{listingTitles.get(application.listing_id) || "Opportunity application"}</p><p className="mt-1 text-xs text-[#9a826e]">{formatDate(application.created_at)}</p></div>
                 <span className="shrink-0 text-right text-[11px] font-extrabold text-[#7F011F]">{statusLabels[application.status] || application.status}</span>
               </div>)}
-              <Link href="/opportunities" className="inline-block pt-3 text-xs font-extrabold text-[#7F011F] hover:underline">Manage applications →</Link>
+              <Link href="/opportunities/applications" className="inline-block pt-3 text-xs font-extrabold text-[#7F011F] hover:underline">Manage applications →</Link>
             </div> : <div className="py-5"><p className="text-sm font-semibold">You haven't applied to an opportunity yet.</p><Link href="/opportunities" className="mt-2 inline-block text-xs font-extrabold text-[#7F011F] hover:underline">Find your first opportunity →</Link></div>}
           </section>
 
