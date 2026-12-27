@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
-type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; listing_type:string; has_review:boolean };
+type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; listing_type:string; has_review:boolean; shipping_carrier:string|null; tracking_number:string|null; tracking_url:string|null; shipped_at:string|null; delivered_at:string|null; delivery_note:string|null };
 type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
@@ -20,6 +20,7 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
   const [error,setError]=useState("");
   const [reviewRatings,setReviewRatings]=useState<Record<string,number>>({});
   const [reviewTexts,setReviewTexts]=useState<Record<string,string>>({});
+  const [shipment,setShipment]=useState<Record<string,{carrier:string;tracking:string;url:string;note:string}>>({});
   const router=useRouter();
 
   async function sendReply(id:string) {
@@ -44,6 +45,28 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
     router.refresh();
   }
 
+  async function saveShipment(orderId:string) {
+    const values=shipment[orderId]||{carrier:"",tracking:"",url:"",note:""};
+    setBusy(orderId);setError("");
+    const supabase=createClient();
+    const {error:shipmentError}=await supabase.rpc("add_marketplace_shipment",{
+      p_order_id:orderId,p_shipping_carrier:values.carrier,p_tracking_number:values.tracking,
+      p_tracking_url:values.url||null,p_delivery_note:values.note||null
+    });
+    setBusy(null);
+    if(shipmentError){setError(shipmentError.message);return;}
+    router.refresh();
+  }
+
+  async function confirmDelivery(orderId:string) {
+    setBusy(orderId);setError("");
+    const supabase=createClient();
+    const {error:deliveryError}=await supabase.rpc("confirm_marketplace_delivery",{p_order_id:orderId});
+    setBusy(null);
+    if(deliveryError){setError(deliveryError.message);return;}
+    router.refresh();
+  }
+
   async function orderAction(id:string,action:string) {
     setBusy(id);setError("");
     const supabase=createClient();
@@ -65,6 +88,26 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#75645B]">{isSeller?"Incoming order":"Your purchase request"}</p><h2 className="mt-2 text-lg font-black text-[#30211D]">{order.listing_title}</h2><p className="mt-1 text-xs text-[#75645B]">Order {order.id.slice(0,8).toUpperCase()} · {new Date(order.created_at).toLocaleString()}</p></div><span className={`rounded-full px-3 py-1.5 text-xs font-extrabold ${pill[order.status]||"bg-slate-100 text-slate-700"}`}>{statusLabel[order.status]||order.status}</span></div>
         <div className="mt-4 grid gap-2 rounded-xl bg-[#F5EBD0] p-4 text-sm sm:grid-cols-3"><p><span className="block text-xs text-[#75645B]">Quantity</span><b>{order.quantity}</b></p><p><span className="block text-xs text-[#75645B]">Unit price</span><b>{order.unit_price===null?"To be agreed":`${order.currency||""} ${Number(order.unit_price).toLocaleString()}`}</b></p><p><span className="block text-xs text-[#75645B]">Request total</span><b>{order.total_amount===null?"To be agreed":`${order.currency||""} ${Number(order.total_amount).toLocaleString()}`}</b></p></div>
         {order.buyer_note&&<p className="mt-3 text-sm leading-6 text-[#75645B]">Buyer note: {order.buyer_note}</p>}
+        {order.listing_type==="product"&&order.shipped_at&&<div className="mt-4 rounded-xl border border-[#C49A55] bg-white p-4">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[#7F011F]">Delivery tracking</p>
+          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+            <p><span className="text-xs text-[#75645B]">Carrier</span><br/><b>{order.shipping_carrier||"Not provided"}</b></p>
+            <p><span className="text-xs text-[#75645B]">Tracking number</span><br/><b>{order.tracking_number||"Not provided"}</b></p>
+            <p><span className="text-xs text-[#75645B]">Shipped</span><br/><b>{new Date(order.shipped_at).toLocaleString()}</b></p>
+            {order.delivered_at&&<p><span className="text-xs text-[#75645B]">Delivered</span><br/><b>{new Date(order.delivered_at).toLocaleString()}</b></p>}
+          </div>
+          {order.delivery_note&&<p className="mt-2 text-sm text-[#75645B]">{order.delivery_note}</p>}
+          {order.tracking_url&&<a href={order.tracking_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-extrabold text-[#7F011F] underline">Open carrier tracking →</a>}
+          {!isSeller&&order.status==="processing"&&<button type="button" onClick={()=>confirmDelivery(order.id)} disabled={busy===order.id} className="mt-4 block rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{busy===order.id?"Confirming...":"Confirm delivery received"}</button>}
+        </div>}
+        {isSeller&&order.listing_type==="product"&&order.status==="processing"&&!order.shipped_at&&<div className="mt-4 rounded-xl border border-[#C49A55] bg-white p-4">
+          <h3 className="font-extrabold text-[#30211D]">Add shipment details</h3>
+          <p className="mt-1 text-xs leading-5 text-[#75645B]">Add the carrier and tracking reference after handing the parcel to the delivery provider.</p>
+          {(["carrier","tracking","url","note"] as const).map((field)=> <label key={field} className="mt-3 block text-xs font-bold text-[#30211D]">{({carrier:"Delivery carrier",tracking:"Tracking number",url:"Tracking URL (HTTPS, optional)",note:"Delivery note (optional)"} as const)[field]}
+            <input value={(shipment[order.id]||{carrier:"",tracking:"",url:"",note:""})[field]} onChange={e=>setShipment(old=>({...old,[order.id]:{...(old[order.id]||{carrier:"",tracking:"",url:"",note:""}),[field]:e.target.value}}))} maxLength={field==="note"?500:field==="url"?2000:120} className="auth-input mt-1" placeholder={field==="carrier"?"e.g. Local courier":field==="tracking"?"Enter tracking reference":field==="url"?"https://...":"Optional instructions"}/>
+          </label>)}
+          <button type="button" onClick={()=>saveShipment(order.id)} disabled={busy===order.id||!(shipment[order.id]?.carrier||"").trim()||!(shipment[order.id]?.tracking||"").trim()} className="mt-4 rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">{busy===order.id?"Saving...":"Save shipment details"}</button>
+        </div>}
         <p className="mt-3 text-xs leading-5 text-[#75645B]">No payment has been collected through IGM. This is an order request and status record only.</p>
         {!isSeller&&order.status==="completed"&&(order.has_review?<p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-bold text-green-800">Review submitted. Thank you for sharing your experience.</p>:<div className="mt-5 rounded-2xl border border-[#C49A55] bg-[#FFFDF9] p-4">
           <h3 className="font-extrabold text-[#30211D]">Rate this experience</h3>
