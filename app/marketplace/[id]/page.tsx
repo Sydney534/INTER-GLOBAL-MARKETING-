@@ -14,7 +14,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   const supabase = await createClient();
   const [{ data: listing, error }, { data: { user } }] = await Promise.all([
     supabase.from("marketplace_listings")
-      .select("id,title,summary,description,listing_type,price_amount,currency,country_code,created_at")
+      .select("id,title,summary,description,listing_type,price_amount,currency,country_code,created_at,owner_user_id")
       .eq("id", id).eq("status", "active").maybeSingle(),
     supabase.auth.getUser()
   ]);
@@ -37,7 +37,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Listed price</p>
             <p className="mt-3"><span className="text-base font-bold text-slate-900">{listing.price_amount === null ? "Contact the publisher for pricing" : `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}`}</span></p>
           </div>
-          <MarketplaceActionsClient listingId={listing.id} listingType={listing.listing_type} isSignedIn={!!user}/>
+          {listing.owner_user_id===user?.id ? <div className="mt-7 rounded-2xl border border-[#E7DCC4] bg-[#F5EBD0] p-5 text-sm font-semibold text-[#30211D]">This is your listing. Buyer enquiries and purchase requests will appear in your transactions workspace.</div> : <MarketplaceActionsClient listingId={listing.id} listingType={listing.listing_type} isSignedIn={!!user}/>}
         </article>
       </div>
     </main>
