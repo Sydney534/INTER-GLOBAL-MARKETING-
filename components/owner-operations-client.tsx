@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
-type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string };
+type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string; description?: string | null; website_url?: string | null; business_type?: string | null };
+type VerificationReview = { id: string; business_id: string; actor_user_id: string; action: string; previous_status: string; new_status: string; reason: string | null; created_at: string };
 type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string | null; owner_user_id: string; created_at: string };
 type Application = { id: string; listing_id: string; applicant_user_id: string; status: string; created_at: string };
 type RoleRequest = { id: string; user_id: string; requested_role: string; status: string; note?: string | null; created_at: string };
@@ -24,6 +25,37 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
   const [businessStatus, setBusinessStatus] = useState("all");
+  const [reviews, setReviews] = useState(verificationHistory);
+  const [reviewReasons, setReviewReasons] = useState<Record<string,string>>({});
+  const [busyBusiness, setBusyBusiness] = useState("");
+  const [verificationMessage, setVerificationMessage] = useState("");
+
+  async function reviewBusiness(business: Business, action: "verify" | "reject" | "revoke") {
+    const reason = (reviewReasons[business.id] ?? "").trim();
+    if (action === "reject" && !reason) {
+      setVerificationMessage("Enter a reason before rejecting a business.");
+      return;
+    }
+    const labels = { verify: "verify", reject: "reject", revoke: "revoke verification for" };
+    if (!window.confirm(`Are you sure you want to ${labels[action]} ${business.name}?`)) return;
+    setBusyBusiness(business.id);
+    setVerificationMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("owner_review_business_verification", {
+        p_business_id: business.id,
+        p_action: action,
+        p_reason: reason || null
+      });
+      if (error) throw error;
+      setVerificationMessage(action === "verify" ? `${business.name} is now verified.` : action === "reject" ? `${business.name} verification was rejected.` : `${business.name} verification was revoked.`);
+      window.location.reload();
+    } catch (e) {
+      setVerificationMessage(e instanceof Error ? e.message : "Unable to update business verification.");
+    } finally {
+      setBusyBusiness("");
+    }
+  }
 
   async function reviewRoleRequest(item: RoleRequest, approve: boolean) {
     setBusyRequest(item.id); setRequestMessage("");
@@ -81,8 +113,17 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     </section>
 
     <section id="businesses" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business oversight</h2><p className="mt-1 text-sm text-slate-500">Latest 100 business profiles and their verification states.</p></div><div className="w-full sm:w-64"><IGMSelect ariaLabel="Business verification status" value={businessStatus} onChange={setBusinessStatus} options={[{value:"all",label:"All statuses"},{value:"unverified",label:"Unverified"},{value:"pending",label:"Pending"},{value:"verified",label:"Verified"},{value:"rejected",label:"Rejected"}]}/></div></div>
-      <div className="mt-4 space-y-2">{filteredBusinesses.map(b=><article key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><div><p className="font-bold text-slate-900">{b.name}</p><p className="mt-1 text-xs text-slate-500">{b.country_code} · Owner {shortId(b.owner_user_id)} · Created {date(b.created_at)}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{b.verification_status.replaceAll("_"," ")}</span></article>)}{filteredBusinesses.length===0 && <p className="py-5 text-sm text-slate-500">No businesses match this filter in the latest 100 profiles.</p>}</div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business verification and oversight</h2><p className="mt-1 text-sm text-slate-500">Owner-only verification decisions. Every decision is recorded in the verification history and platform audit log.</p></div><div className="w-full sm:w-64"><IGMSelect ariaLabel="Business verification status" value={businessStatus} onChange={setBusinessStatus} options={[{value:"all",label:"All statuses"},{value:"unverified",label:"Unverified"},{value:"pending",label:"Pending"},{value:"verified",label:"Verified"},{value:"rejected",label:"Rejected"}]}/></div></div>
+      {verificationMessage && <p role="status" className="mt-4 rounded-xl border border-[#D9C69D] bg-[#F5EBD0] p-3 text-sm text-[#30211D]">{verificationMessage}</p>}
+      <div className="mt-5 space-y-3">{filteredBusinesses.map(b=><article key={b.id} className="rounded-2xl border border-slate-200 p-4 md:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-bold text-slate-950">{b.name}</p><p className="mt-1 text-xs text-slate-500">{b.business_type || "Business"} · {b.country_code || "Country not provided"} · Owner {shortId(b.owner_user_id)} · Created {date(b.created_at)}</p>{b.website_url && <a className="mt-2 inline-block break-all text-sm font-semibold text-[#7F011F] underline" href={b.website_url} target="_blank" rel="noreferrer">{b.website_url}</a>}{b.description && <p className="mt-2 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-slate-600">{b.description}</p>}</div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{b.verification_status.replaceAll("_"," ")}</span></div>
+        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]"><input value={reviewReasons[b.id] ?? ""} onChange={e=>setReviewReasons(old=>({...old,[b.id]:e.target.value}))} maxLength={1000} placeholder={b.verification_status==="verified" ? "Optional reason for revoking verification" : "Review note (required when rejecting)"} className="min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#7F011F]"/><div className="flex flex-wrap gap-2">
+          {b.verification_status!=="verified" && <button disabled={!!busyBusiness} onClick={()=>reviewBusiness(b,"verify")} className="rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busyBusiness===b.id?"Saving...":"Verify business"}</button>}
+          {b.verification_status!=="rejected" && <button disabled={!!busyBusiness} onClick={()=>reviewBusiness(b,"reject")} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 disabled:opacity-50">Reject</button>}
+          {b.verification_status==="verified" && <button disabled={!!busyBusiness} onClick={()=>reviewBusiness(b,"revoke")} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Revoke verification</button>}
+        </div></div>
+      </article>)}{filteredBusinesses.length===0 && <p className="py-5 text-sm text-slate-500">No businesses match this filter in the latest 100 profiles.</p>}</div>
+      <div className="mt-8 border-t border-slate-200 pt-6"><h3 className="text-lg font-black text-slate-950">Verification history</h3><p className="mt-1 text-sm text-slate-500">Most recent owner decisions, including the previous and resulting status.</p><div className="mt-3 space-y-2">{reviews.slice(0,50).map(r=><article key={r.id} className="rounded-xl bg-slate-50 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-bold capitalize text-slate-900">{r.action} · {businesses.find(b=>b.id===r.business_id)?.name ?? "Business record"}</p><span className="text-xs text-slate-500">{date(r.created_at)}</span></div><p className="mt-1 text-xs text-slate-600">{r.previous_status} → {r.new_status} · Owner {shortId(r.actor_user_id)}</p>{r.reason && <p className="mt-2 text-sm text-slate-600">{r.reason}</p>}</article>)}{reviews.length===0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No verification decisions have been recorded yet.</p>}</div></div>
     </section>
 
     <section id="listings" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
