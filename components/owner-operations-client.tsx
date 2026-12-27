@@ -2,12 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import IGMSelect from "@/components/igm-select";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
 type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string; description?: string | null; website_url?: string | null; business_type?: string | null };
 type VerificationReview = { id: string; business_id: string; actor_user_id: string; action: string; previous_status: string; new_status: string; reason: string | null; created_at: string };
-type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string | null; owner_user_id: string; created_at: string };
+type Listing = { id: string; title: string; listing_type: string; status: string; country_code: string | null; owner_user_id: string; created_at: string; summary?: string | null; description?: string | null; price_amount?: number | null; currency?: string | null };
 type Application = { id: string; listing_id: string; applicant_user_id: string; status: string; created_at: string };
 type RoleRequest = { id: string; user_id: string; requested_role: string; status: string; note?: string | null; created_at: string };
 
@@ -24,6 +23,8 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const [requestMessage, setRequestMessage] = useState("");
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
+  const [busyListing, setBusyListing] = useState("");
+  const [listingMessage, setListingMessage] = useState("");
   const [businessStatus, setBusinessStatus] = useState("all");
   const reviews = verificationHistory;
   const [reviewReasons, setReviewReasons] = useState<Record<string,string>>({});
@@ -55,6 +56,22 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     } finally {
       setBusyBusiness("");
     }
+  }
+
+  async function reviewMarketplaceListing(item: Listing, approve: boolean) {
+    const action = approve ? "approve" : "reject";
+    if (!window.confirm("Are you sure you want to " + action + " “" + item.title + "”?")) return;
+    setBusyListing(item.id);
+    setListingMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("owner_review_marketplace_listing", { p_listing_id: item.id, p_action: action });
+      if (error) throw error;
+      setListings(old => old.map(listing => listing.id === item.id ? { ...listing, status: approve ? "active" : "rejected" } : listing));
+      setListingMessage(approve ? "Listing approved and published." : "Listing rejected.");
+    } catch (e) {
+      setListingMessage(e instanceof Error ? e.message : "Unable to review this marketplace listing.");
+    } finally { setBusyListing(""); }
   }
 
   async function reviewRoleRequest(item: RoleRequest, approve: boolean) {
@@ -113,7 +130,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     </section>
 
     <section id="businesses" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business verification and oversight</h2><p className="mt-1 text-sm text-slate-500">Owner-only verification decisions. Every decision is recorded in the verification history and platform audit log.</p></div><div className="w-full sm:w-64"><IGMSelect ariaLabel="Business verification status" value={businessStatus} onChange={setBusinessStatus} options={[{value:"all",label:"All statuses"},{value:"unverified",label:"Unverified"},{value:"pending",label:"Pending"},{value:"verified",label:"Verified"},{value:"rejected",label:"Rejected"}]}/></div></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business verification and oversight</h2><p className="mt-1 text-sm text-slate-500">Owner-only verification decisions. Every decision is recorded in the verification history and platform audit log.</p></div><div className="w-full sm:w-64"><select aria-label="Business verification status" value={businessStatus} onChange={e=>setBusinessStatus(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"><option value="all">All statuses</option><option value="unverified">Unverified</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div></div>
       {verificationMessage && <p role="status" className="mt-4 rounded-xl border border-[#D9C69D] bg-[#F5EBD0] p-3 text-sm text-[#30211D]">{verificationMessage}</p>}
       <div className="mt-5 space-y-3">{filteredBusinesses.map(b=><article key={b.id} className="rounded-2xl border border-slate-200 p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-bold text-slate-950">{b.name}</p><p className="mt-1 text-xs text-slate-500">{b.business_type || "Business"} · {b.country_code || "Country not provided"} · Owner {shortId(b.owner_user_id)} · Created {date(b.created_at)}</p>{b.website_url && <a className="mt-2 inline-block break-all text-sm font-semibold text-[#7F011F] underline" href={b.website_url} target="_blank" rel="noreferrer">{b.website_url}</a>}{b.description && <p className="mt-2 max-w-3xl whitespace-pre-wrap text-sm leading-6 text-slate-600">{b.description}</p>}</div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{b.verification_status.replaceAll("_"," ")}</span></div>
@@ -127,8 +144,9 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     </section>
 
     <section id="listings" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Commerce and opportunities</p><h2 className="mt-1 text-2xl font-black text-slate-950">Marketplace control</h2><p className="mt-1 text-sm text-slate-500">Latest 100 listings across products, services, tasks, projects and jobs.</p></div><div className="w-full sm:w-64"><IGMSelect ariaLabel="Marketplace listing status" value={listingStatus} onChange={setListingStatus} options={[{value:"all",label:"All statuses"},{value:"draft",label:"Draft"},{value:"pending_review",label:"Pending review"},{value:"active",label:"Active"},{value:"paused",label:"Paused"},{value:"closed",label:"Closed"},{value:"rejected",label:"Rejected"}]}/></div></div>
-      <div className="mt-4 space-y-2">{filteredListings.map(x=><article key={x.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><div><p className="font-bold text-slate-900">{x.title}</p><p className="mt-1 text-xs text-slate-500">{x.listing_type.replaceAll("_"," ")} · {x.country_code} · Publisher {shortId(x.owner_user_id)} · {date(x.created_at)}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{x.status.replaceAll("_"," ")}</span></article>)}{filteredListings.length===0 && <p className="py-5 text-sm text-slate-500">No listings match this filter in the latest 100 records.</p>}</div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Commerce and opportunities</p><h2 className="mt-1 text-2xl font-black text-slate-950">Marketplace control</h2><p className="mt-1 text-sm text-slate-500">Latest 100 listings across products, services, tasks, projects and jobs.</p></div><div className="w-full sm:w-64"><select aria-label="Marketplace listing status" value={listingStatus} onChange={e=>setListingStatus(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"><option value="all">All statuses</option><option value="draft">Draft</option><option value="pending_review">Pending review</option><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option><option value="rejected">Rejected</option></select></div></div>
+      {listingMessage && <p role="status" className="mt-4 rounded-xl border border-[#D9C69D] bg-[#F5EBD0] p-3 text-sm text-[#30211D]">{listingMessage}</p>}
+      <div className="mt-4 space-y-3">{filteredListings.map(x=><article key={x.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="font-bold text-slate-900">{x.title}</p><p className="mt-1 text-xs capitalize text-slate-500">{x.listing_type.replaceAll("_"," ")} · {x.country_code || "Country not provided"} · Publisher {shortId(x.owner_user_id)} · {date(x.created_at)}</p>{x.price_amount !== null && x.price_amount !== undefined && <p className="mt-1 text-sm font-semibold text-slate-700">{x.currency || ""} {x.price_amount}</p>}<p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{x.summary || x.description || "No description provided."}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{x.status.replaceAll("_"," ")}</span></div>{x.status === "pending_review" && <div className="mt-4 flex flex-wrap justify-end gap-2"><button disabled={!!busyListing} onClick={()=>reviewMarketplaceListing(x,false)} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 disabled:opacity-50">Reject</button><button disabled={!!busyListing} onClick={()=>reviewMarketplaceListing(x,true)} className="rounded-xl bg-[#7F011F] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busyListing===x.id ? "Saving..." : "Approve & publish"}</button></div>}</article>)}{filteredListings.length===0 && <p className="py-5 text-sm text-slate-500">No listings match this filter in the latest 100 records.</p>}</div>
     </section>
 
     <section id="applications" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
