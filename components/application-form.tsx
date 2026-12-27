@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import IGMSelect from "@/components/igm-select";
 
 export default function ApplicationForm({ listingId }: { listingId: string }) {
   const router = useRouter();
@@ -56,9 +57,7 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
         </div>
         <div>
           <label htmlFor="currency" className="block text-sm font-bold text-[#30211D]">Currency</label>
-          <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={!amount} className="igm-select mt-2 disabled:opacity-50">
-            <option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option>
-          </select>
+          <div className={!amount ? "pointer-events-none opacity-50 mt-2" : "mt-2"}><IGMSelect ariaLabel="Currency" value={currency} onChange={setCurrency} options={[{value:"USD",label:"US Dollar (USD)"},{value:"NGN",label:"Nigerian Naira (NGN)"},{value:"GBP",label:"British Pound (GBP)"},{value:"EUR",label:"Euro (EUR)"}]} /></div>
         </div>
       </div>
       {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
