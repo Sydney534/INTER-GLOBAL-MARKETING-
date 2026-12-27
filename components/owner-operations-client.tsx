@@ -16,8 +16,8 @@ function date(value: string) {
 }
 function shortId(value: string) { return value.slice(0, 8); }
 
-export default function OwnerOperationsClient({ members, businesses, listings, applications, requests }:{
-  members: Member[]; businesses: Business[]; listings: Listing[]; applications: Application[]; requests: RoleRequest[];
+export default function OwnerOperationsClient({ members, businesses, listings, applications, requests, verificationHistory }:{
+  members: Member[]; businesses: Business[]; listings: Listing[]; applications: Application[]; requests: RoleRequest[]; verificationHistory: VerificationReview[];
 }) {
   const [roleRequests, setRoleRequests] = useState(requests);
   const [busyRequest, setBusyRequest] = useState("");
