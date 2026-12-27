@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import OwnerControlClient from "@/components/owner-control-client";
+import OwnerOperationsClient from "@/components/owner-operations-client";
 
 export default async function OwnerPage() {
   const supabase = await createClient();
@@ -10,12 +11,16 @@ export default async function OwnerPage() {
 
   const { data: owner } = await supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle();
   if (!owner) {
-    return <main className="min-h-screen bg-[#FFE2D4] px-5 py-16"><div className="mx-auto max-w-xl rounded-3xl bg-white p-8"><Link href="/dashboard" className="text-sm font-bold text-[#705018]">← Dashboard</Link><h1 className="mt-6 text-3xl font-black text-[#211608]">Owner access required</h1><p className="mt-3 leading-7 text-[#705018]">This control centre is restricted to the registered platform owner.</p></div></main>;
+    return <main className="min-h-screen bg-slate-50 px-5 py-16"><div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8"><Link href="/dashboard" className="text-sm font-bold text-slate-700">← Dashboard</Link><h1 className="mt-6 text-3xl font-black text-slate-950">Owner access required</h1><p className="mt-3 leading-7 text-slate-600">This control centre is restricted to the registered platform owner.</p></div></main>;
   }
 
-  const [profilesResult, rolesResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount] = await Promise.all([
-    supabase.from("profiles").select("id,full_name,username,created_at").order("created_at", { ascending: true }),
-    supabase.from("user_roles").select("id,user_id,role,status,granted_at").eq("role", "admin").order("created_at", { ascending: true }),
+  const [profilesResult, rolesResult, businessesResult, listingsResult, applicationsResult, requestsResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount] = await Promise.all([
+    supabase.from("profiles").select("id,full_name,username,country_code,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("user_roles").select("id,user_id,role,status,granted_at").eq("role", "admin").order("created_at", { ascending: false }),
+    supabase.from("businesses").select("id,name,owner_user_id,country_code,verification_status,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("marketplace_listings").select("id,title,listing_type,status,country_code,owner_user_id,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("opportunity_applications").select("id,listing_id,applicant_user_id,status,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("role_requests").select("id,user_id,requested_role,status,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("businesses").select("id", { count: "exact", head: true }),
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }),
@@ -33,27 +38,33 @@ export default async function OwnerPage() {
     full_name: profiles.find((profile) => profile.id === role.user_id)?.full_name ?? "IGM member"
   }));
 
-  return <main className="min-h-screen bg-[#FFE2D4] px-5 py-8 md:px-8 md:py-12">
-    <div className="mx-auto max-w-6xl">
-      <Link href="/dashboard" className="text-sm font-bold text-[#705018]">← Member dashboard</Link>
-      <div className="mt-8 rounded-[2rem] bg-[#211608] p-7 text-white md:p-10">
-        <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#F3CE7D]">INTER GLOBAL MARKETING · FOUNDER ACCESS</p>
-        <h1 className="mt-3 text-3xl font-black md:text-5xl">Owner Control Centre</h1>
-        <p className="mt-3 max-w-2xl leading-7 text-[#FFE2D4]">The highest platform authority. Manage administrator access and monitor the operating marketplace from one private workspace.</p>
-        <div className="mt-6 inline-flex rounded-full border border-[#705018] px-4 py-2 text-xs font-bold text-[#F3CE7D]">Signed in as platform owner</div>
-      </div>
-      <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  return <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-950 md:px-8 md:py-10">
+    <div className="mx-auto max-w-7xl">
+      <Link href="/dashboard" className="text-sm font-semibold text-slate-600 hover:text-slate-950">← Member dashboard</Link>
+      <header className="mt-6 rounded-3xl bg-slate-950 p-7 text-white md:p-10">
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-slate-300">INTER GLOBAL MARKETING · PRIVATE FOUNDER ACCESS</p>
+        <h1 className="mt-3 text-3xl font-black md:text-5xl">Owner Headquarters</h1>
+        <p className="mt-3 max-w-3xl leading-7 text-slate-300">Your private command centre for platform operations, marketplace activity, member oversight and administrator authority.</p>
+        <div className="mt-6 inline-flex rounded-full border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200">Authenticated platform owner</div>
+      </header>
+
+      <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {[
-          ["Registered members", usersCount.count ?? 0],
-          ["Business profiles", businessesCount.count ?? 0],
-          ["Marketplace listings", listingsCount.count ?? 0],
-          ["Opportunity applications", applicationsCount.count ?? 0],
-          ["Listings awaiting review", pendingListingsCount.count ?? 0],
-          ["Role requests awaiting review", pendingRequestsCount.count ?? 0]
-        ].map(([label, value]) => <article key={label} className="rounded-2xl border border-[#E8CDBB] bg-white p-5"><p className="text-sm font-semibold text-[#705018]">{label}</p><p className="mt-2 text-3xl font-black tabular-nums text-[#211608]">{value}</p></article>)}
+          ["All members", usersCount.count ?? 0],
+          ["Businesses", businessesCount.count ?? 0],
+          ["All listings", listingsCount.count ?? 0],
+          ["Applications", applicationsCount.count ?? 0],
+          ["Pending listings", pendingListingsCount.count ?? 0],
+          ["Pending role requests", pendingRequestsCount.count ?? 0]
+        ].map(([label,value]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></article>)}
       </section>
-      <OwnerControlClient ownerId={user.id} profiles={profiles} admins={admins} />
-      <p className="mt-8 text-xs leading-5 text-[#705018]">Owner privileges are checked on the server and enforced by database row-level security. Administrator accounts do not receive owner access.</p>
+
+      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} />
+      <section id="staff" className="mt-8 scroll-mt-24">
+        <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
+        <OwnerControlClient ownerId={user.id} profiles={profiles.map(p=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
+      </section>
+      <footer className="mt-10 border-t border-slate-200 pt-5 text-xs leading-6 text-slate-500">Owner access is verified on the server and protected by database row-level security. Financial reporting, subscription controls, moderation actions, audit trails and global configuration will be added when their underlying systems and tables are implemented.</footer>
     </div>
   </main>;
 }
