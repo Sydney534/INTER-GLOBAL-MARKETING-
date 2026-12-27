@@ -71,6 +71,7 @@ export default async function OwnerPage() {
         ].map(([label,value]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></article>)}
       </section>
 
+      <div className="mt-6"><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link></div>
       <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
       <OwnerFinanceClient entries={financeResult.data ?? []} />
       <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
