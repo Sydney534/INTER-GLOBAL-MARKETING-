@@ -117,6 +117,12 @@ export type Database = {
         }
         Relationships: []
       }
+      business_verification_reviews: {
+        Row: { id:string; business_id:string; actor_user_id:string; action:string; previous_status:string; new_status:string; reason:string|null; created_at:string }
+        Insert: { id?:string; business_id:string; actor_user_id:string; action:string; previous_status:string; new_status:string; reason?:string|null; created_at?:string }
+        Update: { id?:string; business_id?:string; actor_user_id?:string; action?:string; previous_status?:string; new_status?:string; reason?:string|null; created_at?:string }
+        Relationships: [{ foreignKeyName:"business_verification_reviews_business_id_fkey"; columns:["business_id"]; isOneToOne:false; referencedRelation:"businesses"; referencedColumns:["id"] }]
+      }
       marketplace_categories: {
         Row: {
           created_at: string
@@ -515,7 +521,7 @@ export type Database = {
     Functions: {
       post_igm_financial_transaction: { Args: { p_entries: Json }; Returns: string }
       calculate_igm_commission: { Args: { p_gross_amount: number; p_rate_bps: number }; Returns: { platform_fee:number; seller_net:number }[] }
-      owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
+      owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }\n      owner_review_business_verification: { Args: { p_business_id:string; p_action:string; p_reason?:string|null }; Returns:string }
       create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       create_freelance_service_order: { Args: { p_package_id:string; p_buyer_note?:string|null }; Returns:string }
