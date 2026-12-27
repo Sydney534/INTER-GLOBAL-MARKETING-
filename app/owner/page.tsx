@@ -17,10 +17,10 @@ export default async function OwnerPage() {
     return <main className="min-h-screen bg-slate-50 px-5 py-16"><div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8"><Link href="/dashboard" className="text-sm font-bold text-slate-700">← Dashboard</Link><h1 className="mt-6 text-3xl font-black text-slate-950">Owner access required</h1><p className="mt-3 leading-7 text-slate-600">This control centre is restricted to the registered platform owner.</p></div></main>;
   }
 
-  const [profilesResult, rolesResult, businessesResult, listingsResult, applicationsResult, requestsResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount, analyticsMembersResult, ordersResult, enquiriesResult, analyticsListingsResult, auditLogsResult, financeResult] = await Promise.all([
+  const [profilesResult, rolesResult, businessesResult, listingsResult, applicationsResult, requestsResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount, analyticsMembersResult, ordersResult, enquiriesResult, analyticsListingsResult, auditLogsResult, financeResult, verificationHistoryResult] = await Promise.all([
     supabase.from("profiles").select("id,full_name,username,country_code,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("user_roles").select("id,user_id,role,status,granted_at").eq("role", "admin").order("created_at", { ascending: false }),
-    supabase.from("businesses").select("id,name,owner_user_id,country_code,verification_status,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("businesses").select("id,name,owner_user_id,country_code,verification_status,created_at,description,website_url,business_type").order("created_at", { ascending: false }).limit(100),
     supabase.from("marketplace_listings").select("id,title,listing_type,status,country_code,owner_user_id,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("opportunity_applications").select("id,listing_id,applicant_user_id,status,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("role_requests").select("id,user_id,requested_role,status,created_at").order("created_at", { ascending: false }).limit(100),
@@ -35,7 +35,7 @@ export default async function OwnerPage() {
     supabase.from("marketplace_enquiries").select("id,buyer_user_id,created_at").order("created_at", { ascending: false }).limit(2000),
     supabase.from("marketplace_listings").select("id,title").limit(5000),
     supabase.from("platform_audit_logs").select("id,actor_user_id,action,entity_table,entity_id,changed_fields,created_at").order("created_at", { ascending: false }).limit(250),
-    supabase.from("platform_financial_transactions").select("id,transaction_group_id,account_type,account_user_id,entry_side,amount,currency,source_type,source_id,status,provider,provider_reference,description,created_at,posted_at").order("created_at", { ascending: false }).limit(300)
+    supabase.from("platform_financial_transactions").select("id,transaction_group_id,account_type,account_user_id,entry_side,amount,currency,source_type,source_id,status,provider,provider_reference,description,created_at,posted_at").order("created_at", { ascending: false }).limit(300),\n    supabase.from("business_verification_reviews").select("id,business_id,actor_user_id,action,previous_status,new_status,reason,created_at").order("created_at", { ascending: false }).limit(100)
   ]);
 
   const profiles = profilesResult.data ?? [];
@@ -71,7 +71,7 @@ export default async function OwnerPage() {
       <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
       <OwnerFinanceClient entries={financeResult.data ?? []} />
       <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
-      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} />
+      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} />
       <section id="staff" className="mt-8 scroll-mt-24">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
         <OwnerControlClient ownerId={user.id} profiles={profiles.map(p=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
