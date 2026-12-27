@@ -39,6 +39,8 @@ export default async function OwnerPage() {
     supabase.from("business_verification_reviews").select("id,business_id,actor_user_id,action,previous_status,new_status,reason,created_at").order("created_at", { ascending: false }).limit(100)
   ]);
 
+  const { data: digitalAssets } = await supabase.from("marketplace_digital_assets").select("id,listing_id,file_name,file_size_bytes").in("listing_id", (listingsResult.data ?? []).filter(item => item.listing_type === "digital_product").map(item => item.id));
+
   const profiles = profilesResult.data ?? [];
   const admins = (rolesResult.data ?? []).map((role) => ({
     id: role.id,
@@ -72,7 +74,7 @@ export default async function OwnerPage() {
       <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
       <OwnerFinanceClient entries={financeResult.data ?? []} />
       <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
-      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} />
+      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} digitalAssets={digitalAssets ?? []} />
       <section id="staff" className="mt-8 scroll-mt-24">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
         <OwnerControlClient ownerId={user.id} profiles={profiles.map(p=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
