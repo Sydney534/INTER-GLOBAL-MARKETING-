@@ -368,7 +368,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
