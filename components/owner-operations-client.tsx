@@ -49,7 +49,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const filteredBusinesses = useMemo(() => businesses.filter(x => businessStatus === "all" || x.verification_status === businessStatus), [businesses, businessStatus]);
 
   const nav = [
-    ["overview","Overview"],["members","Members"],["businesses","Businesses"],["listings","Marketplace"],["applications","Applications"],["requests","Role requests"]
+    ["analytics","Analytics"],["overview","Overview"],["members","Members"],["businesses","Businesses"],["listings","Marketplace"],["applications","Applications"],["requests","Role requests"]
   ];
 
   return <div className="mt-8 space-y-8">

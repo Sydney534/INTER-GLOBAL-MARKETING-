@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import OwnerControlClient from "@/components/owner-control-client";
 import OwnerOperationsClient from "@/components/owner-operations-client";
+import OwnerAnalyticsClient from "@/components/owner-analytics-client";
 
 export default async function OwnerPage() {
   const supabase = await createClient();
@@ -14,7 +15,7 @@ export default async function OwnerPage() {
     return <main className="min-h-screen bg-slate-50 px-5 py-16"><div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8"><Link href="/dashboard" className="text-sm font-bold text-slate-700">← Dashboard</Link><h1 className="mt-6 text-3xl font-black text-slate-950">Owner access required</h1><p className="mt-3 leading-7 text-slate-600">This control centre is restricted to the registered platform owner.</p></div></main>;
   }
 
-  const [profilesResult, rolesResult, businessesResult, listingsResult, applicationsResult, requestsResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount] = await Promise.all([
+  const [profilesResult, rolesResult, businessesResult, listingsResult, applicationsResult, requestsResult, usersCount, businessesCount, listingsCount, pendingListingsCount, pendingRequestsCount, applicationsCount, analyticsMembersResult, ordersResult, enquiriesResult, analyticsListingsResult] = await Promise.all([
     supabase.from("profiles").select("id,full_name,username,country_code,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("user_roles").select("id,user_id,role,status,granted_at").eq("role", "admin").order("created_at", { ascending: false }),
     supabase.from("businesses").select("id,name,owner_user_id,country_code,verification_status,created_at").order("created_at", { ascending: false }).limit(100),
@@ -26,7 +27,11 @@ export default async function OwnerPage() {
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }),
     supabase.from("marketplace_listings").select("id", { count: "exact", head: true }).eq("status", "pending_review"),
     supabase.from("role_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("opportunity_applications").select("id", { count: "exact", head: true })
+    supabase.from("opportunity_applications").select("id", { count: "exact", head: true }),
+    supabase.from("profiles").select("id,created_at").order("created_at", { ascending: false }).limit(5000),
+    supabase.from("marketplace_orders").select("id,buyer_user_id,seller_user_id,listing_id,quantity,total_amount,currency,status,created_at").order("created_at", { ascending: false }).limit(2000),
+    supabase.from("marketplace_enquiries").select("id,buyer_user_id,created_at").order("created_at", { ascending: false }).limit(2000),
+    supabase.from("marketplace_listings").select("id,title").limit(5000)
   ]);
 
   const profiles = profilesResult.data ?? [];
@@ -59,12 +64,13 @@ export default async function OwnerPage() {
         ].map(([label,value]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></article>)}
       </section>
 
+      <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
       <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} />
       <section id="staff" className="mt-8 scroll-mt-24">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
         <OwnerControlClient ownerId={user.id} profiles={profiles.map(p=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
       </section>
-      <footer className="mt-10 border-t border-slate-200 pt-5 text-xs leading-6 text-slate-500">Owner access is verified on the server and protected by database row-level security. Financial reporting, subscription controls, moderation actions, audit trails and global configuration will be added when their underlying systems and tables are implemented.</footer>
+      <footer className="mt-10 border-t border-slate-200 pt-5 text-xs leading-6 text-slate-500">Owner access is verified on the server and protected by database row-level security. Payment-based revenue and subscription reporting will become available after verified payment records and provider settlement events are connected.</footer>
     </div>
   </main>;
 }
