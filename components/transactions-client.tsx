@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
 type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string };
-type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; };
+type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
 const pill:Record<string,string>={requested:"bg-[#F5EBD0] text-[#7F011F]",accepted:"bg-blue-50 text-blue-800",declined:"bg-red-50 text-red-800",processing:"bg-amber-50 text-amber-800",completed:"bg-green-50 text-green-800",cancelled:"bg-slate-100 text-slate-700"};
