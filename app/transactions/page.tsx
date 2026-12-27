@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import TransactionsClient from "@/components/transactions-client";
 
-export default async function TransactionsPage() {
+export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const params=await searchParams;
   const supabase=await createClient();
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError||!user) redirect("/login");
@@ -14,10 +15,8 @@ export default async function TransactionsPage() {
   ]);
   const listingIds=Array.from(new Set([...(enquiries??[]).map(x=>x.listing_id),...(orders??[]).map(x=>x.listing_id)]));
   const enquiryIds=(enquiries??[]).map(x=>x.id);
-  const [{data:listings},{data:messages}]=await Promise.all([
-    listingIds.length?supabase.from("marketplace_listings").select("id,title").in("id",listingIds):Promise.resolve({data:[] as {id:string;title:string}[]}),
-    enquiryIds.length?supabase.from("marketplace_enquiry_messages").select("id,enquiry_id,sender_user_id,message,created_at").in("enquiry_id",enquiryIds).order("created_at",{ascending:true}):Promise.resolve({data:[] as {id:string;enquiry_id:string;sender_user_id:string;message:string;created_at:string}[]})
-  ]);
+  const listings=listingIds.length ? (await supabase.from("marketplace_listings").select("id,title").in("id",listingIds)).data ?? [] : [];
+  const messages=enquiryIds.length ? (await supabase.from("marketplace_enquiry_messages").select("id,enquiry_id,sender_user_id,message,created_at").in("enquiry_id",enquiryIds).order("created_at",{ascending:true})).data ?? [] : [];
   const listingMap=new Map((listings??[]).map(x=>[x.id,x.title]));
   const messageMap=new Map<string,Array<{id:string;sender_user_id:string;message:string;created_at:string}>>();
   for(const m of messages??[]){const list=messageMap.get(m.enquiry_id)??[];list.push({id:m.id,sender_user_id:m.sender_user_id,message:m.message,created_at:m.created_at});messageMap.set(m.enquiry_id,list);}
@@ -27,6 +26,6 @@ export default async function TransactionsPage() {
   return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 md:px-8 md:py-12"><div className="mx-auto max-w-5xl">
     <Link href="/dashboard" className="text-sm font-bold text-slate-700">← Dashboard</Link>
     <header className="mt-7"><p className="text-xs font-bold uppercase tracking-widest text-[#7F011F]">Marketplace workspace</p><h1 className="mt-2 text-3xl font-black md:text-4xl">Orders and enquiries</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">Manage purchase requests and communicate with buyers or sellers. Payment collection is not enabled yet.</p></header>
-    <TransactionsClient userId={user.id} enquiries={enquiryRows} orders={orderRows}/>
+    <TransactionsClient userId={user.id} enquiries={enquiryRows} orders={orderRows} initialTab={params.tab==="enquiries"?"enquiries":"orders"}/>
   </div></main>;
 }
