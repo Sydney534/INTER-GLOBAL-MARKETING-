@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import IGMSelect from "@/components/igm-select";
 
 export default function AccountForm({ userId, initial }:{userId:string;initial:{full_name:string|null;username:string|null;country_code:string|null;preferred_currency:string|null;preferred_language:string|null;bio:string|null}}) {
   const [fullName,setFullName]=useState(initial.full_name??"");
@@ -31,8 +32,8 @@ export default function AccountForm({ userId, initial }:{userId:string;initial:{
       <label className="text-sm font-semibold text-slate-700">Full name<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={100} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-slate-600"/></label>
       <label className="text-sm font-semibold text-slate-700">Username<input value={username} onChange={e=>setUsername(e.target.value)} maxLength={30} placeholder="yourusername" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-slate-600"/></label>
       <label className="text-sm font-semibold text-slate-700">Country code<input value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} minLength={2} maxLength={2} placeholder="NG" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-slate-600"/></label>
-      <label className="text-sm font-semibold text-slate-700">Preferred currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="igm-select mt-2"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>GHS</option><option>KES</option><option>ZAR</option></select></label>
-      <label className="text-sm font-semibold text-slate-700">Preferred language<select value={language} onChange={e=>setLanguage(e.target.value)} className="igm-select mt-2"><option value="en">English</option><option value="fr">French</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="ar">Arabic</option></select></label>
+      <label className="text-sm font-semibold text-slate-700">Preferred currency<div className="mt-2"><IGMSelect ariaLabel="Preferred currency" value={currency} onChange={setCurrency} options={[{value:"USD",label:"USD — US Dollar"},{value:"NGN",label:"NGN — Nigerian Naira"},{value:"GBP",label:"GBP — British Pound"},{value:"EUR",label:"EUR — Euro"},{value:"GHS",label:"GHS — Ghanaian Cedi"},{value:"KES",label:"KES — Kenyan Shilling"},{value:"ZAR",label:"ZAR — South African Rand"}]}/></div></label>
+      <label className="text-sm font-semibold text-slate-700">Preferred language<div className="mt-2"><IGMSelect ariaLabel="Preferred language" value={language} onChange={setLanguage} options={[{value:"en",label:"English"},{value:"fr",label:"French"},{value:"es",label:"Spanish"},{value:"pt",label:"Portuguese"},{value:"ar",label:"Arabic"}]}/></div></label>
       <label className="text-sm font-semibold text-slate-700 sm:col-span-2">About you<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={500} rows={4} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-900 outline-none focus:border-slate-600" placeholder="A short introduction..."/></label>
     </div>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
