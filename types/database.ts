@@ -522,6 +522,8 @@ export type Database = {
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
       create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
       update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null; p_low_stock_threshold?:number }; Returns:undefined }
+      add_marketplace_shipment: { Args: { p_order_id:string; p_shipping_carrier:string; p_tracking_number:string; p_tracking_url?:string|null; p_delivery_note?:string|null }; Returns:undefined }
+      confirm_marketplace_delivery: { Args: { p_order_id:string }; Returns:string }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
