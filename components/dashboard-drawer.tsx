@@ -25,6 +25,7 @@ const groups = [
     title: "Account",
     items: [
       { label: "My profile", href: "/account", detail: "Personal details and preferences" },
+      { label: "Digital library", href: "/library", detail: "Your purchased downloads" },
       { label: "Notifications", href: "/notifications", detail: "Messages and account updates" },
       { label: "Pricing & membership", href: "/pricing", detail: "Plans, commissions and promotions" },
     ],
