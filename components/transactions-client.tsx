@@ -12,8 +12,8 @@ type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
 const pill:Record<string,string>={requested:"bg-[#F5EBD0] text-[#7F011F]",accepted:"bg-blue-50 text-blue-800",declined:"bg-red-50 text-red-800",processing:"bg-amber-50 text-amber-800",completed:"bg-green-50 text-green-800",cancelled:"bg-slate-100 text-slate-700"};
 
-export default function TransactionsClient({userId,enquiries,orders}:Props) {
-  const [tab,setTab]=useState<"enquiries"|"orders">("orders");
+export default function TransactionsClient({userId,enquiries,orders,initialTab="orders"}:Props) {
+  const [tab,setTab]=useState<"enquiries"|"orders">(initialTab);
   const [reply,setReply]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState<string|null>(null);
   const [error,setError]=useState("");
