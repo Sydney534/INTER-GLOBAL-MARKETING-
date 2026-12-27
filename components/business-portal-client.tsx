@@ -25,6 +25,11 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("NGN");
+  const [deadline, setDeadline] = useState("");
+  const [workMode, setWorkMode] = useState("remote");
+  const [experienceLevel, setExperienceLevel] = useState("any");
+  const [compensationType, setCompensationType] = useState("unspecified");
+  const [requiredSkills, setRequiredSkills] = useState("");
 
   async function requestAccess() {
     setBusy(true); setError(""); setNotice("");
@@ -70,7 +75,11 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
         title: title.trim(), slug: base + "-" + crypto.randomUUID().slice(0, 8),
         summary: summary.trim(), description: description.trim(),
         price_amount: amount ? Number(amount) : null, currency: amount ? currency : null,
-        country_code: country.toUpperCase(), status: "pending_review"
+        country_code: country.toUpperCase(), status: "pending_review",
+        application_deadline: deadline ? new Date(deadline + "T23:59:59").toISOString() : null,
+        work_mode: workMode, experience_level: experienceLevel,
+        compensation_type: compensationType,
+        required_skills: [...new Set(requiredSkills.split(",").map(x => x.trim()).filter(Boolean).map(x => x.slice(0,50)))].slice(0,20)
       });
       if (error) throw error;
       setTitle(""); setSummary(""); setDescription(""); setAmount("");
@@ -114,6 +123,11 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
           <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
           <label className="text-sm font-bold">Compensation (optional)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="auth-input mt-2" placeholder="Amount" /></label>
           <label className="text-sm font-bold">Currency<div className="mt-2"><IGMSelect ariaLabel="Compensation currency" value={currency} onChange={setCurrency} options={[{value:"NGN",label:"NGN — Nigerian Naira"},{value:"USD",label:"USD — US Dollar"},{value:"GBP",label:"GBP — British Pound"},{value:"EUR",label:"EUR — Euro"},{value:"GHS",label:"GHS — Ghanaian Cedi"},{value:"KES",label:"KES — Kenyan Shilling"},{value:"ZAR",label:"ZAR — South African Rand"}]}/></div></label>
+          <label className="text-sm font-bold">Work arrangement<div className="mt-2"><IGMSelect ariaLabel="Work arrangement" value={workMode} onChange={setWorkMode} options={[{value:"remote",label:"Remote"},{value:"hybrid",label:"Hybrid"},{value:"on_site",label:"On-site"},{value:"flexible",label:"Flexible"}]}/></div></label>
+          <label className="text-sm font-bold">Experience level<div className="mt-2"><IGMSelect ariaLabel="Experience level" value={experienceLevel} onChange={setExperienceLevel} options={[{value:"any",label:"Any level"},{value:"entry",label:"Entry level"},{value:"intermediate",label:"Intermediate"},{value:"experienced",label:"Experienced"}]}/></div></label>
+          <label className="text-sm font-bold">Compensation type<div className="mt-2"><IGMSelect ariaLabel="Compensation type" value={compensationType} onChange={setCompensationType} options={[{value:"unspecified",label:"Not specified"},{value:"fixed",label:"Fixed amount"},{value:"hourly",label:"Hourly"},{value:"negotiable",label:"Negotiable"},{value:"commission",label:"Commission-based"},{value:"unpaid",label:"Unpaid"}]}/></div></label>
+          <label className="text-sm font-bold">Application deadline<input type="date" value={deadline} onChange={e=>setDeadline(e.target.value)} className="auth-input mt-2"/></label>
+          <label className="text-sm font-bold sm:col-span-2">Required skills (comma-separated)<input value={requiredSkills} onChange={e=>setRequiredSkills(e.target.value)} maxLength={1000} className="auth-input mt-2" placeholder="Research, communication, spreadsheets"/></label>
           <label className="text-sm font-bold sm:col-span-2">Short summary<textarea required maxLength={300} rows={3} value={summary} onChange={e=>setSummary(e.target.value)} className="auth-input mt-2" /></label>
           <label className="text-sm font-bold sm:col-span-2">Full details<textarea required maxLength={8000} rows={7} value={description} onChange={e=>setDescription(e.target.value)} className="auth-input mt-2" placeholder="Include requirements, deliverables, timeline and selection criteria." /></label>
         </div>
