@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
 type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string };
