@@ -163,6 +163,11 @@ export type Database = {
         Row: {
           business_id: string | null
           category_id: string | null
+          application_deadline: string | null
+          work_mode: string | null
+          experience_level: string | null
+          required_skills: string[]
+          compensation_type: string | null
           country_code: string | null
           created_at: string
           currency: string | null
@@ -187,6 +192,11 @@ export type Database = {
         Insert: {
           business_id?: string | null
           category_id?: string | null
+          application_deadline?: string | null
+          work_mode?: string | null
+          experience_level?: string | null
+          required_skills?: string[]
+          compensation_type?: string | null
           country_code?: string | null
           created_at?: string
           currency?: string | null
@@ -210,6 +220,11 @@ export type Database = {
         Update: {
           business_id?: string | null
           category_id?: string | null
+          application_deadline?: string | null
+          work_mode?: string | null
+          experience_level?: string | null
+          required_skills?: string[]
+          compensation_type?: string | null
           country_code?: string | null
           created_at?: string
           currency?: string | null
