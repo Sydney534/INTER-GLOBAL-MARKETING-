@@ -229,6 +229,12 @@ export type Database = {
           },
         ]
       }
+      seller_promotions: {
+        Row: { id:string; seller_user_id:string; listing_id:string; name:string; discount_type:string; discount_value:number; starts_at:string; ends_at:string; status:string; created_at:string; updated_at:string }
+        Insert: { id?:string; seller_user_id:string; listing_id:string; name:string; discount_type:string; discount_value:number; starts_at?:string; ends_at:string; status?:string; created_at?:string; updated_at?:string }
+        Update: { id?:string; seller_user_id?:string; listing_id?:string; name?:string; discount_type?:string; discount_value?:number; starts_at?:string; ends_at?:string; status?:string; created_at?:string; updated_at?:string }
+        Relationships: []
+      }
       seller_storefront_settings: {
         Row: { user_id:string; display_name:string|null; tagline:string|null; announcement:string|null; updated_at:string }
         Insert: { user_id:string; display_name?:string|null; tagline?:string|null; announcement?:string|null; updated_at?:string }
