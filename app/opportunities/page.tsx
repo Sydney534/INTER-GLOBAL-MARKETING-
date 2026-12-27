@@ -6,7 +6,7 @@ import OpportunityFilters from "@/components/opportunity-filters";
 const types=["freelance_project","paid_task","job","business_opportunity"] as const;
 const labels:Record<string,string>={freelance_project:"Freelance project",paid_task:"Paid task",job:"Job",business_opportunity:"Business opportunity"};
 export default async function OpportunitiesPage({searchParams}:{searchParams:Promise<{q?:string;type?:string}>}) {
- const params=await searchParams;const query=(params.q??"").trim().slice(0,80);const type=types.includes(params.type as typeof types[number])?params.type:null;
+ const params=await searchParams;const query=(params.q??"").trim().slice(0,80);const type=types.includes(params.type as typeof types[number])?(params.type as typeof types[number]):null;
  const supabase=await createClient();const [{data:userData},{data:preferences},{data:rawListings,error}]=await Promise.all([
   supabase.auth.getUser(),
   supabase.from("user_opportunity_preferences").select("preferred_types,skills,keywords").maybeSingle(),
