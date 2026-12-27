@@ -157,6 +157,7 @@ export type Database = {
           sku: string | null
           track_inventory: boolean
           stock_quantity: number | null
+          low_stock_threshold: number
           storefront_featured: boolean
           slug: string
           status: Database["public"]["Enums"]["igm_listing_status"]
@@ -180,6 +181,7 @@ export type Database = {
           sku?: string | null
           track_inventory?: boolean
           stock_quantity?: number | null
+          low_stock_threshold?: number
           storefront_featured?: boolean
           slug: string
           status?: Database["public"]["Enums"]["igm_listing_status"]
@@ -202,6 +204,7 @@ export type Database = {
           sku?: string | null
           track_inventory?: boolean
           stock_quantity?: number | null
+          low_stock_threshold?: number
           storefront_featured?: boolean
           slug?: string
           status?: Database["public"]["Enums"]["igm_listing_status"]
@@ -245,10 +248,16 @@ export type Database = {
         Relationships: [{ foreignKeyName:"marketplace_enquiry_messages_enquiry_id_fkey"; columns:["enquiry_id"]; isOneToOne:false; referencedRelation:"marketplace_enquiries"; referencedColumns:["id"] }]
       }
       marketplace_orders: {
-        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; updated_at:string }
-        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
-        Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
+        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; updated_at:string; inventory_deducted_at:string|null }
+        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string; inventory_deducted_at?:string|null }
+        Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string; inventory_deducted_at?:string|null }
         Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
+      inventory_movements: {
+        Row: { id:string; listing_id:string; order_id:string|null; actor_user_id:string|null; movement_type:string; quantity_change:number; quantity_after:number; note:string|null; created_at:string }
+        Insert: { id?:string; listing_id:string; order_id?:string|null; actor_user_id?:string|null; movement_type:string; quantity_change:number; quantity_after:number; note?:string|null; created_at?:string }
+        Update: { id?:string; listing_id?:string; order_id?:string|null; actor_user_id?:string|null; movement_type?:string; quantity_change?:number; quantity_after?:number; note?:string|null; created_at?:string }
+        Relationships: []
       }
       marketplace_reviews: {
         Row: { id:string; order_id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; rating:number; review_text:string; created_at:string }
@@ -428,7 +437,7 @@ export type Database = {
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
       create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
-      update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
+      update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null; p_low_stock_threshold?:number }; Returns:undefined }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
