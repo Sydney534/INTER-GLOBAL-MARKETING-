@@ -33,7 +33,7 @@ export default async function BusinessPortalPage({ searchParams }: { searchParam
     redirect("/businesses");
   }
 
-  const canManageBusiness = Boolean(role || ownerRecord);
+  const canManageBusiness = Boolean(role || ownerRecord || business);
   return (
     <main className="min-h-screen bg-[#F5EBD0] px-5 py-10 md:px-8 md:py-16">
       <div className="mx-auto max-w-5xl">
