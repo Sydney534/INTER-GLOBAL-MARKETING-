@@ -18,13 +18,14 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const reviews=orderIds.length?(await supabase.from("marketplace_reviews").select("order_id").in("order_id",orderIds)).data??[]:[];
   const reviewedOrders=new Set(reviews.map(x=>x.order_id));
   const enquiryIds=(enquiries??[]).map(x=>x.id);
-  const listings=listingIds.length ? (await supabase.from("marketplace_listings").select("id,title").in("id",listingIds)).data ?? [] : [];
+  const listings=listingIds.length ? (await supabase.from("marketplace_listings").select("id,title,listing_type").in("id",listingIds)).data ?? [] : [];
   const messages=enquiryIds.length ? (await supabase.from("marketplace_enquiry_messages").select("id,enquiry_id,sender_user_id,message,created_at").in("enquiry_id",enquiryIds).order("created_at",{ascending:true})).data ?? [] : [];
   const listingMap=new Map((listings??[]).map(x=>[x.id,x.title]));
+  const listingTypeMap=new Map((listings??[]).map(x=>[x.id,x.listing_type]));
   const messageMap=new Map<string,Array<{id:string;sender_user_id:string;message:string;created_at:string}>>();
   for(const m of messages??[]){const list=messageMap.get(m.enquiry_id)??[];list.push({id:m.id,sender_user_id:m.sender_user_id,message:m.message,created_at:m.created_at});messageMap.set(m.enquiry_id,list);}
   const enquiryRows=(enquiries??[]).map(x=>({...x,listing_title:listingMap.get(x.listing_id)||"Marketplace listing",messages:messageMap.get(x.id)||[]}));
-  const orderRows=(orders??[]).map(x=>({...x,listing_title:listingMap.get(x.listing_id)||"Marketplace listing",has_review:reviewedOrders.has(x.id)}));
+  const orderRows=(orders??[]).map(x=>({...x,listing_title:listingMap.get(x.listing_id)||"Marketplace listing",listing_type:listingTypeMap.get(x.listing_id)||"product",has_review:reviewedOrders.has(x.id)}));
 
   return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 md:px-8 md:py-12"><div className="mx-auto max-w-5xl">
     <Link href="/dashboard" className="text-sm font-bold text-slate-700">← Dashboard</Link>
