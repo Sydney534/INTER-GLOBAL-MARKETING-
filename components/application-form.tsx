@@ -56,7 +56,7 @@ export default function ApplicationForm({ listingId }: { listingId: string }) {
         </div>
         <div>
           <label htmlFor="currency" className="block text-sm font-bold text-[#30211D]">Currency</label>
-          <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={!amount} className="mt-2 w-full rounded-xl border border-[#E7DCC4] bg-white px-3 py-3 text-sm outline-none focus:border-[#C49A55] disabled:opacity-50">
+          <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={!amount} className="igm-select mt-2 disabled:opacity-50">
             <option value="USD">USD</option><option value="NGN">NGN</option><option value="GBP">GBP</option><option value="EUR">EUR</option>
           </select>
         </div>
