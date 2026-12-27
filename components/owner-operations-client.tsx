@@ -25,6 +25,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const [requestMessage, setRequestMessage] = useState("");
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("pending_review");
+  const [marketplaceListings, setMarketplaceListings] = useState(listings);
   const [busyListing, setBusyListing] = useState("");
   const [listingMessage, setListingMessage] = useState("");
   const [businessStatus, setBusinessStatus] = useState("all");
@@ -69,7 +70,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
       const supabase = createClient();
       const { error } = await supabase.rpc("owner_review_marketplace_listing", { p_listing_id: item.id, p_action: action });
       if (error) throw error;
-      setListings(old => old.map(listing => listing.id === item.id ? { ...listing, status: approve ? "active" : "rejected" } : listing));
+      setMarketplaceListings(old => old.map(listing => listing.id === item.id ? { ...listing, status: approve ? "active" : "rejected" } : listing));
       setListingMessage(approve ? "Listing approved and published." : "Listing rejected.");
     } catch (e) {
       setListingMessage(e instanceof Error ? e.message : "Unable to review this marketplace listing.");
@@ -96,7 +97,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     const q = memberQuery.trim().toLowerCase();
     return members.filter(m => !q || [m.full_name, m.username, m.id, m.country_code].some(v => (v ?? "").toLowerCase().includes(q)));
   }, [members, memberQuery]);
-  const filteredListings = useMemo(() => listings.filter(x => listingStatus === "all" || x.status === listingStatus), [listings, listingStatus]);
+  const filteredListings = useMemo(() => marketplaceListings.filter(x => listingStatus === "all" || x.status === listingStatus), [marketplaceListings, listingStatus]);
   const filteredBusinesses = useMemo(() => businesses.filter(x => businessStatus === "all" || x.verification_status === businessStatus), [businesses, businessStatus]);
 
   const nav = [
@@ -114,12 +115,12 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
         {[
           ["Members in latest view", members.length, "Newest registered accounts"],
           ["Businesses in latest view", businesses.length, "Business profiles"],
-          ["Listings in latest view", listings.length, "Marketplace submissions"],
+          ["Listings in latest view", marketplaceListings.length, "Marketplace submissions"],
           ["Applications in latest view", applications.length, "Opportunity applications"]
         ].map(([label,value,sub]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-2 text-3xl font-black tabular-nums text-slate-950">{value}</p><p className="mt-1 text-xs text-slate-500">{sub}</p></article>)}
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Listings awaiting review</p><p className="mt-2 text-2xl font-black text-slate-950">{listings.filter(x=>x.status==="pending_review").length}</p></article>
+        <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Listings awaiting review</p><p className="mt-2 text-2xl font-black text-slate-950">{marketplaceListings.filter(x=>x.status==="pending_review").length}</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Unverified businesses</p><p className="mt-2 text-2xl font-black text-slate-950">{businesses.filter(x=>x.verification_status==="unverified").length}</p></article>
         <article className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">Pending role requests</p><p className="mt-2 text-2xl font-black text-slate-950">{roleRequests.filter(x=>x.status==="pending").length}</p></article>
       </div>
