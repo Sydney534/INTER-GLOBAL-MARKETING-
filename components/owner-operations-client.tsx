@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 type Member = { id: string; full_name: string | null; username: string | null; country_code: string | null; created_at: string };
 type Business = { id: string; name: string; owner_user_id: string; country_code: string | null; verification_status: string; created_at: string };
@@ -21,7 +19,6 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
   const [roleRequests, setRoleRequests] = useState(requests);
   const [busyRequest, setBusyRequest] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
-  const router = useRouter();
   const [memberQuery, setMemberQuery] = useState("");
   const [listingStatus, setListingStatus] = useState("all");
   const [businessStatus, setBusinessStatus] = useState("all");
@@ -30,27 +27,13 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     setBusyRequest(item.id); setRequestMessage("");
     try {
       const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Your session has expired. Please sign in again.");
-      if (approve) {
-        const { error: grantError } = await supabase.from("user_roles").insert({
-          user_id: item.user_id,
-          role: item.requested_role as "individual" | "freelancer" | "seller" | "affiliate" | "business" | "creator",
-          status: "active",
-          granted_by: user.id,
-          granted_at: new Date().toISOString()
-        });
-        if (grantError) throw grantError;
-      }
-      const { error } = await supabase.from("role_requests").update({
-        status: approve ? "active" : "rejected",
-        reviewed_by: user.id,
-        reviewed_at: new Date().toISOString()
-      }).eq("id", item.id).eq("status", "pending");
+      const { error } = await supabase.rpc("owner_review_role_request", {
+        p_request_id: item.id,
+        p_approve: approve
+      });
       if (error) throw error;
       setRoleRequests(old => old.filter(x => x.id !== item.id));
       setRequestMessage(approve ? "Role approved successfully." : "Role request rejected.");
-      router.refresh();
     } catch (e) {
       setRequestMessage(e instanceof Error ? e.message : "Unable to process this role request.");
     } finally { setBusyRequest(""); }
@@ -96,7 +79,7 @@ export default function OwnerOperationsClient({ members, businesses, listings, a
     </section>
 
     <section id="businesses" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business oversight</h2><p className="mt-1 text-sm text-slate-500">Latest 100 business profiles and their verification states.</p></div><select value={businessStatus} onChange={e=>setBusinessStatus(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800"><option value="all">All statuses</option><option value="unverified">Unverified</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Organisations</p><h2 className="mt-1 text-2xl font-black text-slate-950">Business oversight</h2><p className="mt-1 text-sm text-slate-500">Latest 100 business profiles and their verification states.</p></div><select value={businessStatus} onChange={e=>setBusinessStatus(e.target.value)} className="igm-select"><option value="all">All statuses</option><option value="unverified">Unverified</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></div>
       <div className="mt-4 space-y-2">{filteredBusinesses.map(b=><article key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><div><p className="font-bold text-slate-900">{b.name}</p><p className="mt-1 text-xs text-slate-500">{b.country_code} · Owner {shortId(b.owner_user_id)} · Created {date(b.created_at)}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold capitalize text-slate-700">{b.verification_status.replaceAll("_"," ")}</span></article>)}{filteredBusinesses.length===0 && <p className="py-5 text-sm text-slate-500">No businesses match this filter in the latest 100 profiles.</p>}</div>
     </section>
 
