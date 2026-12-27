@@ -317,10 +317,10 @@ export type Database = {
         Relationships: [{ foreignKeyName:"marketplace_enquiry_messages_enquiry_id_fkey"; columns:["enquiry_id"]; isOneToOne:false; referencedRelation:"marketplace_enquiries"; referencedColumns:["id"] }]
       }
       marketplace_orders: {
-        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; updated_at:string; inventory_deducted_at:string|null; promotion_id:string|null }
-        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string; inventory_deducted_at?:string|null; promotion_id?:string|null }
+        Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; updated_at:string; inventory_deducted_at:string|null; promotion_id:string|null; service_package_id:string|null }
+        Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string; inventory_deducted_at?:string|null; promotion_id?:string|null; service_package_id?:string|null }
         Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string; inventory_deducted_at?:string|null }
-        Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+        Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] },{ foreignKeyName:"marketplace_orders_service_package_id_fkey"; columns:["service_package_id"]; isOneToOne:false; referencedRelation:"freelance_service_packages"; referencedColumns:["id"] }]
       }
       inventory_movements: {
         Row: { id:string; listing_id:string; order_id:string|null; actor_user_id:string|null; movement_type:string; quantity_change:number; quantity_after:number; note:string|null; created_at:string }
