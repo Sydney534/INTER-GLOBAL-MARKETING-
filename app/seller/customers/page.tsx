@@ -33,7 +33,7 @@ export default async function SellerCustomersPage(){
    orders:customerOrders.map(x=>({id:x.id,listing_title:listingMap.get(x.listing_id)||"Marketplace listing",quantity:x.quantity,total_amount:x.total_amount===null?null:Number(x.total_amount),currency:x.currency,status:x.status,created_at:x.created_at})),
    enquiries:customerEnquiries.map(x=>({id:x.id,listing_title:listingMap.get(x.listing_id)||"Marketplace listing",status:x.status,created_at:x.created_at}))
   };
- }).sort((a,b)=>b.completed_orders-a.completed_orders||b.total_orders-a.total_orders||a.full_name.localeCompare(b.full_name));
+ }).sort((a,b)=>b.completed_orders-a.completed_orders||b.total_orders-a.total_orders||(a.full_name??"").localeCompare(b.full_name??""));
  return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-6xl">
   <Link href="/seller" className="text-sm font-bold text-[#7F011F]">← Seller workspace</Link>
   <header className="mt-7"><p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">Individual seller tools</p><h1 className="mt-2 text-4xl font-black tracking-tight text-[#30211D]">Customer management</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-[#75645B]">Keep track of people who have contacted you or submitted purchase requests. Customer information comes from their public IGM profile.</p></header>
