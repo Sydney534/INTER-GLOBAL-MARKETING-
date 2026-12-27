@@ -4,13 +4,13 @@
 
 :root {
   color-scheme: light;
-  --brand-wine: #7F1D3A;
-  --light-sand: #F3E9D7;
-  --deep-espresso: #30221E;
-  --antique-gold: #B89555;
+  --brand-wine: #7F011F;
+  --light-sand: #F5EBD0;
+  --deep-espresso: #30211D;
+  --antique-gold: #C49A55;
   --milk-white: #FFFDF9;
-  --line: #E5D8C3;
-  --muted: #76675D;
+  --line: #E7DCC4;
+  --muted: #75645B;
   --paper: var(--light-sand);
   --ink: var(--deep-espresso);
   --sky-strong: var(--antique-gold);
@@ -35,7 +35,7 @@ button, input, select, textarea { font: inherit; }
 
 /* Shared TSM palette bridge for existing Tailwind-based screens. */
 [class~="bg-slate-50"] { background-color: var(--light-sand) !important; }
-[class~="bg-slate-100"] { background-color: #EDE1CC !important; }
+[class~="bg-slate-100"] { background-color: #F0E5D1 !important; }
 [class~="bg-slate-200"] { background-color: #E5D8C3 !important; }
 [class~="bg-slate-900"], [class~="bg-slate-950"] { background-color: var(--brand-wine) !important; }
 [class~="bg-white"] { background-color: var(--milk-white) !important; }
