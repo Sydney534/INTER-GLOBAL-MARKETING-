@@ -20,6 +20,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   ]);
 
   if (error || !listing) notFound();
+  const {data:seller}=await supabase.from("public_member_profiles").select("username,full_name").eq("id",listing.owner_user_id).maybeSingle();
   const {data:reviews}=await supabase.from("marketplace_reviews").select("id,rating,review_text,created_at").eq("seller_user_id",listing.owner_user_id).order("created_at",{ascending:false}).limit(20);
   const reviewCount=reviews?.length??0;
   const averageRating=reviewCount?reviews!.reduce((sum,item)=>sum+item.rating,0)/reviewCount:0;
