@@ -87,18 +87,13 @@ export default async function DashboardPage() {
         <DashboardDrawer isOwner={!!ownerRecord} isAdmin={isAdmin} />
       </header>
 
-      <section className="relative overflow-hidden py-10 sm:py-14">
-        <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#C49A55]/40 sm:h-80 sm:w-80" />
-        <div className="pointer-events-none absolute -right-2 -top-10 h-48 w-48 rounded-full border border-[#C49A55]/30 sm:h-64 sm:w-64" />
-        <div className="relative max-w-3xl">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.22em] text-[#7F011F]">Your IGM command centre</p>
-          <h1 className="mt-3 text-4xl font-black leading-[1.08] tracking-tight text-[#30211D] sm:text-5xl">Good to see you, {name}.</h1>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-[#705c50] sm:text-base">A clear view of your opportunities, business activity and progress across Inter Global Marketing.</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {activeRoles.length ? activeRoles.map(role => <span key={role} className="border-l-2 border-[#C49A55] pl-2 pr-2 text-xs font-bold capitalize text-[#6f574b]">{role}</span>) : <span className="border-l-2 border-[#C49A55] pl-2 text-xs font-bold text-[#6f574b]">Individual member</span>}
-            <span className="text-xs text-[#9a826e]">·</span><span className="max-w-full break-all text-xs text-[#9a826e]">{user.email}</span>
-          </div>
+      <section className="mt-7 overflow-hidden rounded-[2rem] bg-[#30211D] p-7 text-[#F5EBD0] shadow-sm sm:p-9 md:p-10">
+        <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#C49A55]">Your dashboard</p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-5">
+          <div><h1 className="text-3xl font-black sm:text-4xl">Welcome, {name}</h1><p className="mt-2 break-all text-sm text-[#dfcdb6]">{user.email}</p></div>
+          <div className="flex flex-wrap gap-2">{activeRoles.length ? activeRoles.map(r => <span key={r} className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold capitalize text-[#F5EBD0]">{r}</span>) : <span className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold text-[#F5EBD0]">Individual member</span>}</div>
         </div>
+        <p className="mt-6 text-sm font-semibold text-[#C49A55]">A World of Opportunities.</p>
       </section>
 
       <section className="border-y border-[#d8c9b2] py-6">
