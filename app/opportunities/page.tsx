@@ -43,7 +43,7 @@ export default async function OpportunitiesPage() {
                 <h2 className="mt-5 text-xl font-extrabold text-[#30211D]">{listing.title}</h2>
                 <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#75645B]">{listing.summary || "Open this opportunity to read the full details and application requirements."}</p>
                 <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#E7DCC4] pt-4">
-                  <span className="text-sm font-bold text-[#30211D]">{listing.price_amount !== null ? `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}` : "Compensation details inside"}</span>
+                  <span className="igm-price">{listing.price_amount !== null ? `${listing.currency ?? ""} ${Number(listing.price_amount).toLocaleString()}` : "Compensation details inside"}</span>
                   <Link href={`/opportunities/${listing.id}`} className="rounded-full bg-[#7F011F] px-5 py-2.5 text-sm font-extrabold text-white hover:bg-[#650018]">View opportunity</Link>
                 </div>
               </article>
