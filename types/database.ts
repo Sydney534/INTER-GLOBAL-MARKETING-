@@ -429,7 +429,6 @@ export type Database = {
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
       create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
       update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
-      update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
