@@ -161,7 +161,13 @@ export default async function DashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0"><p className="break-words text-base font-extrabold text-[#30211D] sm:text-lg">{business.name}</p><p className="mt-1 text-xs text-[#9a826e]">Added {formatDate(business.created_at)}</p></div>
                   {isVerified ? <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#C49A55] bg-[#F5EBD0] px-3 py-2 text-sm font-black text-[#76572e] sm:text-base">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5 sm:h-6 sm:w-6"><circle cx="12" cy="12" r="10" fill="#C49A55"/><path d="m7 12.2 3.2 3.1L17.5 8" stroke="#30211D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 36 36" fill="none" className="h-8 w-8 shrink-0 drop-shadow-[0_2px_2px_rgba(48,33,29,0.25)] sm:h-9 sm:w-9">
+                      <defs><linearGradient id="igm-cap-gold" x1="5" y1="3" x2="31" y2="34" gradientUnits="userSpaceOnUse"><stop stopColor="#F8E5A9"/><stop offset=".42" stopColor="#C49A55"/><stop offset=".72" stopColor="#A97832"/><stop offset="1" stopColor="#E7C77E"/></linearGradient></defs>
+                      <polygon points="18.00,1.00 20.98,2.99 24.51,2.29 26.50,5.28 30.02,5.98 30.72,9.50 33.71,11.49 33.01,15.02 35.00,18.00 33.01,20.98 33.71,24.51 30.72,26.50 30.02,30.02 26.50,30.72 24.51,33.71 20.98,33.01 18.00,35.00 15.02,33.01 11.49,33.71 9.50,30.72 5.98,30.02 5.28,26.50 2.29,24.51 2.99,20.98 1.00,18.00 2.99,15.02 2.29,11.49 5.28,9.50 5.98,5.98 9.50,5.28 11.49,2.29 15.02,2.99" fill="url(#igm-cap-gold)" stroke="#8E642E" strokeWidth="1.1"/>
+                      <circle cx="18" cy="18" r="11.8" fill="#F5EBD0" stroke="#8E642E" strokeWidth="1.1"/>
+                      <circle cx="18" cy="18" r="9.5" stroke="#D5AD68" strokeWidth=".8"/>
+                      <path d="m12.7 18.2 3.5 3.4 7.2-7.4" stroke="#76572E" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
                     Verified
                   </span> : <span className="shrink-0 rounded-full border border-[#d8c9b2] bg-[#F5EBD0] px-3 py-1.5 text-xs font-extrabold capitalize text-[#7F011F]">{business.verification_status.replaceAll("_", " ")}</span>}
                 </div>
