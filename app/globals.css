@@ -48,33 +48,6 @@ button, input, select, textarea { font: inherit; }
 [class~="border-slate-600"] { border-color: rgba(255,253,249,.35) !important; }
 
 
-.igm-select, select {
-  appearance: none;
-  width: 100%;
-  min-width: 150px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background-color: var(--milk-white);
-  color: var(--deep-espresso);
-  padding: 12px 42px 12px 15px;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.4;
-  cursor: pointer;
-  outline: none;
-  box-shadow: 0 2px 7px rgba(48,33,29,.04);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237F011F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  transition: border-color .18s ease, box-shadow .18s ease;
-}
-.igm-select:hover, select:hover { border-color: var(--antique-gold); }
-.igm-select:focus, select:focus {
-  border-color: var(--brand-wine);
-  box-shadow: 0 0 0 3px rgba(127,1,31,.10);
-}
-.igm-select option, select option { background: var(--milk-white); color: var(--deep-espresso); }
-
 .auth-input {
   display: block;
   width: 100%;
@@ -90,3 +63,35 @@ button, input, select, textarea { font: inherit; }
   border-color: var(--antique-gold);
   box-shadow: 0 0 0 3px rgba(184,149,85,.2);
 }
+
+
+/* Reusable custom card-option dropdown. Native select controls are not used for IGM choices. */
+.igm-dropdown { position: relative; width: 100%; min-width: 0; }
+.igm-dropdown-trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%;
+  min-height:48px; padding:12px 15px; border:1px solid var(--line); border-radius:14px;
+  background:var(--milk-white); color:var(--deep-espresso); text-align:left; font-size:14px;
+  font-weight:700; cursor:pointer; box-shadow:0 2px 7px rgba(48,33,29,.04);
+  transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.igm-dropdown-trigger:hover, .igm-dropdown-trigger[aria-expanded="true"] { border-color:var(--antique-gold); }
+.igm-dropdown-trigger:focus-visible { outline:none; border-color:var(--brand-wine); box-shadow:0 0 0 3px rgba(127,1,31,.12); }
+.igm-dropdown-current { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.igm-dropdown-chevron { width:18px; height:18px; flex:none; color:var(--brand-wine); transition:transform .18s ease; }
+.igm-dropdown-chevron.is-open { transform:rotate(180deg); }
+.igm-dropdown-menu {
+  position:absolute; z-index:60; top:calc(100% + 9px); left:0; right:0; max-height: min(340px, 55vh);
+  overflow-y:auto; display:grid; gap:7px; padding:9px; border:1px solid var(--line);
+  border-radius:18px; background:var(--milk-white); box-shadow:0 18px 45px rgba(48,33,29,.16);
+}
+.igm-dropdown-option {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;
+  padding:12px 13px; border:1px solid transparent; border-radius:12px; background:#FAF5EA;
+  color:var(--deep-espresso); text-align:left; cursor:pointer; transition:background .15s ease,border-color .15s ease;
+}
+.igm-dropdown-option:hover { border-color:var(--antique-gold); background:#F3E8D2; }
+.igm-dropdown-option.is-selected { border-color:rgba(127,1,31,.28); background:#F5EBD0; }
+.igm-dropdown-option-copy { display:grid; gap:3px; min-width:0; }
+.igm-dropdown-option-label { font-size:14px; font-weight:750; }
+.igm-dropdown-option-description { color:var(--muted); font-size:12px; line-height:1.4; }
+.igm-dropdown-check { display:grid; place-items:center; width:23px; height:23px; flex:none; border-radius:50%; background:var(--brand-wine); color:white; font-size:13px; font-weight:800; }
