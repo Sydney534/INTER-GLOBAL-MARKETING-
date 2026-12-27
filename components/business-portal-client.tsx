@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import IGMSelect from "@/components/igm-select";
 
 type BusinessInfo = { id: string; name: string; verificationStatus: string } | null;
 
@@ -97,7 +98,7 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
       <p className="mt-2 text-sm leading-6 text-[#75645B]">Your business profile identifies the organisation publishing opportunities. Verification may be required before listings are approved.</p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <label className="text-sm font-bold">Business name<input required maxLength={100} value={businessName} onChange={e=>setBusinessName(e.target.value)} className="auth-input mt-2" /></label>
-        <label className="text-sm font-bold">Business type<select value={businessType} onChange={e=>setBusinessType(e.target.value)} className="igm-select mt-2"><option>Company</option><option>Small business</option><option>Startup</option><option>Non-profit</option><option>Independent organisation</option></select></label>
+        <label className="text-sm font-bold">Business type<div className="mt-2"><IGMSelect ariaLabel="Business type" value={businessType} onChange={setBusinessType} options={[{value:"Company",label:"Company"},{value:"Small business",label:"Small business"},{value:"Startup",label:"Startup"},{value:"Non-profit",label:"Non-profit"},{value:"Independent organisation",label:"Independent organisation"}]}/></div></label>
         <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
         <label className="text-sm font-bold">Website (optional)<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} className="auth-input mt-2" placeholder="https://example.com" /></label>
       </div>
@@ -109,10 +110,10 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
         <p className="mt-2 text-sm leading-6 text-[#75645B]">Every submission enters review before becoming visible to members.</p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <label className="text-sm font-bold sm:col-span-2">Opportunity title<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} className="auth-input mt-2" /></label>
-          <label className="text-sm font-bold">Opportunity type<select value={listingType} onChange={e=>setListingType(e.target.value as typeof listingType)} className="igm-select mt-2"><option value="freelance_project">Freelance project</option><option value="paid_task">Paid task</option><option value="job">Job</option><option value="business_opportunity">Business opportunity</option></select></label>
+          <label className="text-sm font-bold">Opportunity type<div className="mt-2"><IGMSelect ariaLabel="Opportunity type" value={listingType} onChange={value=>setListingType(value as typeof listingType)} options={[{value:"freelance_project",label:"Freelance project"},{value:"paid_task",label:"Paid task"},{value:"job",label:"Job"},{value:"business_opportunity",label:"Business opportunity"}]}/></div></label>
           <label className="text-sm font-bold">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
           <label className="text-sm font-bold">Compensation (optional)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)} className="auth-input mt-2" placeholder="Amount" /></label>
-          <label className="text-sm font-bold">Currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="igm-select mt-2"><option>NGN</option><option>USD</option><option>GBP</option><option>EUR</option><option>GHS</option><option>KES</option><option>ZAR</option></select></label>
+          <label className="text-sm font-bold">Currency<div className="mt-2"><IGMSelect ariaLabel="Compensation currency" value={currency} onChange={setCurrency} options={[{value:"NGN",label:"NGN — Nigerian Naira"},{value:"USD",label:"USD — US Dollar"},{value:"GBP",label:"GBP — British Pound"},{value:"EUR",label:"EUR — Euro"},{value:"GHS",label:"GHS — Ghanaian Cedi"},{value:"KES",label:"KES — Kenyan Shilling"},{value:"ZAR",label:"ZAR — South African Rand"}]}/></div></label>
           <label className="text-sm font-bold sm:col-span-2">Short summary<textarea required maxLength={300} rows={3} value={summary} onChange={e=>setSummary(e.target.value)} className="auth-input mt-2" /></label>
           <label className="text-sm font-bold sm:col-span-2">Full details<textarea required maxLength={8000} rows={7} value={description} onChange={e=>setDescription(e.target.value)} className="auth-input mt-2" placeholder="Include requirements, deliverables, timeline and selection criteria." /></label>
         </div>
