@@ -120,7 +120,7 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
         <div className="mt-4 flex flex-wrap gap-2">{order.listing_type==="service"&&<Link href={"/projects/"+order.id} className="rounded-full border border-[#C49A55] px-4 py-2 text-xs font-extrabold text-[#7F011F]">Open project room →</Link>}
           {isSeller&&order.status==="requested"&&<><Action label="Accept" onClick={()=>orderAction(order.id,"accept")} disabled={busy===order.id}/><Action label="Decline" onClick={()=>orderAction(order.id,"decline")} disabled={busy===order.id} secondary/></>}
           {isSeller&&order.status==="accepted"&&<Action label="Mark processing" onClick={()=>orderAction(order.id,"processing")} disabled={busy===order.id}/>}
-          {isSeller&&order.status==="processing"&&<Action label="Mark completed" onClick={()=>orderAction(order.id,"complete")} disabled={busy===order.id}/>}
+          {isSeller&&order.status==="processing"&&(order.listing_type!=="product"||!!order.delivered_at)&&<Action label="Mark completed" onClick={()=>orderAction(order.id,"complete")} disabled={busy===order.id}/>}
           {!isSeller&&["requested","accepted"].includes(order.status)&&<Action label="Cancel request" onClick={()=>orderAction(order.id,"cancel")} disabled={busy===order.id} secondary/>}
         </div>
       </article>;
