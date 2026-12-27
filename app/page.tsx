@@ -30,6 +30,7 @@ export default function Home() {
           <nav className="hidden items-center gap-7 text-sm font-semibold text-[#57443E] lg:flex">
             <a href="#opportunities" className="hover:text-[#7F011F]">Explore</a>
             <a href="#how-it-works" className="hover:text-[#7F011F]">How it works</a>
+            <a href="/pricing" className="hover:text-[#7F011F]">Pricing</a>
             <a href="#businesses" className="hover:text-[#7F011F]">For businesses</a>
           </nav>
           <div className="flex items-center gap-3">

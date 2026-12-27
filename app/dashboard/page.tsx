@@ -10,7 +10,8 @@ const shortcuts=[
  {title:"Orders and enquiries",description:"Track purchase requests and talk with buyers or sellers.",href:"/transactions",tag:"Marketplace"},
  {title:"Notifications",description:"See new messages and marketplace order updates.",href:"/notifications",tag:"Updates"},
  {title:"My businesses",description:"Create and manage businesses under your IGM account.",href:"/businesses",tag:"Business"},
- {title:"Your profile",description:"Update your public details and preferences.",href:"/account",tag:"Account"}
+ {title:"Your profile",description:"Update your public details and preferences.",href:"/account",tag:"Account"},
+ {title:"Pricing and plans",description:"Compare memberships, commissions, boosts and advertising.",href:"/pricing",tag:"IGM plans"}
 ];
 
 export default async function DashboardPage(){
