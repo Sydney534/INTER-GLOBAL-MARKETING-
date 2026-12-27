@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      platform_audit_logs: {
+        Row: { id:string; actor_user_id:string|null; action:string; entity_table:string; entity_id:string; changed_fields:string[]; created_at:string }
+        Insert: { id?:string; actor_user_id?:string|null; action:string; entity_table:string; entity_id:string; changed_fields?:string[]; created_at?:string }
+        Update: { id?:string; actor_user_id?:string|null; action?:string; entity_table?:string; entity_id?:string; changed_fields?:string[]; created_at?:string }
+        Relationships: []
+      }
       platform_owners: {
         Row: { user_id: string; created_at: string; note: string }
         Insert: { user_id: string; created_at?: string; note?: string }
