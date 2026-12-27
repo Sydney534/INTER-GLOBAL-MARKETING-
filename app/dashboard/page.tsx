@@ -46,6 +46,7 @@ export default async function DashboardPage() {
     { data: recentApplications },
     { data: businesses },
     { data: opportunities },
+    { data: marketplaceListings },
   ] = await Promise.all([
     supabase.from("profiles").select("full_name,username,preferred_currency").eq("id", user.id).maybeSingle(),
     supabase.from("user_roles").select("role,status").eq("user_id", user.id).eq("status", "active"),
@@ -61,6 +62,7 @@ export default async function DashboardPage() {
     supabase.from("opportunity_applications").select("id,listing_id,status,created_at").eq("applicant_user_id", user.id).order("created_at", { ascending: false }).limit(4),
     supabase.from("businesses").select("id,name,verification_status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }).limit(4),
     supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,created_at").in("listing_type", ["freelance_project", "paid_task", "job", "business_opportunity"]).eq("status", "active").order("created_at", { ascending: false }).limit(4),
+    supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,created_at").in("listing_type", ["product", "digital_product", "service"]).eq("status", "active").order("created_at", { ascending: false }).limit(4),
   ]);
 
   const applicationListingIds = [...new Set((recentApplications ?? []).map(item => item.listing_id))];
@@ -128,6 +130,18 @@ export default async function DashboardPage() {
         </div>
 
         <div className="space-y-10">
+          <section>
+            <div className="flex items-end justify-between gap-3 border-b border-[#d8c9b2] pb-4"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">Marketplace discovery</p><h2 className="mt-2 text-2xl font-black tracking-tight">Latest listings</h2></div><Link href="/marketplace" className="shrink-0 text-xs font-extrabold text-[#7F011F] hover:underline">Browse all ↗</Link></div>
+            {marketplaceListings?.length ? <div className="divide-y divide-[#d8c9b2]">
+              {marketplaceListings.map(item => <Link key={item.id} href={"/marketplace/" + item.id} className="group block py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-extrabold uppercase tracking-[.13em] text-[#98784e]">{item.listing_type.replaceAll("_", " ")}</span><span className="text-[11px] text-[#9a826e]">{formatDate(item.created_at)}</span></div>
+                <h3 className="mt-2 text-sm font-extrabold text-[#30211D] transition group-hover:text-[#7F011F]">{item.title}</h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#806b5d]">{item.summary || "Open this listing to view its details."}</p>
+                {item.price_amount !== null && item.price_amount !== undefined && <p className="mt-2 text-xs font-extrabold text-[#7F011F]">{item.currency || ""} {Number(item.price_amount).toLocaleString()}</p>}
+              </Link>)}
+            </div> : <div className="py-5"><p className="text-sm font-semibold">No marketplace listings are available yet.</p><Link href="/marketplace" className="mt-2 inline-block text-xs font-extrabold text-[#7F011F] hover:underline">Explore the marketplace →</Link></div>}
+          </section>
+
           <section>
             <div className="border-b border-[#d8c9b2] pb-4"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">Your progress</p><h2 className="mt-2 text-2xl font-black tracking-tight">Recent applications</h2></div>
             {recentApplications?.length ? <div className="divide-y divide-[#d8c9b2]">
