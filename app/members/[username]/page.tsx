@@ -6,10 +6,7 @@ const types:Record<string,string>={product:"Physical product",digital_product:"D
 export default async function PublicMemberPage({params}:{params:Promise<{username:string}>}){
  const {username}=await params;
  const supabase=await createClient();
- const [{data:profile},{data:listings}]=await Promise.all([
-  supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("username",username.toLowerCase()).maybeSingle(),
-  Promise.resolve({data:null})
- ]);
+ const {data:profile}=await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("username",username.toLowerCase()).maybeSingle();
  if(!profile)notFound();
  const [{data:items},{data:reviews}]=await Promise.all([
   supabase.from("marketplace_listings").select("id,title,summary,listing_type,price_amount,currency,country_code,created_at").eq("owner_user_id",profile.id).eq("status","active").order("created_at",{ascending:false}).limit(60),
