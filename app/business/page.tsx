@@ -43,6 +43,7 @@ export default async function BusinessPortalPage({ searchParams }: { searchParam
           <h1 className="mt-3 text-4xl font-black tracking-tight text-[#30211D]">{business?.name ?? "Set up your business."}</h1>
           <p className="mt-4 text-base leading-7 text-[#75645B]">Manage this organisation on IGM, publish opportunities and build business relationships.</p>
         </div>
+        <div className="mt-8"><Link href="/business/opportunities" className="inline-flex rounded-full border border-[#d8c9b2] bg-white px-5 py-3 text-sm font-bold text-[#7F011F]">Manage opportunities and applications →</Link></div>
         <BusinessPortalClient
           userId={user.id}
           roleActive={canManageBusiness}
