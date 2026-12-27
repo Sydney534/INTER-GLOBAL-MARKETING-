@@ -11,7 +11,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
   const [{data:enquiries},{data:orders}] = await Promise.all([
     supabase.from("marketplace_enquiries").select("id,listing_id,buyer_user_id,seller_user_id,status,created_at").order("created_at",{ascending:false}).limit(100),
-    supabase.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,quantity,unit_price,total_amount,currency,buyer_note,status,created_at").order("created_at",{ascending:false}).limit(100)
+    supabase.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,quantity,unit_price,total_amount,currency,buyer_note,status,created_at,shipping_carrier,tracking_number,tracking_url,shipped_at,delivered_at,delivery_note").order("created_at",{ascending:false}).limit(100)
   ]);
   const listingIds=Array.from(new Set([...(enquiries??[]).map(x=>x.listing_id),...(orders??[]).map(x=>x.listing_id)]));
   const orderIds=(orders??[]).map(x=>x.id);
