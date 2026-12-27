@@ -35,6 +35,7 @@ export default async function DashboardPage() {
     { data: profile },
     { data: roles },
     { data: ownerRecord },
+    { data: membership },
     { count: applicationsCount },
     { count: businessCount },
     { count: requestsCount },
@@ -51,6 +52,7 @@ export default async function DashboardPage() {
     supabase.from("profiles").select("full_name,username,preferred_currency").eq("id", user.id).maybeSingle(),
     supabase.from("user_roles").select("role,status").eq("user_id", user.id).eq("status", "active"),
     supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle(),
+    supabase.from("user_memberships").select("plan,status,billing_interval,current_period_end").eq("user_id", user.id).maybeSingle(),
     supabase.from("opportunity_applications").select("id", { count: "exact", head: true }).eq("applicant_user_id", user.id),
     supabase.from("businesses").select("id", { count: "exact", head: true }).eq("owner_user_id", user.id),
     supabase.from("role_requests").select("id", { count: "exact", head: true }).eq("user_id", user.id),
@@ -100,6 +102,14 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap gap-2">{activeRoles.length ? activeRoles.map(r => <span key={r} className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold capitalize text-[#F5EBD0]">{r}</span>) : <span className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold text-[#F5EBD0]">Individual member</span>}</div>
         </div>
         <p className="mt-6 text-sm font-semibold text-[#C49A55]">A World of Opportunities.</p>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-[#C49A55]/60 bg-[#fffaf0] p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">Your membership</p><h2 className="mt-1 text-xl font-black capitalize">{membership?.plan ?? "Free"} plan</h2><p className="mt-1 text-sm text-[#75645B]">{(membership?.plan ?? "free") === "free" ? "One active earning role and one business workspace." : "Your paid membership entitlements are active while your membership remains valid."}</p></div>
+          <Link href="/pricing" className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-extrabold text-white">View membership plans →</Link>
+        </div>
+        {(membership?.status === "past_due" || membership?.status === "expired" || membership?.status === "cancelled") && <p className="mt-3 text-xs font-semibold text-[#7F011F]">Your paid membership is not currently active. Free plan limits apply.</p>}
       </section>
 
       <section className="mt-6">
