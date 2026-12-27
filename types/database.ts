@@ -123,6 +123,12 @@ export type Database = {
         Update: { id?:string; business_id?:string; actor_user_id?:string; action?:string; previous_status?:string; new_status?:string; reason?:string|null; created_at?:string }
         Relationships: [{ foreignKeyName:"business_verification_reviews_business_id_fkey"; columns:["business_id"]; isOneToOne:false; referencedRelation:"businesses"; referencedColumns:["id"] }]
       }
+      marketplace_digital_assets: {
+        Row: { id:string; listing_id:string; owner_user_id:string; storage_path:string; file_name:string; mime_type:string; file_size_bytes:number; created_at:string }
+        Insert: { id?:string; listing_id:string; owner_user_id:string; storage_path:string; file_name:string; mime_type:string; file_size_bytes:number; created_at?:string }
+        Update: { id?:string; listing_id?:string; owner_user_id?:string; storage_path?:string; file_name?:string; mime_type?:string; file_size_bytes?:number; created_at?:string }
+        Relationships: [{ foreignKeyName:"marketplace_digital_assets_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
       marketplace_categories: {
         Row: {
           created_at: string
