@@ -12,6 +12,9 @@ const groups = [
   ]},
   { title: "Your workspace", items: [
     { label: "Opportunities", href: "/opportunities", detail: "Tasks, projects and jobs" },
+    { label: "My applications", href: "/opportunities/applications", detail: "Track your submissions" },
+    { label: "Saved opportunities", href: "/opportunities/saved", detail: "Your private shortlist" },
+    { label: "Opportunity preferences", href: "/opportunities/preferences", detail: "Personalise your discovery feed" },
     { label: "Marketplace", href: "/marketplace", detail: "Products, digital goods and services" },
     { label: "My businesses", href: "/businesses", detail: "Manage your business workspaces" },
     { label: "Seller workspace", href: "/seller", detail: "Storefront, listings and sales" },
