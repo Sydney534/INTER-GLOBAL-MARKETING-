@@ -129,6 +129,36 @@ export type Database = {
         Update: { id?:string; listing_id?:string; owner_user_id?:string; storage_path?:string; file_name?:string; mime_type?:string; file_size_bytes?:number; created_at?:string }
         Relationships: [{ foreignKeyName:"marketplace_digital_assets_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
       }
+      affiliate_campaigns: {
+        Row: { id:string; business_id:string; owner_user_id:string; title:string; description:string; destination_url:string; commission_type:string; commission_value:number; currency:string; attribution_window_days:number; status:string; review_reason:string|null; reviewed_by:string|null; reviewed_at:string|null; starts_at:string|null; ends_at:string|null; created_at:string; updated_at:string }
+        Insert: { id?:string; business_id:string; owner_user_id:string; title:string; description:string; destination_url:string; commission_type:string; commission_value:number; currency?:string; attribution_window_days?:number; status?:string; review_reason?:string|null; reviewed_by?:string|null; reviewed_at?:string|null; starts_at?:string|null; ends_at?:string|null; created_at?:string; updated_at?:string }
+        Update: { id?:string; business_id?:string; owner_user_id?:string; title?:string; description?:string; destination_url?:string; commission_type?:string; commission_value?:number; currency?:string; attribution_window_days?:number; status?:string; review_reason?:string|null; reviewed_by?:string|null; reviewed_at?:string|null; starts_at?:string|null; ends_at?:string|null; created_at?:string; updated_at?:string }
+        Relationships: [{ foreignKeyName:"affiliate_campaigns_business_id_fkey"; columns:["business_id"]; isOneToOne:false; referencedRelation:"businesses"; referencedColumns:["id"] }]
+      }
+      affiliate_applications: {
+        Row: { id:string; campaign_id:string; affiliate_user_id:string; message:string|null; status:string; reviewed_by:string|null; reviewed_at:string|null; created_at:string }
+        Insert: { id?:string; campaign_id:string; affiliate_user_id:string; message?:string|null; status?:string; reviewed_by?:string|null; reviewed_at?:string|null; created_at?:string }
+        Update: { id?:string; campaign_id?:string; affiliate_user_id?:string; message?:string|null; status?:string; reviewed_by?:string|null; reviewed_at?:string|null; created_at?:string }
+        Relationships: [{ foreignKeyName:"affiliate_applications_campaign_id_fkey"; columns:["campaign_id"]; isOneToOne:false; referencedRelation:"affiliate_campaigns"; referencedColumns:["id"] }]
+      }
+      affiliate_links: {
+        Row: { id:string; application_id:string; campaign_id:string; affiliate_user_id:string; code:string; created_at:string }
+        Insert: { id?:string; application_id:string; campaign_id:string; affiliate_user_id:string; code:string; created_at?:string }
+        Update: { id?:string; application_id?:string; campaign_id?:string; affiliate_user_id?:string; code?:string; created_at?:string }
+        Relationships: [{ foreignKeyName:"affiliate_links_campaign_id_fkey"; columns:["campaign_id"]; isOneToOne:false; referencedRelation:"affiliate_campaigns"; referencedColumns:["id"] }]
+      }
+      affiliate_clicks: {
+        Row: { id:string; link_id:string; clicked_at:string }
+        Insert: { id?:string; link_id:string; clicked_at?:string }
+        Update: { id?:string; link_id?:string; clicked_at?:string }
+        Relationships: [{ foreignKeyName:"affiliate_clicks_link_id_fkey"; columns:["link_id"]; isOneToOne:false; referencedRelation:"affiliate_links"; referencedColumns:["id"] }]
+      }
+      affiliate_conversions: {
+        Row: { id:string; link_id:string; campaign_id:string; business_id:string; submitted_by:string; external_reference:string|null; sale_amount:number; currency:string; commission_amount:number; status:string; review_note:string|null; reviewed_by:string|null; reviewed_at:string|null; created_at:string }
+        Insert: { id?:string; link_id:string; campaign_id:string; business_id:string; submitted_by:string; external_reference?:string|null; sale_amount:number; currency:string; commission_amount:number; status?:string; review_note?:string|null; reviewed_by?:string|null; reviewed_at?:string|null; created_at?:string }
+        Update: { id?:string; link_id?:string; campaign_id?:string; business_id?:string; submitted_by?:string; external_reference?:string|null; sale_amount?:number; currency?:string; commission_amount?:number; status?:string; review_note?:string|null; reviewed_by?:string|null; reviewed_at?:string|null; created_at?:string }
+        Relationships: [{ foreignKeyName:"affiliate_conversions_link_id_fkey"; columns:["link_id"]; isOneToOne:false; referencedRelation:"affiliate_links"; referencedColumns:["id"] },{ foreignKeyName:"affiliate_conversions_campaign_id_fkey"; columns:["campaign_id"]; isOneToOne:false; referencedRelation:"affiliate_campaigns"; referencedColumns:["id"] },{ foreignKeyName:"affiliate_conversions_business_id_fkey"; columns:["business_id"]; isOneToOne:false; referencedRelation:"businesses"; referencedColumns:["id"] }]
+      }
       marketplace_categories: {
         Row: {
           created_at: string
@@ -525,6 +555,10 @@ export type Database = {
       }
     }
     Functions: {
+      review_affiliate_application: { Args:{p_application_id:string;p_action:string}; Returns:string }
+      record_affiliate_click: { Args:{p_code:string}; Returns:string }
+      owner_review_affiliate_campaign: { Args:{p_campaign_id:string;p_action:string;p_reason?:string|null}; Returns:string }
+      review_affiliate_conversion: { Args:{p_conversion_id:string;p_action:string;p_note?:string|null}; Returns:string }
       post_igm_financial_transaction: { Args: { p_entries: Json }; Returns: string }
       calculate_igm_commission: { Args: { p_gross_amount: number; p_rate_bps: number }; Returns: { platform_fee:number; seller_net:number }[] }
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
