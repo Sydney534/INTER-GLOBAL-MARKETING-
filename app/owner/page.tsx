@@ -21,7 +21,7 @@ export default async function OwnerPage() {
     supabase.from("profiles").select("id,full_name,username,country_code,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("user_roles").select("id,user_id,role,status,granted_at").eq("role", "admin").order("created_at", { ascending: false }),
     supabase.from("businesses").select("id,name,owner_user_id,country_code,verification_status,created_at,description,website_url,business_type").order("created_at", { ascending: false }).limit(100),
-    supabase.from("marketplace_listings").select("id,title,listing_type,status,country_code,owner_user_id,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("marketplace_listings").select("id,title,listing_type,status,country_code,owner_user_id,created_at,summary,description,price_amount,currency").order("created_at", { ascending: false }).limit(100),
     supabase.from("opportunity_applications").select("id,listing_id,applicant_user_id,status,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("role_requests").select("id,user_id,requested_role,status,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
