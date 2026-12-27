@@ -214,6 +214,12 @@ export type Database = {
           },
         ]
       }
+      seller_storefront_settings: {
+        Row: { user_id:string; display_name:string|null; tagline:string|null; announcement:string|null; updated_at:string }
+        Insert: { user_id:string; display_name?:string|null; tagline?:string|null; announcement?:string|null; updated_at?:string }
+        Update: { user_id?:string; display_name?:string|null; tagline?:string|null; announcement?:string|null; updated_at?:string }
+        Relationships: []
+      }
       marketplace_enquiries: {
         Row: { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; updated_at:string }
         Insert: { id?:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status?:string; created_at?:string; updated_at?:string }
@@ -399,6 +405,10 @@ export type Database = {
         Row: { id: string; username: string | null; full_name: string | null; avatar_url: string | null; country_code: string | null; bio: string | null; created_at: string }
         Relationships: []
       }
+      public_seller_storefronts: {
+        Row: { user_id:string; display_name:string|null; tagline:string|null; announcement:string|null; updated_at:string }
+        Relationships: []
+      }
     }
     Functions: {
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
@@ -406,6 +416,7 @@ export type Database = {
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
       create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
+      update_individual_listing_inventory: { Args: { p_listing_id:string; p_track_inventory:boolean; p_stock_quantity:number|null; p_sku:string|null }; Returns:undefined }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
