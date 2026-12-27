@@ -232,6 +232,12 @@ export type Database = {
         Update: { id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; quantity?:number; unit_price?:number|null; total_amount?:number|null; currency?:string|null; buyer_note?:string|null; status?:string; created_at?:string; updated_at?:string }
         Relationships: [{ foreignKeyName:"marketplace_orders_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
       }
+      marketplace_reviews: {
+        Row: { id:string; order_id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; rating:number; review_text:string; created_at:string }
+        Insert: { id?:string; order_id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; rating:number; review_text:string; created_at?:string }
+        Update: { id?:string; order_id?:string; listing_id?:string; buyer_user_id?:string; seller_user_id?:string; rating?:number; review_text?:string; created_at?:string }
+        Relationships: []
+      }
       notifications: {
         Row: { id:string; user_id:string; actor_user_id:string|null; notification_type:string; title:string; body:string; target_url:string; is_read:boolean; created_at:string }
         Insert: { id?:string; user_id:string; actor_user_id?:string|null; notification_type:string; title:string; body:string; target_url?:string; is_read?:boolean; created_at?:string }
@@ -396,6 +402,7 @@ export type Database = {
       create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       update_marketplace_order_status: { Args: { p_order_id:string; p_action:string }; Returns:string }
+      create_marketplace_review: { Args: { p_order_id:string; p_rating:number; p_review_text:string }; Returns:string }
     }
     Enums: {
       igm_business_member_role: "owner" | "admin" | "manager" | "staff"
