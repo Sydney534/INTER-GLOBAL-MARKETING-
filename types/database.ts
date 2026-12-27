@@ -177,6 +177,10 @@ export type Database = {
           owner_user_id: string
           price_amount?: number | null
           published_at?: string | null
+          sku?: string | null
+          track_inventory?: boolean
+          stock_quantity?: number | null
+          storefront_featured?: boolean
           slug: string
           status?: Database["public"]["Enums"]["igm_listing_status"]
           summary?: string | null
