@@ -32,6 +32,12 @@ export type Database = {
         Update: { user_id?: string; created_at?: string; note?: string }
         Relationships: []
       }
+      user_memberships: {
+        Row: { user_id:string; plan:string; billing_interval:string; status:string; current_period_end:string|null; source:string; provider_reference:string|null; created_at:string; updated_at:string }
+        Insert: { user_id:string; plan?:string; billing_interval?:string; status?:string; current_period_end?:string|null; source?:string; provider_reference?:string|null; created_at?:string; updated_at?:string }
+        Update: { user_id?:string; plan?:string; billing_interval?:string; status?:string; current_period_end?:string|null; source?:string; provider_reference?:string|null; created_at?:string; updated_at?:string }
+        Relationships: []
+      }
       user_business_entitlements: {
         Row: { user_id: string; max_businesses: number; status: string; source: string; updated_at: string }
         Insert: { user_id: string; max_businesses?: number; status?: string; source?: string; updated_at?: string }
@@ -555,6 +561,8 @@ export type Database = {
       }
     }
     Functions: {
+      igm_effective_membership_plan: { Args: { p_user_id?:string }; Returns:string }
+      owner_set_member_plan: { Args: { p_user_id:string; p_plan:string; p_status?:string; p_billing_interval?:string; p_period_end?:string|null; p_provider_reference?:string|null }; Returns:undefined }
       submit_affiliate_conversion: { Args:{p_link_id:string;p_sale_amount:number;p_currency:string;p_external_reference?:string|null}; Returns:string }
       review_affiliate_application: { Args:{p_application_id:string;p_action:string}; Returns:string }
       record_affiliate_click: { Args:{p_code:string}; Returns:string }
