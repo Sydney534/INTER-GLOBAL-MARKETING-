@@ -2,6 +2,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import IGMSelect from "@/components/igm-select";
 
 const allowedTypes = new Set([
  "application/pdf","application/zip","application/x-zip-compressed",
@@ -76,10 +77,10 @@ export default function DigitalProductsManager({userId,initialListings,initialAs
     <label className="text-sm font-bold sm:col-span-2">Product title<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} className="auth-input mt-2"/></label>
     <label className="text-sm font-bold sm:col-span-2">Short summary<input required maxLength={240} value={summary} onChange={e=>setSummary(e.target.value)} className="auth-input mt-2"/></label>
     <label className="text-sm font-bold sm:col-span-2">Product description<textarea required rows={5} maxLength={5000} value={description} onChange={e=>setDescription(e.target.value)} className="auth-input mt-2" placeholder="Explain what's included, file formats, compatibility and intended use."/></label>
-    <label className="text-sm font-bold">Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} className="auth-input mt-2"><option value="">Choose category</option>{categories.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-    {businesses.length>0&&<label className="text-sm font-bold">Publish under business<select value={businessId} onChange={e=>setBusinessId(e.target.value)} className="auth-input mt-2"><option value="">Personal seller account</option>{businesses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+    <label className="text-sm font-bold">Category<div className="mt-2"><IGMSelect ariaLabel="Product category" value={categoryId} onChange={setCategoryId} placeholder="Choose category" options={categories.map(x=>({value:x.id,label:x.name}))}/></div></label>
+    {businesses.length>0&&<label className="text-sm font-bold">Publish under business<div className="mt-2"><IGMSelect ariaLabel="Publish under business" value={businessId} onChange={setBusinessId} options={[{value:"",label:"Personal seller account"},...businesses.map(x=>({value:x.id,label:x.name}))]}/></div></label>}
     <label className="text-sm font-bold">Price (optional)<input type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} className="auth-input mt-2" placeholder="Leave blank for contact pricing"/></label>
-    <label className="text-sm font-bold">Currency<select value={currency} onChange={e=>setCurrency(e.target.value)} className="auth-input mt-2"><option value="NGN">NGN — Nigerian Naira</option><option value="USD">USD — US Dollar</option><option value="GBP">GBP — British Pound</option><option value="EUR">EUR — Euro</option><option value="GHS">GHS — Ghanaian Cedi</option><option value="KES">KES — Kenyan Shilling</option><option value="ZAR">ZAR — South African Rand</option></select></label>
+    <label className="text-sm font-bold">Currency<div className="mt-2"><IGMSelect ariaLabel="Currency" value={currency} onChange={setCurrency} options={[{value:"NGN",label:"NGN — Nigerian Naira"},{value:"USD",label:"USD — US Dollar"},{value:"GBP",label:"GBP — British Pound"},{value:"EUR",label:"EUR — Euro"},{value:"GHS",label:"GHS — Ghanaian Cedi"},{value:"KES",label:"KES — Kenyan Shilling"},{value:"ZAR",label:"ZAR — South African Rand"}]}/></div></label>
     <label className="text-sm font-bold sm:col-span-2">{editing?"Replace download file (optional)":"Download file (maximum 100 MB)"}<input id="digital-product-file" required={!editing} type="file" accept=".pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,.txt" onChange={e=>setFile(e.target.files?.[0]??null)} className="auth-input mt-2 file:mr-3 file:rounded-full file:border-0 file:bg-[#F5EBD0] file:px-4 file:py-2 file:text-xs file:font-bold"/></label>
     {file&&<p className="text-xs text-[#75645B] sm:col-span-2">Selected: {file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
    </div>
