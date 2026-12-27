@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-type Props = { listingId: string; isSignedIn: boolean; listingType: string; trackInventory:boolean; stockQuantity:number|null; };
+type Props = { listingId: string; isSignedIn: boolean; listingType: string; trackInventory:boolean; stockQuantity:number|null; enableOrder?:boolean; };
 
-export default function MarketplaceActionsClient({ listingId, isSignedIn, listingType, trackInventory, stockQuantity }: Props) {
+export default function MarketplaceActionsClient({ listingId, isSignedIn, listingType, trackInventory, stockQuantity, enableOrder=true }: Props) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -58,7 +58,7 @@ export default function MarketplaceActionsClient({ listingId, isSignedIn, listin
       </> : <Link href="/login" className="mt-4 inline-flex rounded-xl bg-[#7F011F] px-4 py-3 text-sm font-bold text-white">Sign in to contact seller</Link>}
     </form>
 
-    {trackInventory&&listingType==="product"&&stockQuantity===0?<div className="rounded-2xl border border-red-200 bg-red-50 p-5"><p className="font-extrabold text-red-800">Currently out of stock</p><p className="mt-2 text-sm text-red-700">The seller needs to restock this item before new purchase requests can be submitted.</p></div>:<form onSubmit={submitOrder} className="rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-5">
+    {!enableOrder?null:trackInventory&&listingType==="product"&&stockQuantity===0?<div className="rounded-2xl border border-red-200 bg-red-50 p-5"><p className="font-extrabold text-red-800">Currently out of stock</p><p className="mt-2 text-sm text-red-700">The seller needs to restock this item before new purchase requests can be submitted.</p></div>:<form onSubmit={submitOrder} className="rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-5">
       <p className="text-xs font-extrabold uppercase tracking-widest text-[#7F011F]">Purchase request</p>
       <h2 className="mt-2 text-xl font-black text-[#30211D]">Request this {listingType==="service"?"service":"item"}</h2>
       <p className="mt-2 text-sm leading-6 text-[#75645B]">This sends a request to the seller. It does not charge you or confirm payment.</p>{trackInventory&&listingType==="product"&&stockQuantity!==null&&<p className="mt-2 text-xs font-bold text-[#7F011F]">{stockQuantity} unit(s) currently available. Stock is checked again when the seller processes your request.</p>}
