@@ -22,6 +22,6 @@ export default async function DigitalProductsPage(){
   <h1 className="mt-3 text-4xl font-black tracking-tight text-[#30211D]">Digital product centre</h1>
   <p className="mt-4 max-w-2xl text-sm leading-7 text-[#75645B]">Publish downloadable products as an independent seller or under a business you own. Edit products, replace files and track moderation status here.</p>
   <div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-[#E7DCC4] bg-white p-4"><p className="text-xs font-bold text-[#75645B]">Total products</p><p className="mt-2 text-2xl font-black text-[#30211D]">{items.length}</p></div><div className="rounded-2xl border border-[#E7DCC4] bg-white p-4"><p className="text-xs font-bold text-[#75645B]">Published</p><p className="mt-2 text-2xl font-black text-[#30211D]">{items.filter(x=>x.status==="active").length}</p></div><div className="rounded-2xl border border-[#E7DCC4] bg-white p-4"><p className="text-xs font-bold text-[#75645B]">Under review</p><p className="mt-2 text-2xl font-black text-[#30211D]">{items.filter(x=>x.status==="pending_review").length}</p></div></div>
-  <div className="mt-7"><DigitalProductsManager userId={user.id} initialListings={items} initialAssets={assets??[]} categories={categories??[]} businesses={businesses??[]}/></div>
+  <div className="mt-7"><DigitalProductsManager userId={user.id} initialListings={items} initialAssets={assets??[]} categories={categories??[]} businesses={roles.some(x=>x.role==="business")?(businesses??[]):[]}/></div>
  </div></main>;
 }
