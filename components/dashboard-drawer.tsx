@@ -5,22 +5,30 @@ import Link from "next/link";
 import SignOutButton from "@/components/sign-out-button";
 
 const groups = [
-  { title: "Your account", items: [
-    { label: "My profile", href: "/account", detail: "Personal details and preferences" },
-    { label: "Notifications", href: "/notifications", detail: "Messages and account updates" },
-    { label: "Pricing & membership", href: "/pricing", detail: "Plans, commissions and promotions" },
-  ]},
-  { title: "Your workspace", items: [
-    { label: "Opportunities", href: "/opportunities", detail: "Tasks, projects and jobs" },
-    { label: "My applications", href: "/opportunities/applications", detail: "Track your submissions" },
-    { label: "Saved opportunities", href: "/opportunities/saved", detail: "Your private shortlist" },
-    { label: "Opportunity preferences", href: "/opportunities/preferences", detail: "Personalise your discovery feed" },
-    { label: "Marketplace", href: "/marketplace", detail: "Products, digital goods and services" },
-    { label: "Freelance workspace", href: "/freelancer", detail: "Talent discovery, your profile and projects" },
-    { label: "My businesses", href: "/businesses", detail: "Manage your business workspaces" },
-    { label: "Seller workspace", href: "/seller", detail: "Storefront, listings and sales" },
-    { label: "Orders & enquiries", href: "/transactions", detail: "Purchases and conversations" },
-  ]},
+  {
+    title: "Discover",
+    items: [
+      { label: "Opportunities", href: "/opportunities", detail: "Tasks, jobs, applications and saved opportunities" },
+      { label: "Marketplace", href: "/marketplace", detail: "Products, digital goods and services" },
+    ],
+  },
+  {
+    title: "Your workspaces",
+    items: [
+      { label: "Freelance & projects", href: "/freelancer", detail: "Freelancer profile, services, clients and project work" },
+      { label: "Business workspace", href: "/businesses", detail: "Your business profiles and workspaces" },
+      { label: "Seller workspace", href: "/seller", detail: "Storefront, listings, inventory and sales" },
+      { label: "Orders & enquiries", href: "/transactions", detail: "Purchases, service requests and conversations" },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { label: "My profile", href: "/account", detail: "Personal details and preferences" },
+      { label: "Notifications", href: "/notifications", detail: "Messages and account updates" },
+      { label: "Pricing & membership", href: "/pricing", detail: "Plans, commissions and promotions" },
+    ],
+  },
 ];
 
 export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {
@@ -33,7 +41,7 @@ export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { 
       <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 h-full w-full bg-[#211714]/55 backdrop-blur-[2px]" />
       <aside role="dialog" aria-modal="true" aria-label="Workspace navigation" className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#e7d9c4] bg-[#F5EBD0] p-6 shadow-2xl sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[#d8c9b2] pb-5">
-          <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#7F011F]">IGM navigation</p><h2 className="mt-2 text-2xl font-black text-[#30211D]">Your workspace</h2><p className="mt-1 text-sm text-[#705c50]">Everything you need, in one place.</p></div>
+          <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#7F011F]">IGM navigation</p><h2 className="mt-2 text-2xl font-black text-[#30211D]">Your workspace</h2><p className="mt-1 text-sm text-[#705c50]">Explore and manage IGM from one organised menu.</p></div>
           <button onClick={() => setOpen(false)} aria-label="Close menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#d8c9b2] text-xl text-[#30211D] hover:bg-white">×</button>
         </div>
         <nav className="flex-1 py-5">
