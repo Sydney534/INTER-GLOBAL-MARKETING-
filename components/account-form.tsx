@@ -16,7 +16,7 @@ export default function AccountForm({ userId, initial }:{userId:string;initial:{
     e.preventDefault();setBusy(true);setMessage("");setError("");
     const supabase=createClient();
     const {error}=await supabase.from("profiles").update({
-      full_name:fullName.trim()||null,
+      full_name:fullName.trim(),
       username:username.trim().replace(/^@/,"").toLowerCase()||null,
       country_code:country.trim().toUpperCase()||null,
       preferred_currency:currency,
