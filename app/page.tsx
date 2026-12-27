@@ -144,7 +144,7 @@ export default function Home() {
 
       <footer className="border-t border-[#E7DCC4] bg-[#F5EBD0] py-9">
         <div className="container flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><p className="font-black tracking-[.12em]">INTER GLOBAL MARKETING</p><p className="mt-1 text-sm text-[#806e57]">A World of Opportunities.</p></div>
+          <div><p className="font-black tracking-[.12em]">INTER GLOBAL MARKETING</p><p className="mt-1 text-sm text-[#806e57]">A World of Opportunities.</p><a href="/pricing" className="mt-2 inline-block text-xs font-bold text-[#7F011F] underline">View pricing</a></div>
           <p className="text-xs text-[#806e57]">© {new Date().getFullYear()} INTER GLOBAL MARKETING. All rights reserved.</p>
         </div>
       </footer>

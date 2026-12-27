@@ -129,6 +129,24 @@ export default function PricingPage() {
           ))}
         </div>
         <p className="mt-5 text-xs leading-5 text-[#75645B]">Business and Enterprise members pay 0% IGM commission on physical products, digital products, freelance projects, service bookings and affiliate campaigns. This excludes separately purchased optional advertising and promotional services.</p>
+        <div className="mt-10">
+          <h3 className="text-xl font-black">Commission by activity</h3>
+          <p className="mt-2 text-sm text-[#75645B]">The applicable rate depends on the membership active on the selling or earning account.</p>
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-[#E7DCC4] bg-white">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="bg-[#F5EBD0] text-xs uppercase tracking-wide text-[#57443E]"><tr><th className="px-5 py-4">Activity</th><th className="px-5 py-4">Free</th><th className="px-5 py-4">Premium</th><th className="px-5 py-4">Business</th><th className="px-5 py-4">Enterprise</th></tr></thead>
+              <tbody>
+                {[
+                  ["Physical product sales", "12%", "5%", "0%", "0%"],
+                  ["Digital product sales", "15%", "7%", "0%", "0%"],
+                  ["Freelance projects", "12%", "5%", "0%", "0%"],
+                  ["Service bookings", "12%", "5%", "0%", "0%"],
+                  ["Affiliate campaigns", "15%", "7%", "0%", "0%"]
+                ].map((row) => <tr key={row[0]} className="border-t border-[#E7DCC4]">{row.map((value, index) => <td key={index} className={`px-5 py-4 ${index === 0 ? "font-bold" : "font-semibold"}`}>{value}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section className="border-y border-[#E7DCC4] bg-white/55">
@@ -149,7 +167,7 @@ export default function PricingPage() {
         <div className="flex items-center gap-3"><Megaphone className="text-[#7F011F]" size={22}/><p className="text-xs font-black uppercase tracking-[.18em] text-[#7F011F]">Advertising packages</p></div>
         <div className="mt-3 max-w-2xl"><h2 className="text-3xl font-black sm:text-4xl">Run campaigns across IGM.</h2><p className="mt-3 leading-7 text-[#75645B]">For wider campaign reach and ongoing promotion. Available to Free, Premium, Business and Enterprise members, independently of membership.</p></div>
         <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {adPackages.map((pkg, index) => <article key={pkg.name} className="rounded-3xl border border-[#E7DCC4] bg-white p-6 shadow-sm">
+          {adPackages.map((pkg) => <article key={pkg.name} className="rounded-3xl border border-[#E7DCC4] bg-white p-6 shadow-sm">
             <p className="text-xs font-black uppercase tracking-[.15em] text-[#7F011F]">{pkg.name}</p>
             <p className="mt-5 text-3xl font-black">{pkg.monthly}<span className="text-sm font-semibold text-[#75645B]"> / month</span></p>
             <p className="mt-2 text-sm font-bold text-[#9B7134]">{pkg.annual} / year</p>
