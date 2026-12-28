@@ -122,6 +122,11 @@ export type Database = {
           country_code?: string | null
           created_at?: string
           description?: string | null
+          industry?: string | null
+          city?: string | null
+          region?: string | null
+          business_address?: string | null
+          b2b_directory_visible?: boolean
           id?: string
           logo_url?: string | null
           name?: string
