@@ -2,7 +2,8 @@
 import {useState} from "react";
 import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
-import {ImagePlus, Send, X} from "lucide-react";
+import {Send} from "lucide-react";
+import IGMSelect from "@/components/igm-select";
 
 export default function IGMCreatePostForm({userId,profile}:{userId:string;profile:any}){
  const [content,setContent]=useState("");
@@ -22,7 +23,7 @@ export default function IGMCreatePostForm({userId,profile}:{userId:string;profil
  return <form onSubmit={submit} className="mt-6 overflow-hidden rounded-3xl border border-[#dfd0b8] bg-white shadow-[0_12px_32px_rgba(48,33,29,.07)]">
   <div className="flex items-center gap-3 border-b border-[#eee3d2] bg-[#fffaf0] px-5 py-4">
    <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[#F5EBD0] font-black text-[#7F011F]">{profile?.avatar_url?<img src={profile.avatar_url} alt="" className="h-full w-full object-cover"/>:name.slice(0,1).toUpperCase()}</div>
-   <div className="min-w-0"><p className="truncate text-sm font-extrabold">{name}</p><label htmlFor="post-visibility" className="sr-only">Who can see this post?</label><select id="post-visibility" value={visibility} onChange={e=>setVisibility(e.target.value)} className="mt-1 rounded-full border border-[#e3d5bf] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#806b5d]"><option value="public">Everyone</option><option value="followers">Followers</option><option value="private">Only me</option></select></div>
+   <div className="min-w-0"><p className="truncate text-sm font-extrabold">{name}</p><div className="mt-1 max-w-[190px]"><IGMSelect value={visibility} onChange={setVisibility} ariaLabel="Who can see this post?" options={[{value:"public",label:"Everyone"},{value:"followers",label:"Followers"},{value:"private",label:"Only me"}]}/></div></div>
   </div>
   <div className="p-5">
    <label htmlFor="post-content" className="sr-only">Write your post</label>
