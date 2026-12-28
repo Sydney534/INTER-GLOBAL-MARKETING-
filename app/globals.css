@@ -95,3 +95,19 @@ button, input, select, textarea { font: inherit; }
 .igm-dropdown-option-label { font-size:14px; font-weight:750; }
 .igm-dropdown-option-description { color:var(--muted); font-size:12px; line-height:1.4; }
 .igm-dropdown-check { display:grid; place-items:center; width:23px; height:23px; flex:none; border-radius:50%; background:var(--brand-wine); color:white; font-size:13px; font-weight:800; }
+
+/* Site-wide readability baseline: keep desktop typography compact, but avoid
+   micro-sized labels and metadata across every IGM page. */
+:where(
+  [class~="text-[8px]"],
+  [class~="text-[9px]"],
+  [class~="text-[10px]"],
+  [class~="text-[11px]"]
+) {
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+:where([class~="text-xs"]) {
+  font-size: 13px !important;
+  line-height: 1.5;
+}
