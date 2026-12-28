@@ -1,3 +1,4 @@
+import IGMGlobeMark from "@/components/igm-globe-mark";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export default async function PublicMemberPage({params}:{params:Promise<{usernam
  const count=reviews?.length??0;
  const average=count?reviews!.reduce((sum:number,r:any)=>sum+r.rating,0)/count:0;
  return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-5xl">
-  <Link href="/marketplace" className="text-sm font-bold text-[#7F011F]">← Marketplace</Link>
+  <div className="flex items-center justify-between gap-4"><Link href="/home" aria-label="IGM Home"><IGMGlobeMark size={40}/></Link><Link href="/marketplace" className="text-sm font-bold text-[#7F011F]">← Marketplace</Link></div>
   <section className="mt-7 rounded-3xl border border-[#E7DCC4] bg-white p-7 md:p-10">
    <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#7F011F]">Individual member storefront</p>
    <div className="mt-4 flex flex-wrap items-center gap-5"><div className="relative h-20 w-20 shrink-0 overflow-visible">{profile.avatar_url?<img src={profile.avatar_url} alt="" className="h-20 w-20 rounded-full object-cover ring-2 ring-[#C49A55]/60 ring-offset-2 ring-offset-white"/>:<div className="grid h-20 w-20 place-items-center rounded-full bg-[#F5EBD0] text-2xl font-black text-[#7F011F]">{(profile.full_name||profile.username||"M").slice(0,1).toUpperCase()}</div>}{isFounder?<IGMFounderBadge size={42}/>:badge&&<span title={badge.badge_tier==="gold"?"Gold verified profile":"Verified profile"} aria-label={badge.badge_tier==="gold"?"Gold verified profile":"Verified profile"} className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-white bg-[#30211D] text-[#F5EBD0] shadow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>}</div>
