@@ -8,6 +8,8 @@ import IGMSocialNav from "@/components/igm-social-nav";
 export default async function PublicMemberPage({params}:{params:Promise<{username:string}>}){
  const {username}=await params;
  const supabase:any=await createClient();
+ const {data:{user:viewerUser}}=await supabase.auth.getUser();
+ const {data:viewerProfile}=viewerUser?await supabase.from("profiles").select("username").eq("id",viewerUser.id).maybeSingle():{data:null};
  const {data:profile}=await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("username",username.toLowerCase()).maybeSingle();
  if(!profile)notFound();
  const {data:badge}=await supabase.from("public_member_verification_badges").select("badge_tier").eq("user_id",profile.id).maybeSingle();
