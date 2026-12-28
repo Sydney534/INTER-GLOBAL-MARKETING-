@@ -11,9 +11,11 @@ export default async function B2BMarketplacePage({searchParams}:{searchParams:Pr
   if(industry) businessesQuery=businessesQuery.ilike("industry","%"+industry+"%");
   if(location) businessesQuery=businessesQuery.or("city.ilike.%"+location+"%,region.ilike.%"+location+"%,country_code.ilike.%"+location+"%");
   if(q) businessesQuery=businessesQuery.or("name.ilike.%"+q+"%,description.ilike.%"+q+"%,business_type.ilike.%"+q+"%,industry.ilike.%"+q+"%");
+  let wholesaleQuery=supabase.from("marketplace_listings").select("id,title,summary,price_amount,currency,country_code,business_id,minimum_order_quantity,wholesale_price,wholesale_unit,lead_time_days").eq("is_wholesale",true).eq("status","active").order("created_at",{ascending:false}).limit(18);
+  if(q) wholesaleQuery=wholesaleQuery.or("title.ilike.%"+q+"%,summary.ilike.%"+q+"%");
   const [businessesResult,listingsResult,rfqsResult]=await Promise.all([
     businessesQuery,
-    supabase.from("marketplace_listings").select("id,title,summary,price_amount,currency,country_code,business_id,minimum_order_quantity,wholesale_price,wholesale_unit,lead_time_days").eq("is_wholesale",true).eq("status","active").order("created_at",{ascending:false}).limit(18),
+    wholesaleQuery,
     supabase.from("b2b_rfqs").select("id,title,quantity,unit,delivery_country,delivery_city,required_by,created_at").eq("status","published").order("created_at",{ascending:false}).limit(6)
   ]);
   const listings=listingsResult.data??[];
