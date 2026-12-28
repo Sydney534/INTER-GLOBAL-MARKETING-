@@ -8,12 +8,12 @@ import { createClient } from "@/lib/supabase/client";
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
 type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; listing_type:string; has_review:boolean; shipping_carrier:string|null; tracking_number:string|null; tracking_url:string|null; shipped_at:string|null; delivered_at:string|null; delivery_note:string|null };
-type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; initialTab?:"enquiries"|"orders"; };
+type Member={username:string|null;full_name:string|null;avatar_url:string|null};\ntype Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; members:Record<string,Member>; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
 const pill:Record<string,string>={requested:"bg-[#F5EBD0] text-[#7F011F]",accepted:"bg-blue-50 text-blue-800",declined:"bg-red-50 text-red-800",processing:"bg-amber-50 text-amber-800",completed:"bg-green-50 text-green-800",cancelled:"bg-slate-100 text-slate-700"};
 
-export default function TransactionsClient({userId,enquiries,orders,initialTab="orders"}:Props) {
+export default function TransactionsClient({userId,enquiries,orders,members,initialTab="orders"}:Props) {
   const [tab,setTab]=useState<"enquiries"|"orders">(initialTab);
   const [reply,setReply]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState<string|null>(null);
@@ -76,7 +76,7 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
     router.refresh();
   }
 
-  return <div className="mt-7">
+  function memberBadge(id:string){const m=members[id];const label=m?.full_name||m?.username||"IGM member";return <span className="inline-flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-[#D8C9B2] bg-[#F5EBD0] text-xs font-black text-[#7F011F]">{m?.avatar_url?<img src={m.avatar_url} alt="" className="h-full w-full object-cover"/>:label.slice(0,1).toUpperCase()}</span><span className="text-xs font-bold text-[#30211D]">{label}</span></span>; }\n  return <div className="mt-7">
     <div className="flex flex-wrap gap-2 rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-2">
       <button onClick={()=>setTab("orders")} className={`rounded-xl px-5 py-3 text-sm font-extrabold ${tab==="orders"?"bg-[#7F011F] text-white":"text-[#30211D]"}`}>Orders ({orders.length})</button>
       <button onClick={()=>setTab("enquiries")} className={`rounded-xl px-5 py-3 text-sm font-extrabold ${tab==="enquiries"?"bg-[#7F011F] text-white":"text-[#30211D]"}`}>Enquiries ({enquiries.length})</button>
@@ -85,7 +85,7 @@ export default function TransactionsClient({userId,enquiries,orders,initialTab="
     {tab==="orders" ? <div className="mt-4 grid gap-4">{orders.length===0?<Empty title="No orders yet" copy="Purchase requests you send and orders you receive will appear here."/>:orders.map(order=>{
       const isSeller=order.seller_user_id===userId;
       return <article key={order.id} className="rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#75645B]">{isSeller?"Incoming order":"Your purchase request"}</p><h2 className="mt-2 text-lg font-black text-[#30211D]">{order.listing_title}</h2><p className="mt-1 text-xs text-[#75645B]">Order {order.id.slice(0,8).toUpperCase()} · {new Date(order.created_at).toLocaleString()}</p></div><span className={`rounded-full px-3 py-1.5 text-xs font-extrabold ${pill[order.status]||"bg-slate-100 text-slate-700"}`}>{statusLabel[order.status]||order.status}</span></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#75645B]">{isSeller?"Incoming order":"Your purchase request"}</p><h2 className="mt-2 text-lg font-black text-[#30211D]">{order.listing_title}</h2><p className="mt-1 text-xs text-[#75645B]">Order {order.id.slice(0,8).toUpperCase()} · {new Date(order.created_at).toLocaleString()}</p><div className="mt-3">{memberBadge(isSeller?order.buyer_user_id:order.seller_user_id)}</div></div><span className={`rounded-full px-3 py-1.5 text-xs font-extrabold ${pill[order.status]||"bg-slate-100 text-slate-700"}`}>{statusLabel[order.status]||order.status}</span></div>
         <div className="mt-4 grid gap-2 rounded-xl bg-[#F5EBD0] p-4 text-sm sm:grid-cols-3"><p><span className="block text-xs text-[#75645B]">Quantity</span><b>{order.quantity}</b></p><p><span className="block text-xs text-[#75645B]">Unit price</span><b>{order.unit_price===null?"To be agreed":`${order.currency||""} ${Number(order.unit_price).toLocaleString()}`}</b></p><p><span className="block text-xs text-[#75645B]">Request total</span><b>{order.total_amount===null?"To be agreed":`${order.currency||""} ${Number(order.total_amount).toLocaleString()}`}</b></p></div>
         {order.buyer_note&&<p className="mt-3 text-sm leading-6 text-[#75645B]">Buyer note: {order.buyer_note}</p>}
         {order.listing_type==="product"&&order.shipped_at&&<div className="mt-4 rounded-xl border border-[#C49A55] bg-white p-4">
