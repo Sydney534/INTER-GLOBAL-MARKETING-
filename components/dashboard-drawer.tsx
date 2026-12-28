@@ -6,8 +6,11 @@ import SignOutButton from "@/components/sign-out-button";
 
 const groups = [
   {
-    title: "Discover",
+    title: "Social & discover",
     items: [
+      { label: "Home feed", href: "/home", detail: "Community updates and showcases" },
+      { label: "Explore IGM", href: "/explore", detail: "Find people, businesses and content" },
+      { label: "Chats", href: "/chats", detail: "Private messages and workroom conversations" },
       { label: "Opportunities", href: "/opportunities", detail: "Tasks, jobs, applications and saved opportunities" },
       { label: "Marketplace", href: "/marketplace", detail: "Products, digital goods and services" },
       { label: "B2B marketplace", href: "/b2b", detail: "Verified businesses, suppliers, wholesale and RFQs" },
