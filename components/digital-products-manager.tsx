@@ -3,6 +3,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
+import ListingImageManager from "@/components/listing-image-manager";
 
 const allowedTypes = new Set([
  "application/pdf","application/zip","application/x-zip-compressed",
@@ -88,7 +89,7 @@ export default function DigitalProductsManager({userId,initialListings,initialAs
   </form>
   <section className="rounded-3xl border border-[#E7DCC4] bg-white p-6">
    <h2 className="text-xl font-black text-[#30211D]">Your digital products</h2>
-   {!initialListings.length?<p className="mt-3 text-sm text-[#75645B]">You have not submitted a digital product yet.</p>:<div className="mt-4 divide-y divide-[#EFE5D3]">{initialListings.map(item=><article key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="font-bold text-[#30211D]">{item.title}</p><p className="mt-1 text-xs capitalize text-[#75645B]">{item.status.replaceAll("_"," ")} · {item.price_amount===null?"Contact for price":(item.currency??"")+" "+Number(item.price_amount).toLocaleString()}</p><p className="mt-1 text-xs text-[#75645B]">{initialAssets.find(a=>a.listing_id===item.id)?.file_name??"No file attached"}</p></div><div className="flex gap-3"><a href={"/marketplace/"+item.id} className="text-sm font-bold text-[#7F011F] underline">Open</a><button type="button" onClick={()=>startEdit(item)} className="text-sm font-bold text-[#7F011F] underline">Edit</button></div></article>)}</div>}
+   {!initialListings.length?<p className="mt-3 text-sm text-[#75645B]">You have not submitted a digital product yet.</p>:<div className="mt-4 divide-y divide-[#EFE5D3]">{initialListings.map(item=><article key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="font-bold text-[#30211D]">{item.title}</p><p className="mt-1 text-xs capitalize text-[#75645B]">{item.status.replaceAll("_"," ")} · {item.price_amount===null?"Contact for price":(item.currency??"")+" "+Number(item.price_amount).toLocaleString()}</p><p className="mt-1 text-xs text-[#75645B]">{initialAssets.find(a=>a.listing_id===item.id)?.file_name??"No file attached"}</p></div><div className="flex gap-3"><a href={"/marketplace/"+item.id} className="text-sm font-bold text-[#7F011F] underline">Open</a><button type="button" onClick={()=>startEdit(item)} className="text-sm font-bold text-[#7F011F] underline">Edit</button></div><div className="w-full"><ListingImageManager listingId={item.id} ownerUserId={userId}/></div></article>)}</div>}
   </section>
  </div>;
 }
