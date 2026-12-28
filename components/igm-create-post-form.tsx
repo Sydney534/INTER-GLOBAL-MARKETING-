@@ -76,7 +76,7 @@ export default function IGMCreatePostForm({userId,profile}:{userId:string;profil
     const {error:uploadError}=await db.storage.from("igm-social-media").upload(path,file,{contentType:file.type,upsert:false});
     if(uploadError)throw uploadError;
     uploaded.push(path);
-    const {error:mediaError}=await db.from("igm_post_media").insert({post_id:postId,media_url:"",storage_path:path,media_type:item.kind,alt_text:"",sort_order:i});
+    const {error:mediaError}=await db.from("igm_post_media").insert({post_id:postId,owner_user_id:userId,media_url:"",storage_path:path,media_type:item.kind,alt_text:"",sort_order:i});
     if(mediaError)throw mediaError;
    }
    media.forEach(item=>URL.revokeObjectURL(item.preview));
