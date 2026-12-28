@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import B2BBusinessProfileEditor from "@/components/b2b-business-profile-editor";
 
-type Business = { id: string; name: string; slug: string; business_type: string | null; country_code: string | null; verification_status: string; website_url: string | null };
+type Business = { id: string; name: string; slug: string; business_type: string | null; country_code: string | null; verification_status: string; website_url: string | null; industry?:string|null; city?:string|null; region?:string|null; business_address?:string|null; description?:string|null };
 
 export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner }: { businesses: Business[]; maxBusinesses: number | null; isOwner: boolean }) {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner 
         {businesses.map(b => <Link key={b.id} href={`/business?business=${b.id}`} className="rounded-2xl border border-[#E7DCC4] bg-white p-6 transition hover:border-[#C49A55] hover:shadow-md">
           <div className="flex items-start justify-between gap-3"><div><h3 className="text-xl font-black text-[#30211D]">{b.name}</h3><p className="mt-1 text-sm text-[#75645B]">{b.business_type || "Business"} · {b.country_code || "Country not set"}</p></div><span className="rounded-full bg-[#F5EBD0] px-3 py-1 text-xs font-bold capitalize text-[#7F011F]">{b.verification_status}</span></div>
           {b.website_url && <p className="mt-3 truncate text-sm text-[#7F011F]">{b.website_url}</p>}
-          <p className="mt-5 text-sm font-extrabold text-[#7F011F]">Open business workspace →</p>
+          <p className="mt-5 text-sm font-extrabold text-[#7F011F]">Open business workspace →</p><B2BBusinessProfileEditor business={b}/>
         </Link>)}
       </div>
     </section> : <section className="rounded-3xl border border-[#E7DCC4] bg-white p-7"><h2 className="text-xl font-black text-[#30211D]">No businesses added yet</h2><p className="mt-2 text-sm leading-6 text-[#75645B]">Add a business you own or are authorised to manage. Each business gets its own profile and workspace.</p></section>}
