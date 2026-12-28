@@ -6,7 +6,7 @@ import IGMMessageMemberButton from "@/components/igm-message-member-button";
 const types:Record<string,string>={product:"Physical product",digital_product:"Digital product",service:"Service"};
 export default async function PublicMemberPage({params}:{params:Promise<{username:string}>}){
  const {username}=await params;
- const supabase=await createClient();
+ const supabase:any=await createClient();
  const {data:profile}=await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("username",username.toLowerCase()).maybeSingle();
  if(!profile)notFound();
  const [{data:items},{data:reviews},{data:store},{data:freelancer},{data:posts}]=await Promise.all([
