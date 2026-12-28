@@ -41,7 +41,7 @@ export default async function OwnerPage() {
     supabase.from("igm_member_verification_requests").select("id,user_id,status,request_note,created_at").eq("status","pending").order("created_at",{ascending:true})
   ]);
 
-  const { data: digitalAssets } = await supabase.from("marketplace_digital_assets").select("id,listing_id,file_name,file_size_bytes").in("listing_id", (listingsResult.data ?? []).filter(item => item.listing_type === "digital_product").map(item => item.id));
+  const { data: digitalAssets } = await supabase.from("marketplace_digital_assets").select("id,listing_id,file_name,file_size_bytes").in("listing_id", ((listingsResult.data ?? []) as any[]).filter((item:any) => item.listing_type === "digital_product").map((item:any) => item.id));
 
   const profiles = profilesResult.data ?? [];
   const memberVerificationRequests=(memberVerificationResult.data??[]).map((r:any)=>({...r,full_name:profiles.find((p:any)=>p.id===r.user_id)?.full_name??null,username:profiles.find((p:any)=>p.id===r.user_id)?.username??null}));
