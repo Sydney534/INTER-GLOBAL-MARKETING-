@@ -1,0 +1,2 @@
+drop policy if exists "Users create creator campaign reports" on public.creator_campaign_reports;
+create policy "Users create creator campaign reports" on public.creator_campaign_reports for insert to authenticated with check (reporter_user_id=(select auth.uid()) and exists(select 1 from public.creator_campaigns c where c.id=campaign_id and c.status='published'));
