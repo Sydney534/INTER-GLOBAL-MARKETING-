@@ -75,12 +75,14 @@ export default async function OwnerPage() {
       </section>
 
       <div className="mt-6 flex flex-wrap gap-3"><Link href="/owner/b2b" className="inline-flex rounded-full bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review B2B reports →</Link><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link><Link href="/owner/creators" className="inline-flex rounded-full border border-[#C49A55] bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review creator campaigns →</Link></div>
-      <OwnerMemberVerificationClient requests={memberVerificationRequests}/>
-      <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
-      <OwnerFinanceClient entries={financeResult.data ?? []} />
-      <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
-      <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} digitalAssets={digitalAssets ?? []} />
-      <section id="staff" className="mt-8 scroll-mt-24">
+      <div className="mt-10 space-y-10">
+        <OwnerMemberVerificationClient requests={memberVerificationRequests}/>
+        <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
+        <OwnerFinanceClient entries={financeResult.data ?? []} />
+        <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
+        <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} digitalAssets={digitalAssets ?? []} />
+      </div>
+      <section id="staff" className="mt-10 scroll-mt-24 border-t border-slate-200 pt-8">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
         <OwnerControlClient ownerId={user.id} profiles={profiles.map((p:any)=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
       </section>
