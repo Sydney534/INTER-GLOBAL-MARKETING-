@@ -10,6 +10,7 @@ const groups = [
     items: [
       { label: "Opportunities", href: "/opportunities", detail: "Tasks, jobs, applications and saved opportunities" },
       { label: "Marketplace", href: "/marketplace", detail: "Products, digital goods and services" },
+      { label: "B2B marketplace", href: "/b2b", detail: "Verified businesses, suppliers, wholesale and RFQs" },
       { label: "Affiliate campaigns", href: "/affiliate", detail: "Discover campaigns and manage referral links" },
     ],
   },
