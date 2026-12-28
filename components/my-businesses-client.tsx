@@ -44,11 +44,11 @@ export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner 
     {businesses.length > 0 ? <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#7F011F]">Your organisations</p><h2 className="mt-1 text-2xl font-black text-[#30211D]">Business portfolio</h2></div><p className="text-sm text-[#75645B]">{businesses.length} business{businesses.length === 1 ? "" : "es"}{maxBusinesses === null ? " · Unlimited" : ` · ${maxBusinesses} allowed`}</p></div>
       <div className="grid gap-4 md:grid-cols-2">
-        {businesses.map(b => <Link key={b.id} href={`/business?business=${b.id}`} className="rounded-2xl border border-[#E7DCC4] bg-white p-6 transition hover:border-[#C49A55] hover:shadow-md">
+        {businesses.map(b => <article key={b.id} className="rounded-2xl border border-[#E7DCC4] bg-white p-6 transition hover:border-[#C49A55] hover:shadow-md"><Link href={`/business?business=${b.id}`} className="block">
           <div className="flex items-start justify-between gap-3"><div><h3 className="text-xl font-black text-[#30211D]">{b.name}</h3><p className="mt-1 text-sm text-[#75645B]">{b.business_type || "Business"} · {b.country_code || "Country not set"}</p></div><span className="rounded-full bg-[#F5EBD0] px-3 py-1 text-xs font-bold capitalize text-[#7F011F]">{b.verification_status}</span></div>
           {b.website_url && <p className="mt-3 truncate text-sm text-[#7F011F]">{b.website_url}</p>}
-          <p className="mt-5 text-sm font-extrabold text-[#7F011F]">Open business workspace →</p><B2BBusinessProfileEditor business={b}/>
-        </Link>)}
+          <p className="mt-5 text-sm font-extrabold text-[#7F011F]">Open business workspace →</p></Link><B2BBusinessProfileEditor business={b}/>
+        </article>)}
       </div>
     </section> : <section className="rounded-3xl border border-[#E7DCC4] bg-white p-7"><h2 className="text-xl font-black text-[#30211D]">No businesses added yet</h2><p className="mt-2 text-sm leading-6 text-[#75645B]">Add a business you own or are authorised to manage. Each business gets its own profile and workspace.</p></section>}
 
