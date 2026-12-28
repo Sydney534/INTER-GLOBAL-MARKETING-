@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";import EntityMediaManager from "@/components/entity-media-manager";
 type Business={id:string;name:string};
 type Campaign={id:string;business_id:string;title:string;status:string;commission_type:string;commission_value:number;currency:string;created_at:string};
-type Application={id:string;campaign_id:string;affiliate_user_id:string;message:string|null;status:string;created_at:string};\ntype AffiliateProfile={username:string|null;full_name:string|null;avatar_url:string|null};
+type Application={id:string;campaign_id:string;affiliate_user_id:string;message:string|null;status:string;created_at:string};
+type AffiliateProfile={username:string|null;full_name:string|null;avatar_url:string|null};
 type AffiliateLink={id:string;campaign_id:string;affiliate_user_id:string;code:string};
 type Conversion={id:string;link_id:string;campaign_id:string;sale_amount:number;currency:string;commission_amount:number;status:string;created_at:string};
 export default function BusinessAffiliateClient({userId,businesses,campaigns,applications,affiliateProfiles,links,conversions}:{userId:string;businesses:Business[];campaigns:Campaign[];applications:Application[];affiliateProfiles:Record<string,AffiliateProfile>;links:AffiliateLink[];conversions:Conversion[]}){
