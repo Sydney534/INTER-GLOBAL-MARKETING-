@@ -1,3 +1,4 @@
+import IGMGlobeMark from "@/components/igm-globe-mark";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Megaphone, Package, Users, Zap } from "lucide-react";
 
@@ -76,7 +77,7 @@ export default function PricingPage() {
       <header className="sticky top-0 z-40 border-b border-[#E7DCC4] bg-[#F5EBD0]/95 backdrop-blur">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5">
           <Link href="/" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#30211D] text-sm font-black text-[#C49A55]">IGM</span>
+            <IGMGlobeMark size={42} className="rounded-xl bg-[#F5EBD0]"/>
             <span className="text-xs font-black tracking-[.12em] sm:text-sm">INTER GLOBAL MARKETING</span>
           </Link>
           <nav className="flex items-center gap-4 text-sm font-bold sm:gap-6">
