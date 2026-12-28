@@ -1,3 +1,4 @@
+import Link from "next/link";
 import IGMGlobeMark from "@/components/igm-globe-mark";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -5,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <main className="min-h-screen bg-[#F5EBD0]">
       <header className="container flex h-20 items-center">
         <Link href="/" className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#30211D] text-sm font-black text-[#C49A55]">IGM</span>
+          <IGMGlobeMark size={40} />
           <span className="text-xs font-extrabold tracking-[.1em] sm:text-sm">INTER GLOBAL MARKETING</span>
         </Link>
       </header>
