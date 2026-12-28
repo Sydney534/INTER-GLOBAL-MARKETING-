@@ -3,7 +3,7 @@ import { ChangeEvent,useEffect,useState } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 type Media={id:string;storage_path:string;alt_text:string;sort_order:number;is_cover:boolean};
-type EntityType="business_profile"|"portfolio_item"|"affiliate_campaign";
+type EntityType="business_profile"|"portfolio_item"|"affiliate_campaign"|"b2b_rfq";
 export default function EntityMediaManager({entityType,entityId,ownerUserId,label}:{entityType:EntityType;entityId:string;ownerUserId:string;label:string}){
  const [items,setItems]=useState<Media[]>([]);const [files,setFiles]=useState<File[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
  const db=createClient();
