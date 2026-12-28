@@ -135,6 +135,12 @@ export type Database = {
         Update: { id?:string; listing_id?:string; owner_user_id?:string; storage_path?:string; file_name?:string; mime_type?:string; file_size_bytes?:number; created_at?:string }
         Relationships: [{ foreignKeyName:"marketplace_digital_assets_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
       }
+      igm_listing_images: {
+        Row: { id:string; listing_id:string; owner_user_id:string; storage_path:string; alt_text:string; sort_order:number; is_cover:boolean; created_at:string }
+        Insert: { id?:string; listing_id:string; owner_user_id:string; storage_path:string; alt_text?:string; sort_order?:number; is_cover?:boolean; created_at?:string }
+        Update: { id?:string; listing_id?:string; owner_user_id?:string; storage_path?:string; alt_text?:string; sort_order?:number; is_cover?:boolean; created_at?:string }
+        Relationships: [{ foreignKeyName:"igm_listing_images_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
+      }
       affiliate_campaigns: {
         Row: { id:string; business_id:string; owner_user_id:string; title:string; description:string; destination_url:string; commission_type:string; commission_value:number; currency:string; attribution_window_days:number; status:string; review_reason:string|null; reviewed_by:string|null; reviewed_at:string|null; starts_at:string|null; ends_at:string|null; created_at:string; updated_at:string }
         Insert: { id?:string; business_id:string; owner_user_id:string; title:string; description:string; destination_url:string; commission_type:string; commission_value:number; currency?:string; attribution_window_days?:number; status?:string; review_reason?:string|null; reviewed_by?:string|null; reviewed_at?:string|null; starts_at?:string|null; ends_at?:string|null; created_at?:string; updated_at?:string }
