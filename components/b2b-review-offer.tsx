@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+import {useRouter} from "next/navigation";
+import {createClient} from "@/lib/supabase/client";
+export default function B2BReviewOfferButtons({offerId,status}:{offerId:string;status:string}){const [error,setError]=useState("");const [busy,setBusy]=useState(false);const router=useRouter();async function review(action:string){setBusy(true);setError("");const s:any=createClient();const {error}=await s.rpc("b2b_review_offer",{p_offer_id:offerId,p_action:action});if(error){setError(error.message);setBusy(false);return;}router.refresh();setBusy(false);}return <div className="mt-3 flex flex-wrap gap-2">{status==="submitted"&&<button disabled={busy} onClick={()=>void review("shortlisted")} className="rounded-full bg-[#30211D] px-4 py-2 text-xs font-bold text-white">Shortlist</button>}{["submitted","shortlisted"].includes(status)&&<button disabled={busy} onClick={()=>void review("declined")} className="rounded-full border border-[#30211D] px-4 py-2 text-xs font-bold text-[#30211D]">Decline offer</button>}{error&&<p className="w-full text-xs text-red-700">{error}</p>}</div>}
