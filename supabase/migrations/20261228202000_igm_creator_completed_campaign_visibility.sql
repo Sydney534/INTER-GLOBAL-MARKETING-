@@ -1,0 +1,2 @@
+drop policy if exists "Published creator campaigns are public" on public.creator_campaigns;
+create policy "Published creator campaigns are public" on public.creator_campaigns for select to anon,authenticated using (status in ('published','completed') or (auth.uid() is not null and public.igm_user_can_manage_business(business_id)) or exists(select 1 from public.platform_owners po where po.user_id=(select auth.uid())));
