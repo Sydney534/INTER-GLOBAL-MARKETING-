@@ -28,6 +28,10 @@ export async function POST(request: Request) {
     country_code: country,
     website_url: website || null,
     description: typeof body?.description === "string" ? body.description.slice(0, 2000) : null,
+    industry: typeof body?.industry === "string" ? body.industry.slice(0, 100) : null,
+    city: typeof body?.city === "string" ? body.city.slice(0, 100) : null,
+    region: typeof body?.region === "string" ? body.region.slice(0, 100) : null,
+    business_address: typeof body?.business_address === "string" ? body.business_address.slice(0, 250) : null,
     verification_status: "unverified"
   }).select("id,name,slug,verification_status").single();
   if (error) {
