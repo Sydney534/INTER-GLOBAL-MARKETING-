@@ -16,7 +16,8 @@ export default async function PublicMemberPage({params}:{params:Promise<{usernam
   supabase.from("freelancer_profiles").select("is_published").eq("user_id",profile.id).eq("is_published",true).maybeSingle(),
   supabase.from("igm_posts").select("id,post_type,content,created_at,igm_post_media(id,media_url,storage_path,media_type,alt_text)").eq("author_user_id",profile.id).eq("visibility","public").order("created_at",{ascending:false}).limit(20)
  ]);
- const publicPosts=await Promise.all((posts??[]).map(async (p:any)=>({...p,igm_post_media:await Promise.all((p.igm_post_media??[]).map(async (m:any)=>{if(!m.storage_path)return m;const {data}=await supabase.storage.from("igm-social-media").createSignedUrl(m.storage_path,3600);return {...m,media_url:data?.signedUrl??null};}))})));\n const {data:promotions}=await supabase.from("seller_promotions").select("listing_id,discount_type,discount_value,starts_at,ends_at").eq("seller_user_id",profile.id).eq("status","active").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString());
+ const publicPosts=await Promise.all((posts??[]).map(async (p:any)=>({...p,igm_post_media:await Promise.all((p.igm_post_media??[]).map(async (m:any)=>{if(!m.storage_path)return m;const {data}=await supabase.storage.from("igm-social-media").createSignedUrl(m.storage_path,3600);return {...m,media_url:data?.signedUrl??null};}))})));
+ const {data:promotions}=await supabase.from("seller_promotions").select("listing_id,discount_type,discount_value,starts_at,ends_at").eq("seller_user_id",profile.id).eq("status","active").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString());
  const promoByListing=new Map((promotions??[]).map(p=>[p.listing_id,p]));
  const reviewerIds=[...new Set((reviews??[]).map(r=>r.buyer_user_id))];
  const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};
