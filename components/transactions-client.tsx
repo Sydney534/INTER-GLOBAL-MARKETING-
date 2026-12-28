@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 type Message = { id:string; sender_user_id:string; message:string; created_at:string };
 type Enquiry = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; status:string; created_at:string; listing_title:string; messages:Message[] };
 type Order = { id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; quantity:number; unit_price:number|null; total_amount:number|null; currency:string|null; buyer_note:string|null; status:string; created_at:string; listing_title:string; listing_type:string; has_review:boolean; shipping_carrier:string|null; tracking_number:string|null; tracking_url:string|null; shipped_at:string|null; delivered_at:string|null; delivery_note:string|null };
-type Member={username:string|null;full_name:string|null;avatar_url:string|null};\ntype Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; members:Record<string,Member>; initialTab?:"enquiries"|"orders"; };
+type Member={username:string|null;full_name:string|null;avatar_url:string|null};
+type Props = { userId:string; enquiries:Enquiry[]; orders:Order[]; members:Record<string,Member>; initialTab?:"enquiries"|"orders"; };
 
 const statusLabel:Record<string,string>={requested:"Awaiting seller",accepted:"Accepted",declined:"Declined",processing:"Processing",completed:"Completed",cancelled:"Cancelled"};
 const pill:Record<string,string>={requested:"bg-[#F5EBD0] text-[#7F011F]",accepted:"bg-blue-50 text-blue-800",declined:"bg-red-50 text-red-800",processing:"bg-amber-50 text-amber-800",completed:"bg-green-50 text-green-800",cancelled:"bg-slate-100 text-slate-700"};
@@ -76,7 +77,8 @@ export default function TransactionsClient({userId,enquiries,orders,members,init
     router.refresh();
   }
 
-  function memberBadge(id:string){const m=members[id];const label=m?.full_name||m?.username||"IGM member";return <span className="inline-flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-[#D8C9B2] bg-[#F5EBD0] text-xs font-black text-[#7F011F]">{m?.avatar_url?<img src={m.avatar_url} alt="" className="h-full w-full object-cover"/>:label.slice(0,1).toUpperCase()}</span><span className="text-xs font-bold text-[#30211D]">{label}</span></span>; }\n  return <div className="mt-7">
+  function memberBadge(id:string){const m=members[id];const label=m?.full_name||m?.username||"IGM member";return <span className="inline-flex items-center gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-[#D8C9B2] bg-[#F5EBD0] text-xs font-black text-[#7F011F]">{m?.avatar_url?<img src={m.avatar_url} alt="" className="h-full w-full object-cover"/>:label.slice(0,1).toUpperCase()}</span><span className="text-xs font-bold text-[#30211D]">{label}</span></span>; }
+  return <div className="mt-7">
     <div className="flex flex-wrap gap-2 rounded-2xl border border-[#E7DCC4] bg-[#FFFDF9] p-2">
       <button onClick={()=>setTab("orders")} className={`rounded-xl px-5 py-3 text-sm font-extrabold ${tab==="orders"?"bg-[#7F011F] text-white":"text-[#30211D]"}`}>Orders ({orders.length})</button>
       <button onClick={()=>setTab("enquiries")} className={`rounded-xl px-5 py-3 text-sm font-extrabold ${tab==="enquiries"?"bg-[#7F011F] text-white":"text-[#30211D]"}`}>Enquiries ({enquiries.length})</button>
