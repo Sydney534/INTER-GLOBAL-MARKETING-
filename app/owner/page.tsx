@@ -82,7 +82,7 @@ export default async function OwnerPage() {
       <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} digitalAssets={digitalAssets ?? []} />
       <section id="staff" className="mt-8 scroll-mt-24">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
-        <OwnerControlClient ownerId={user.id} profiles={profiles.map(p=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
+        <OwnerControlClient ownerId={user.id} profiles={profiles.map((p:any)=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
       </section>
       <footer className="mt-10 border-t border-slate-200 pt-5 text-xs leading-6 text-slate-500">Owner access is verified on the server and protected by database row-level security. Payment-based revenue and subscription reporting will become available after verified payment records and provider settlement events are connected.</footer>
     </div>
