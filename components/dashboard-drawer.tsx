@@ -19,6 +19,7 @@ const groups = [
     items: [
       { label: "Freelance & projects", href: "/freelancer", detail: "Freelancer profile, services, clients and project work" },
       { label: "Business workspace", href: "/businesses", detail: "Your business profiles and workspaces" },
+      { label: "B2B activity centre", href: "/b2b/workspace", detail: "Supplier enquiries, quotations, negotiations and orders" },
       { label: "Seller workspace", href: "/seller", detail: "Storefront, listings, inventory and sales" },
       { label: "Orders & enquiries", href: "/transactions", detail: "Purchases, service requests and conversations" },
     ],
