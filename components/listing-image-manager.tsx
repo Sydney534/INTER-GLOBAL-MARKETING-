@@ -88,6 +88,21 @@ export default function ListingImageManager({ listingId, ownerUserId }: { listin
     finally { setBusy(false); }
   }
 
+  async function move(image: GalleryImage, direction: -1 | 1) {
+    const index = images.findIndex(item => item.id === image.id);
+    const target = images[index + direction];
+    if (!target) return;
+    setBusy(true); setError("");
+    try {
+      const { error: firstError } = await supabase.from("igm_listing_images").update({ sort_order: target.sort_order }).eq("id", image.id);
+      if (firstError) throw firstError;
+      const { error: secondError } = await supabase.from("igm_listing_images").update({ sort_order: image.sort_order }).eq("id", target.id);
+      if (secondError) throw secondError;
+      await load(); setNotice("Photo order updated.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to reorder photos."); }
+    finally { setBusy(false); }
+  }
+
   async function remove(image: GalleryImage) {
     if (!window.confirm("Remove this image from the listing?")) return;
     setBusy(true); setError(""); setNotice("");
@@ -113,6 +128,7 @@ export default function ListingImageManager({ listingId, ownerUserId }: { listin
       return <article key={image.id} className="overflow-hidden rounded-xl border border-[#E7DCC4] bg-white">
         <div className="relative aspect-square bg-[#EFE5D3]"><Image src={url} alt={image.alt_text || "Listing photo"} fill unoptimized className="object-cover"/></div>
         <div className="space-y-2 p-2">{image.is_cover ? <p className="text-xs font-extrabold text-[#7F011F]">Cover image</p> : <button type="button" disabled={busy} onClick={() => void makeCover(image)} className="text-xs font-bold text-[#7F011F] underline">Make cover</button>}
+          <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || images[0]?.id===image.id} onClick={() => void move(image,-1)} className="text-xs font-bold text-[#30211D] underline">Move left</button><button type="button" disabled={busy || images[images.length-1]?.id===image.id} onClick={() => void move(image,1)} className="text-xs font-bold text-[#30211D] underline">Move right</button></div>
           <button type="button" disabled={busy} onClick={() => void remove(image)} className="block text-xs font-semibold text-red-700 underline">Remove</button></div>
       </article>;
     })}</div>}
