@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import MarketplaceActionsClient from "@/components/marketplace-actions-client";
 import FreelanceServiceOrder from "@/components/freelance-service-order";
 import ListingImageGallery from "@/components/listing-image-gallery";
+import {B2BReportButton} from "@/components/b2b-actions";
 
 const labels: Record<string,string> = {
   product: "Physical product",
@@ -16,7 +17,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   const supabase = await createClient();
   const [{ data: listing, error }, { data: { user } }] = await Promise.all([
     supabase.from("marketplace_listings")
-      .select("id,title,summary,description,listing_type,price_amount,currency,country_code,created_at,owner_user_id,track_inventory,stock_quantity,low_stock_threshold")
+      .select("id,title,summary,description,listing_type,price_amount,currency,country_code,created_at,owner_user_id,track_inventory,stock_quantity,low_stock_threshold,is_wholesale,minimum_order_quantity,wholesale_price,wholesale_unit,lead_time_days,business_id")
       .eq("id", id).eq("status", "active").maybeSingle(),
     supabase.auth.getUser()
   ]);
@@ -52,7 +53,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
           {seller&&<Link href={"/members/"+seller.username} className="mt-5 flex w-fit items-center gap-3 rounded-2xl border border-slate-200 px-3 py-2"><div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[#F5EBD0] font-black text-[#7F011F]">{seller.avatar_url?<img src={seller.avatar_url} alt="" className="h-full w-full object-cover"/>:(seller.full_name||seller.username||"M").slice(0,1).toUpperCase()}</div><span><span className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">Published by</span><span className="block text-sm font-extrabold text-[#30211D]">{seller.full_name||seller.username}</span></span></Link>}
           {freelancer&&seller?.username&&<Link href={"/freelancers/"+seller.username} className="mt-4 inline-flex text-sm font-bold text-[#7F011F] underline">View freelancer profile →</Link>}
           <div className="mt-5 flex flex-wrap items-center gap-2 text-sm"><span className="font-extrabold text-[#7F011F]">{reviewCount?`${averageRating.toFixed(1)} / 5 ★`:"No seller ratings yet"}</span><span className="text-slate-500">{reviewCount} verified review{reviewCount===1?"":"s"}</span></div>
-          <div className="mt-7"><h2 className="text-lg font-extrabold">About this listing</h2><p className="mt-3 whitespace-pre-wrap leading-8 text-slate-700">{listing.description || listing.summary || "The publisher has not added further details."}</p></div>
+          {listing.is_wholesale&&<section className="mt-6 rounded-2xl border border-[#E7DCC4] bg-[#FAF6ED] p-5"><p className="text-xs font-extrabold uppercase tracking-widest text-[#7F011F]">Wholesale supply terms</p><div className="mt-3 grid gap-3 text-sm sm:grid-cols-3"><p><b>Minimum order:</b> {listing.minimum_order_quantity} {listing.wholesale_unit||"units"}</p><p><b>Wholesale price:</b> {listing.currency} {Number(listing.wholesale_price).toLocaleString()} / {listing.wholesale_unit||"unit"}</p><p><b>Lead time:</b> {listing.lead_time_days===null?"To be agreed":listing.lead_time_days+" days"}</p></div><B2BReportButton listingId={listing.id}/></section>}<div className="mt-7"><h2 className="text-lg font-extrabold">About this listing</h2><p className="mt-3 whitespace-pre-wrap leading-8 text-slate-700">{listing.description || listing.summary || "The publisher has not added further details."}</p></div>
           {listing.listing_type==="digital_product"&&<section className="mt-6 rounded-2xl border border-[#C49A55] bg-[#FFFDF8] p-5"><p className="text-xs font-extrabold uppercase tracking-widest text-[#7F011F]">Digital product preview</p><h2 className="mt-2 text-lg font-black text-[#30211D]">What you will receive</h2><p className="mt-2 text-sm leading-7 text-[#75645B]">{listing.summary||"A downloadable digital resource."}</p><p className="mt-3 text-xs leading-5 text-[#75645B]">The seller’s original file is kept private. Eligible completed orders receive a secure download through your Digital Library.</p></section>}
           <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Availability</p><p className={`mt-2 text-sm font-extrabold ${listing.listing_type==="product"&&listing.track_inventory&&listing.stock_quantity===0?"text-red-700":"text-[#30211D]"}`}>{listing.listing_type==="product"&&listing.track_inventory?(listing.stock_quantity===0?"Out of stock":`${listing.stock_quantity} available`):"Availability confirmed with seller"}</p></div>
           <div className="mt-9 rounded-2xl border border-slate-200 bg-white p-5">
