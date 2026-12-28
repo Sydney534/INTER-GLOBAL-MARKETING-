@@ -64,6 +64,8 @@ drop policy if exists "Community membership readable" on public.igm_community_me
 create policy "Community membership readable" on public.igm_community_members for select using (true);
 drop policy if exists "Users join as members" on public.igm_community_members;
 create policy "Users join as members" on public.igm_community_members for insert with check (user_id=auth.uid() and member_role='member');
+drop policy if exists "Community creators register as owners" on public.igm_community_members;
+create policy "Community creators register as owners" on public.igm_community_members for insert with check (user_id=auth.uid() and member_role='owner' and exists(select 1 from public.igm_creative_communities c where c.id=community_id and c.created_by=auth.uid()));
 drop policy if exists "Users leave or owners manage membership" on public.igm_community_members;
 create policy "Users leave or owners manage membership" on public.igm_community_members for delete using (user_id=auth.uid() or exists(select 1 from public.igm_creative_communities c where c.id=community_id and c.created_by=auth.uid()));
 drop policy if exists "Community posts visible" on public.igm_community_posts;
