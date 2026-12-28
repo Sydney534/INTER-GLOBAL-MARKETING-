@@ -16,7 +16,10 @@ export default async function PublicMemberPage({params}:{params:Promise<{usernam
  ]);
  const {data:promotions}=await supabase.from("seller_promotions").select("listing_id,discount_type,discount_value,starts_at,ends_at").eq("seller_user_id",profile.id).eq("status","active").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString());
  const promoByListing=new Map((promotions??[]).map(p=>[p.listing_id,p]));
- const reviewerIds=[...new Set((reviews??[]).map(r=>r.buyer_user_id))];\n const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};\n const reviewerMap=new Map((reviewers??[]).map(p=>[p.id,p]));\n const count=reviews?.length??0;
+ const reviewerIds=[...new Set((reviews??[]).map(r=>r.buyer_user_id))];
+ const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};
+ const reviewerMap=new Map((reviewers??[]).map(p=>[p.id,p]));
+ const count=reviews?.length??0;
  const average=count?reviews!.reduce((sum,r)=>sum+r.rating,0)/count:0;
  return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-5xl">
   <Link href="/marketplace" className="text-sm font-bold text-[#7F011F]">← Marketplace</Link>
