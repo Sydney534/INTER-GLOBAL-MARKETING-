@@ -5,6 +5,8 @@ import MarketplaceActionsClient from "@/components/marketplace-actions-client";
 import FreelanceServiceOrder from "@/components/freelance-service-order";
 import ListingImageGallery from "@/components/listing-image-gallery";
 import {B2BReportButton} from "@/components/b2b-actions";
+import IGMMessageMemberButton from "@/components/igm-message-member-button";
+import IGMSocialNav from "@/components/igm-social-nav";
 
 const labels: Record<string,string> = {
   product: "Physical product",
