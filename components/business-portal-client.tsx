@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
 import ListingImageManager from "@/components/listing-image-manager";
+import EntityMediaManager from "@/components/entity-media-manager";
 
 type BusinessInfo = { id: string; name: string; verificationStatus: string } | null;
 
@@ -116,7 +117,7 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
       </div>
       <button disabled={busy} className="mt-7 rounded-full bg-[#7F011F] px-6 py-3.5 font-extrabold text-white disabled:opacity-60">{busy ? "Creating..." : "Create business profile"}</button>
     </form> : <>
-      <section className="rounded-3xl border border-[#E7DCC4] bg-white p-6"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#7F011F]">Business profile</p><h2 className="mt-2 text-2xl font-black text-[#30211D]">{business.name}</h2><p className="mt-2 text-sm text-[#75645B]">Verification status: <strong className="capitalize">{business.verificationStatus}</strong></p></section>
+      <section className="rounded-3xl border border-[#E7DCC4] bg-white p-6"><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#7F011F]">Business profile</p><h2 className="mt-2 text-2xl font-black text-[#30211D]">{business.name}</h2><p className="mt-2 text-sm text-[#75645B]">Verification status: <strong className="capitalize">{business.verificationStatus}</strong></p><EntityMediaManager entityType="business_profile" entityId={business.id} ownerUserId={userId} label="Business profile"/></section>
       <form onSubmit={submitOpportunity} className="rounded-3xl border border-[#E7DCC4] bg-white p-7 md:p-9">
         <h2 className="text-2xl font-black text-[#30211D]">Create an opportunity</h2>
         <p className="mt-2 text-sm leading-6 text-[#75645B]">Every submission enters review before becoming visible to members.</p>
