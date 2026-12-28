@@ -1,3 +1,4 @@
+import IGMGlobeMark from "@/components/igm-globe-mark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +58,7 @@ export default async function OwnerPage() {
     <div className="mx-auto max-w-7xl">
       <Link href="/dashboard" className="text-sm font-semibold text-slate-600 hover:text-slate-950">← Member dashboard</Link>
       <header className="mt-6 rounded-3xl bg-slate-950 p-7 text-white md:p-10">
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-slate-300">INTER GLOBAL MARKETING · PRIVATE FOUNDER ACCESS</p>
+        <div className="mb-5 flex items-center gap-3"><IGMGlobeMark size={42} className="rounded-xl bg-[#F5EBD0]"/><div><p className="text-xs font-bold uppercase tracking-[.2em] text-slate-300">INTER GLOBAL MARKETING</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[#C49A55]">Private founder access</p></div></div>
         <h1 className="mt-3 text-3xl font-black md:text-5xl">Owner Headquarters</h1>
         <p className="mt-3 max-w-3xl leading-7 text-slate-300">Your private command centre for platform operations, marketplace activity, member oversight and administrator authority.</p>
         <div className="mt-6 inline-flex rounded-full border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200">Authenticated platform owner</div>
