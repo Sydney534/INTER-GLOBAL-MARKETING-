@@ -135,6 +135,12 @@ export type Database = {
         Update: { id?:string; listing_id?:string; owner_user_id?:string; storage_path?:string; file_name?:string; mime_type?:string; file_size_bytes?:number; created_at?:string }
         Relationships: [{ foreignKeyName:"marketplace_digital_assets_listing_id_fkey"; columns:["listing_id"]; isOneToOne:false; referencedRelation:"marketplace_listings"; referencedColumns:["id"] }]
       }
+      igm_media_assets: {
+        Row: { id:string; entity_type:string; entity_id:string; owner_user_id:string; storage_path:string; alt_text:string; sort_order:number; is_cover:boolean; created_at:string }
+        Insert: { id?:string; entity_type:string; entity_id:string; owner_user_id:string; storage_path:string; alt_text?:string; sort_order?:number; is_cover?:boolean; created_at?:string }
+        Update: { id?:string; entity_type?:string; entity_id?:string; owner_user_id?:string; storage_path?:string; alt_text?:string; sort_order?:number; is_cover?:boolean; created_at?:string }
+        Relationships: []
+      }
       igm_listing_images: {
         Row: { id:string; listing_id:string; owner_user_id:string; storage_path:string; alt_text:string; sort_order:number; is_cover:boolean; created_at:string }
         Insert: { id?:string; listing_id:string; owner_user_id:string; storage_path:string; alt_text?:string; sort_order?:number; is_cover?:boolean; created_at?:string }
