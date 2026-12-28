@@ -57,14 +57,14 @@ export default async function OwnerPage() {
   return <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-950 md:px-8 md:py-10">
     <div className="mx-auto max-w-7xl">
       <Link href="/dashboard" className="text-sm font-semibold text-slate-600 hover:text-slate-950">← Member dashboard</Link>
-      <header className="mt-6 rounded-3xl bg-slate-950 p-7 text-white md:p-10">
+      <header className="mt-6 rounded-[2rem] border border-[#C49A55]/25 bg-[#30211D] p-7 text-white shadow-[0_18px_45px_rgba(48,33,29,.12)] md:p-10">
         <div className="mb-5 flex items-center gap-3"><IGMGlobeMark size={42} className="rounded-xl bg-[#F5EBD0]"/><div><p className="text-xs font-bold uppercase tracking-[.2em] text-slate-300">INTER GLOBAL MARKETING</p><p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[#C49A55]">Private founder access</p></div></div>
         <h1 className="mt-3 text-3xl font-black md:text-5xl">Owner Headquarters</h1>
         <p className="mt-3 max-w-3xl leading-7 text-slate-300">Your private command centre for platform operations, marketplace activity, member oversight and administrator authority.</p>
         <div className="mt-6 inline-flex rounded-full border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200">Authenticated platform owner</div>
       </header>
 
-      <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+      <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         {[
           ["All members", usersCount.count ?? 0],
           ["Businesses", businessesCount.count ?? 0],
@@ -76,14 +76,14 @@ export default async function OwnerPage() {
       </section>
 
       <div className="mt-6 flex flex-wrap gap-3"><Link href="/owner/b2b" className="inline-flex rounded-full bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review B2B reports →</Link><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link><Link href="/owner/creators" className="inline-flex rounded-full border border-[#C49A55] bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review creator campaigns →</Link></div>
-      <div className="mt-10 space-y-10">
+      <div className="mt-12 space-y-14">
         <OwnerMemberVerificationClient requests={memberVerificationRequests}/>
         <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
         <OwnerFinanceClient entries={financeResult.data ?? []} />
         <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
         <OwnerOperationsClient members={profiles} businesses={businessesResult.data ?? []} listings={listingsResult.data ?? []} applications={applicationsResult.data ?? []} requests={requestsResult.data ?? []} verificationHistory={verificationHistoryResult.data ?? []} digitalAssets={digitalAssets ?? []} />
       </div>
-      <section id="staff" className="mt-10 scroll-mt-24 border-t border-slate-200 pt-8">
+      <section id="staff" className="mt-14 scroll-mt-24 border-t border-slate-200 pt-8">
         <div className="mb-4"><p className="text-xs font-bold uppercase tracking-widest text-slate-500">Platform authority</p><h2 className="mt-1 text-2xl font-black">Staff and administrator control</h2></div>
         <OwnerControlClient ownerId={user.id} profiles={profiles.map((p:any)=>({...p,full_name:p.full_name ?? ""}))} admins={admins} />
       </section>
