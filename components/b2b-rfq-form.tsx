@@ -18,7 +18,7 @@ export default function B2BRFQForm({businesses,userId}:{businesses:BusinessOptio
   const supabase:any=createClient();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){setError("Please sign in again.");setBusy(false);return;}
-  const {error:insertError}=await supabase.from("b2b_rfqs").insert({
+  const {data:createdRFQ,error:insertError}=await supabase.from("b2b_rfqs").insert({
    buyer_business_id:businessId,created_by:user.id,title:String(data.get("title")??"").trim(),
    description:String(data.get("description")??"").trim(),category:String(data.get("category")??"").trim()||null,
    quantity:Number(data.get("quantity")),unit,target_price:data.get("target_price")?Number(data.get("target_price")):null,
@@ -26,10 +26,10 @@ export default function B2BRFQForm({businesses,userId}:{businesses:BusinessOptio
    delivery_country:String(data.get("delivery_country")??"").toUpperCase().slice(0,2)||null,
    delivery_city:String(data.get("delivery_city")??"").trim()||null,
    required_by:String(data.get("required_by")??"")||null,status:"published"
-  });
+  }).select("id").single();
   if(insertError){setError(insertError.message);setBusy(false);return;}
   setNotice("Your request for quotation has been published. Add reference photos or specifications below.");
-  setCreated(data.id);
+  setCreated(createdRFQ.id);
   setBusy(false);
  }
  if(created)return <section className="mt-6 rounded-3xl border border-[#E7DCC4] bg-white p-5 md:p-7"><h2 className="text-xl font-black text-[#30211D]">Your RFQ is published</h2><p className="mt-2 text-sm text-[#75645B]">Add up to 10 product reference photos so suppliers understand your requirements.</p><EntityMediaManager entityType="b2b_rfq" entityId={created} ownerUserId={userId} label="RFQ reference"/><a href={"/b2b/rfqs/"+created} className="mt-5 inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">View published RFQ →</a></section>;
