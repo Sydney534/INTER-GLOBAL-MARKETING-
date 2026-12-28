@@ -71,7 +71,7 @@ export default async function OwnerPage() {
         ].map(([label,value]) => <article key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></article>)}
       </section>
 
-      <div className="mt-6 flex flex-wrap gap-3"><Link href="/owner/b2b" className="inline-flex rounded-full bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review B2B reports →</Link><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link></div>
+      <div className="mt-6 flex flex-wrap gap-3"><Link href="/owner/b2b" className="inline-flex rounded-full bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review B2B reports →</Link><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link><Link href="/owner/creators" className="inline-flex rounded-full border border-[#C49A55] bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review creator campaigns →</Link></div>
       <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
       <OwnerFinanceClient entries={financeResult.data ?? []} />
       <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
