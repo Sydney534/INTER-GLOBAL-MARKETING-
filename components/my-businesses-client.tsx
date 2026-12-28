@@ -16,6 +16,9 @@ export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner 
   const [type, setType] = useState("Company");
   const [country, setCountry] = useState("NG");
   const [website, setWebsite] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [city, setCity] = useState("");
+  const [region, setRegion] = useState("");
   const [description, setDescription] = useState("");
 
   async function createBusiness(event: FormEvent<HTMLFormElement>) {
@@ -25,7 +28,7 @@ export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner 
       const response = await fetch("/api/businesses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, business_type: type, country_code: country.toUpperCase(), website_url: website || null, description: description || null })
+        body: JSON.stringify({ name, business_type: type, country_code: country.toUpperCase(), website_url: website || null, description: description || null, industry, city, region })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to create business.");
@@ -54,6 +57,9 @@ export default function MyBusinessesClient({ businesses, maxBusinesses, isOwner 
         <label className="text-sm font-bold text-[#30211D] sm:col-span-2">Business name<input required maxLength={100} value={name} onChange={e=>setName(e.target.value)} className="auth-input mt-2" placeholder="e.g. StockPilot" /></label>
         <label className="text-sm font-bold text-[#30211D]">Business type<input required maxLength={60} value={type} onChange={e=>setType(e.target.value)} className="auth-input mt-2" /></label>
         <label className="text-sm font-bold text-[#30211D]">Country code<input required minLength={2} maxLength={2} value={country} onChange={e=>setCountry(e.target.value.toUpperCase())} className="auth-input mt-2" /></label>
+        <label className="text-sm font-bold text-[#30211D]">Industry<input maxLength={100} value={industry} onChange={e=>setIndustry(e.target.value)} className="auth-input mt-2" placeholder="e.g. Manufacturing" /></label>
+        <label className="text-sm font-bold text-[#30211D]">City<input maxLength={100} value={city} onChange={e=>setCity(e.target.value)} className="auth-input mt-2" placeholder="City" /></label>
+        <label className="text-sm font-bold text-[#30211D]">State / Region<input maxLength={100} value={region} onChange={e=>setRegion(e.target.value)} className="auth-input mt-2" placeholder="Region" /></label>
         <label className="text-sm font-bold text-[#30211D] sm:col-span-2">Website (optional)<input type="url" value={website} onChange={e=>setWebsite(e.target.value)} className="auth-input mt-2" placeholder="https://..." /></label>
         <label className="text-sm font-bold text-[#30211D] sm:col-span-2">Description (optional)<textarea rows={4} maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)} className="auth-input mt-2" placeholder="What does this business do?" /></label>
         {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800 sm:col-span-2">{error}</p>}
