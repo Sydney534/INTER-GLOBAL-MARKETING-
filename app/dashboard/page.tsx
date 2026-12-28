@@ -49,7 +49,7 @@ export default async function DashboardPage() {
     { data: opportunities },
     { data: marketplaceListings },
   ] = await Promise.all([
-    supabase.from("profiles").select("full_name,username,preferred_currency").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name,username,avatar_url,preferred_currency").eq("id", user.id).maybeSingle(),
     supabase.from("user_roles").select("role,status").eq("user_id", user.id).eq("status", "active"),
     supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle(),
     supabase.from("user_memberships").select("plan,status,billing_interval,current_period_end").eq("user_id", user.id).maybeSingle(),
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
       <section className="mt-7 overflow-hidden rounded-[2rem] bg-[#30211D] p-7 text-[#F5EBD0] shadow-sm sm:p-9 md:p-10">
         <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#C49A55]">Your dashboard</p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-5">
-          <div><h1 className="text-3xl font-black sm:text-4xl">Welcome, {name}</h1><p className="mt-2 break-all text-sm text-[#dfcdb6]">{user.email}</p></div>
+          <div className="flex items-center gap-4">{profile?.avatar_url?<img src={profile.avatar_url} alt="" className="h-16 w-16 shrink-0 rounded-full border-2 border-[#C49A55] object-cover"/>:<div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-2 border-[#C49A55] bg-[#F5EBD0] text-2xl font-black text-[#7F011F]">{name.slice(0,1).toUpperCase()}</div>}<div><h1 className="text-3xl font-black sm:text-4xl">Welcome, {name}</h1><p className="mt-2 break-all text-sm text-[#dfcdb6]">{user.email}</p></div></div>
           <div className="flex flex-wrap gap-2">{activeRoles.length ? activeRoles.map(r => <span key={r} className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold capitalize text-[#F5EBD0]">{r}</span>) : <span className="rounded-full border border-[#8e7869] px-3 py-1.5 text-xs font-bold text-[#F5EBD0]">Individual member</span>}</div>
         </div>
         <p className="mt-6 text-sm font-semibold text-[#C49A55]">A World of Opportunities.</p>
