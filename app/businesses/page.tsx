@@ -10,7 +10,7 @@ export default async function MyBusinessesPage() {
   const [{ data: owner }, { data: entitlement }, { data: businesses }] = await Promise.all([
     supabase.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle(),
     supabase.from("user_business_entitlements").select("max_businesses,status").eq("user_id", user.id).eq("status", "active").maybeSingle(),
-    supabase.from("businesses").select("id,name,slug,business_type,country_code,verification_status,website_url").eq("owner_user_id", user.id).order("created_at", { ascending: false }).limit(50)
+    supabase.from("businesses").select("id,name,slug,business_type,country_code,verification_status,website_url,industry,city,region,business_address,description").eq("owner_user_id", user.id).order("created_at", { ascending: false }).limit(50)
   ]);
   const isOwner = Boolean(owner);
   const maxBusinesses = isOwner ? null : entitlement?.max_businesses ?? 1;
