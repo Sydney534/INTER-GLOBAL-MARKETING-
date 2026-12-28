@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
+import ListingImageManager from "@/components/listing-image-manager";
 
 type BusinessInfo = { id: string; name: string; verificationStatus: string } | null;
 
@@ -30,6 +31,7 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
   const [experienceLevel, setExperienceLevel] = useState("any");
   const [compensationType, setCompensationType] = useState("unspecified");
   const [requiredSkills, setRequiredSkills] = useState("");
+  const [lastListingId, setLastListingId] = useState<string | null>(null);
 
   async function requestAccess() {
     setBusy(true); setError(""); setNotice("");
@@ -70,7 +72,7 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
       if (!business) throw new Error("Create your business profile first.");
       const supabase = createClient();
       const base = title.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "opportunity";
-      const { error } = await supabase.from("marketplace_listings").insert({
+      const { data: createdListing, error } = await supabase.from("marketplace_listings").insert({
         owner_user_id: userId, business_id: business.id, listing_type: listingType,
         title: title.trim(), slug: base + "-" + crypto.randomUUID().slice(0, 8),
         summary: summary.trim(), description: description.trim(),
@@ -80,8 +82,9 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
         work_mode: workMode, experience_level: experienceLevel,
         compensation_type: compensationType,
         required_skills: [...new Set(requiredSkills.split(",").map(x => x.trim()).filter(Boolean).map(x => x.slice(0,50)))].slice(0,20)
-      });
+      }).select("id").single();
       if (error) throw error;
+      setLastListingId(createdListing.id);
       setTitle(""); setSummary(""); setDescription(""); setAmount("");
       setNotice("Opportunity submitted for review. It will appear publicly after approval.");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to submit opportunity."); }
@@ -133,6 +136,7 @@ export default function BusinessPortalClient({ userId, roleActive, requestStatus
         </div>
         <button disabled={busy} className="mt-7 rounded-full bg-[#7F011F] px-6 py-3.5 font-extrabold text-white disabled:opacity-60">{busy ? "Submitting..." : "Submit for review"}</button>
       </form>
+      {lastListingId && <section className="rounded-3xl border border-[#E7DCC4] bg-white p-6"><h3 className="text-lg font-extrabold text-[#30211D]">Add photos to your opportunity</h3><p className="mt-1 text-sm text-[#75645B]">Show applicants the work, product or opportunity you are describing.</p><ListingImageManager listingId={lastListingId} ownerUserId={userId}/></section>}
     </>}
   </div>;
 }
