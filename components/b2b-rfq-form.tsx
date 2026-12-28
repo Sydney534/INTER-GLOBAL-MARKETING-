@@ -2,14 +2,16 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import IGMSelect from "@/components/igm-select";
+import EntityMediaManager from "@/components/entity-media-manager";
 
 type BusinessOption={id:string;name:string};
-export default function B2BRFQForm({businesses}:{businesses:BusinessOption[]}) {
+export default function B2BRFQForm({businesses,userId}:{businesses:BusinessOption[];userId:string}) {
  const [businessId,setBusinessId]=useState(businesses[0]?.id??"");
  const [unit,setUnit]=useState("units");
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
+ const [created,setCreated]=useState("");
  async function submit(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setError("");setNotice("");
   const data=new FormData(event.currentTarget);
@@ -26,9 +28,11 @@ export default function B2BRFQForm({businesses}:{businesses:BusinessOption[]}) {
    required_by:String(data.get("required_by")??"")||null,status:"published"
   });
   if(insertError){setError(insertError.message);setBusy(false);return;}
-  setNotice("Your request for quotation has been published.");
-  window.location.assign("/b2b/rfqs");
+  setNotice("Your request for quotation has been published. Add reference photos or specifications below.");
+  setCreated(data.id);
+  setBusy(false);
  }
+ if(created)return <section className="mt-6 rounded-3xl border border-[#E7DCC4] bg-white p-5 md:p-7"><h2 className="text-xl font-black text-[#30211D]">Your RFQ is published</h2><p className="mt-2 text-sm text-[#75645B]">Add up to 10 product reference photos so suppliers understand your requirements.</p><EntityMediaManager entityType="b2b_rfq" entityId={created} ownerUserId={userId} label="RFQ reference"/><a href={"/b2b/rfqs/"+created} className="mt-5 inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">View published RFQ →</a></section>;
  return <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-[#E7DCC4] bg-white p-5 md:p-7">
   <div><label className="mb-2 block text-sm font-bold text-[#30211D]">Buying business</label><IGMSelect value={businessId} onChange={setBusinessId} options={businesses.map(b=>({value:b.id,label:b.name}))} placeholder="Choose a business" /></div>
   <div><label className="mb-2 block text-sm font-bold text-[#30211D]">What do you need?</label><input name="title" required minLength={3} maxLength={180} placeholder="e.g. Bulk cotton fabric supply" className="auth-input w-full"/></div>
