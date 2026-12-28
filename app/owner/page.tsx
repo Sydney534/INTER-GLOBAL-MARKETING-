@@ -45,12 +45,12 @@ export default async function OwnerPage() {
 
   const profiles = profilesResult.data ?? [];
   const memberVerificationRequests=(memberVerificationResult.data??[]).map((r:any)=>({...r,full_name:profiles.find((p:any)=>p.id===r.user_id)?.full_name??null,username:profiles.find((p:any)=>p.id===r.user_id)?.username??null}));
-  const admins = (rolesResult.data ?? []).map((role) => ({
+  const admins = (rolesResult.data ?? []).map((role: any) => ({
     id: role.id,
     user_id: role.user_id,
     status: role.status,
     granted_at: role.granted_at,
-    full_name: profiles.find((profile) => profile.id === role.user_id)?.full_name ?? "IGM member"
+    full_name: profiles.find((profile: any) => profile.id === role.user_id)?.full_name ?? "IGM member"
   }));
 
   return <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-950 md:px-8 md:py-10">
