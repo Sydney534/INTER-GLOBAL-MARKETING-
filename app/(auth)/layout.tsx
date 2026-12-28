@@ -1,4 +1,4 @@
-import Link from "next/link";
+import IGMGlobeMark from "@/components/igm-globe-mark";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
