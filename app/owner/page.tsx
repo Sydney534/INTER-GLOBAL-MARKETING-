@@ -9,7 +9,7 @@ import OwnerFinanceClient from "@/components/owner-finance-client";
 import OwnerMemberVerificationClient from "@/components/owner-member-verification-client";
 
 export default async function OwnerPage() {
-  const supabase = await createClient();
+  const supabase:any = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
