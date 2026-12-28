@@ -32,7 +32,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   const discount=promotion&&basePrice!==null?(promotion.discount_type==="percentage"?basePrice*Number(promotion.discount_value)/100:Number(promotion.discount_value)):0;
   const currentPrice=basePrice===null?null:Math.max(0,basePrice-discount);
   const [{data:seller},{data:freelancer},{data:packages}]=await Promise.all([supabase.from("public_member_profiles").select("username,full_name,avatar_url").eq("id",listing.owner_user_id).maybeSingle(),supabase.from("freelancer_profiles").select("is_published").eq("user_id",listing.owner_user_id).eq("is_published",true).maybeSingle(),listing.listing_type==="service"?supabase.from("freelance_service_packages").select("id,tier,package_name,description,price_amount,currency,delivery_days,revisions,features").eq("listing_id",listing.id).eq("is_active",true).order("tier"):Promise.resolve({data:[]})]);
-  const servicePackages=packages??[];
+  const servicePackages=packages??[];const {data:viewerProfile}=user?await supabase.from("profiles").select("username").eq("id",user.id).maybeSingle():{data:null};
   const {data:reviews}=await supabase.from("marketplace_reviews").select("id,buyer_user_id,rating,review_text,created_at").eq("seller_user_id",listing.owner_user_id).order("created_at",{ascending:false}).limit(20);
   const reviewerIds=[...new Set((reviews??[]).map(review=>review.buyer_user_id))];
   const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};
@@ -68,6 +68,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
           {listing.owner_user_id===user?.id ? <div className="mt-7 rounded-2xl border border-[#E7DCC4] bg-[#F5EBD0] p-5 text-sm font-semibold text-[#30211D]">This is your listing. Buyer enquiries and purchase requests will appear in your transactions workspace.</div> : <>{listing.listing_type==="service"&&servicePackages.length>0&&<FreelanceServiceOrder packages={servicePackages} isSignedIn={!!user}/>}<MarketplaceActionsClient listingId={listing.id} listingType={listing.listing_type} isSignedIn={!!user} trackInventory={listing.track_inventory} stockQuantity={listing.stock_quantity} enableOrder={listing.listing_type!=="service"||servicePackages.length===0}/></>}
         </article>
       </div>
+      <IGMSocialNav profileUsername={viewerProfile?.username??null}/>
     </main>
   );
 }
