@@ -1,3 +1,4 @@
+import IGMGlobeMark from "@/components/igm-globe-mark";
 import {
   ArrowRight, BriefcaseBusiness, TrendingUp, GraduationCap,
   Handshake, ShoppingBag, Sparkles, Globe2, ShieldCheck, Users
@@ -24,7 +25,7 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b border-[#E7DCC4] bg-[#F5EBD0]/95 backdrop-blur">
         <div className="container flex h-[76px] items-center justify-between">
           <a href="/" className="flex items-center gap-3" aria-label="INTER GLOBAL MARKETING home">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#30211D] text-sm font-black tracking-tight text-[#C49A55]">IGM</span>
+            <IGMGlobeMark size={42} className="rounded-xl bg-[#F5EBD0]"/>
             <span className="hidden text-sm font-extrabold tracking-[.11em] sm:block">INTER GLOBAL MARKETING</span>
           </a>
           <nav className="hidden items-center gap-7 text-sm font-semibold text-[#57443E] lg:flex">
