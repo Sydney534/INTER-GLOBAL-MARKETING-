@@ -614,6 +614,7 @@ export type Database = {
       calculate_igm_commission: { Args: { p_gross_amount: number; p_rate_bps: number }; Returns: { platform_fee:number; seller_net:number }[] }
       owner_review_role_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: undefined }
       owner_review_business_verification: { Args: { p_business_id:string; p_action:string; p_reason?:string|null }; Returns:string }
+      owner_set_business_badge_tier: { Args: { p_business_id:string; p_badge_tier:string }; Returns:undefined }
       owner_review_marketplace_listing: { Args: { p_listing_id:string; p_action:string }; Returns:string }
       create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
