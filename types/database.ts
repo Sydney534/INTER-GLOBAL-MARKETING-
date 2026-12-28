@@ -83,6 +83,11 @@ export type Database = {
           country_code: string | null
           created_at: string
           description: string | null
+          industry: string | null
+          city: string | null
+          region: string | null
+          business_address: string | null
+          b2b_directory_visible: boolean
           id: string
           logo_url: string | null
           name: string
@@ -98,6 +103,11 @@ export type Database = {
           country_code?: string | null
           created_at?: string
           description?: string | null
+          industry?: string | null
+          city?: string | null
+          region?: string | null
+          business_address?: string | null
+          b2b_directory_visible?: boolean
           id?: string
           logo_url?: string | null
           name: string
@@ -233,6 +243,11 @@ export type Database = {
           currency: string | null
           description: string | null
           id: string
+          is_wholesale: boolean
+          minimum_order_quantity: number | null
+          wholesale_price: number | null
+          wholesale_unit: string | null
+          lead_time_days: number | null
           listing_type: Database["public"]["Enums"]["igm_listing_type"]
           owner_user_id: string
           price_amount: number | null
@@ -262,6 +277,11 @@ export type Database = {
           currency?: string | null
           description?: string | null
           id?: string
+          is_wholesale?: boolean
+          minimum_order_quantity?: number | null
+          wholesale_price?: number | null
+          wholesale_unit?: string | null
+          lead_time_days?: number | null
           listing_type: Database["public"]["Enums"]["igm_listing_type"]
           owner_user_id: string
           price_amount?: number | null
@@ -290,6 +310,11 @@ export type Database = {
           currency?: string | null
           description?: string | null
           id?: string
+          is_wholesale?: boolean
+          minimum_order_quantity?: number | null
+          wholesale_price?: number | null
+          wholesale_unit?: string | null
+          lead_time_days?: number | null
           listing_type?: Database["public"]["Enums"]["igm_listing_type"]
           owner_user_id?: string
           price_amount?: number | null
