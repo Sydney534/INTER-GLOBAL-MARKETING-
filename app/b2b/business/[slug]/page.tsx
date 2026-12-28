@@ -5,7 +5,7 @@ import {B2BEnquiryForm,B2BReportButton} from "@/components/b2b-actions";
 import B2BGallery from "@/components/b2b-gallery";
 export default async function B2BBusinessPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const s:any=await createClient();const {data:{user}}=await s.auth.getUser();
- const {data:business}=await s.from("businesses").select("id,name,slug,description,logo_url,website_url,country_code,business_type,industry,city,region,verification_status").eq("slug",slug).eq("verification_status","verified").maybeSingle();
+ const {data:business}=await s.from("businesses").select("id,name,slug,description,logo_url,website_url,country_code,business_type,industry,city,region,verification_status").eq("slug",slug).eq("verification_status","verified").eq("b2b_directory_visible",true).maybeSingle();
  if(!business)notFound();
  const {data:media}=await s.from("igm_media_assets").select("id,storage_path,alt_text,is_cover,sort_order").eq("entity_type","business_profile").eq("entity_id",business.id).order("sort_order",{ascending:true});
  const gallery=(media??[]).map((item:any)=>({...item,url:s.storage.from("igm-listing-images").getPublicUrl(item.storage_path).data.publicUrl}));
