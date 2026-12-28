@@ -15,6 +15,6 @@ export default async function AccountPage(){
     <h1 className="mt-2 text-3xl font-black text-slate-950">Your profile</h1>
     <p className="mt-2 text-sm leading-6 text-slate-600">Manage the public details and regional preferences attached to your IGM account.</p>
     <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Login email</p><p className="mt-1 break-all font-semibold text-slate-900">{user.email}</p><p className="mt-2 text-xs text-slate-500">Email changes and password security are managed separately.</p></div>
-    <AvatarUploader userId={user.id} initialUrl={profile?.avatar_url??null} displayName={profile?.full_name??profile?.username??user.email??"Member"}/><AccountForm userId={user.id} initial={profile??{full_name:null,username:null,country_code:null,preferred_currency:"USD",preferred_language:"en",bio:null}}/>
+    <div className="mt-5"><Link href="/account/verification" className="inline-flex rounded-full border border-[#C49A55] bg-[#30211D] px-5 py-3 text-sm font-bold text-[#F5EBD0]">Request profile verification →</Link></div><AvatarUploader userId={user.id} initialUrl={profile?.avatar_url??null} displayName={profile?.full_name??profile?.username??user.email??"Member"}/><AccountForm userId={user.id} initial={profile??{full_name:null,username:null,country_code:null,preferred_currency:"USD",preferred_language:"en",bio:null}}/>
   </div></main>;
 }

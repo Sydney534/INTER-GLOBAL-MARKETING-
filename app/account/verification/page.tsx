@@ -1,0 +1,5 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import MemberVerificationRequest from "@/components/member-verification-request";
+export default async function VerificationPage(){const db:any=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const {data}=await db.from("igm_member_verification_requests").select("status").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8"><div className="mx-auto max-w-2xl"><Link href="/account" className="text-sm font-bold text-[#7F011F]">← Account</Link><h1 className="mt-6 text-3xl font-black text-[#30211D]">Verification</h1><p className="mt-2 text-sm text-[#75645B]">Build trust with a reviewed IGM profile badge.</p><MemberVerificationRequest userId={user.id} initialStatus={data?.status??null}/></div></main>}
