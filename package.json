@@ -14,8 +14,7 @@
     "lucide-react": "0.468.0",
     "next": "15.5.7",
     "react": "19.0.1",
-    "react-dom": "19.0.1",
-    "next-intl": "^4.17.5"
+    "react-dom": "19.0.1"
   },
   "devDependencies": {
     "@types/node": "22.10.0",
