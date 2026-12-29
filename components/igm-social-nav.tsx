@@ -1,8 +1,28 @@
 "use client";
-import {useEffect,useState} from "react";
-import {createClient} from "@/lib/supabase/client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, PlusSquare, MessageCircle, UserRound, Bell } from "lucide-react";
-const items=[{href:"/home",label:"Home",Icon:Home},{href:"/explore",label:"Explore",Icon:Compass},{href:"/create",label:"Create",Icon:PlusSquare},{href:"/chats",label:"Chats",Icon:MessageCircle},{href:"/notifications",label:"Alerts",Icon:Bell}];
-export default function IGMSocialNav({profileUsername=null,profileId=null}:{profileUsername?:string|null;profileId?:string|null}){const path=usePathname();const [ownUsername,setOwnUsername]=useState<string|null>(profileUsername);const [ownId,setOwnId]=useState<string|null>(profileId);const [unread,setUnread]=useState(0);useEffect(()=>{if(profileUsername)setOwnUsername(profileUsername);if(profileId)setOwnId(profileId);if(profileUsername&&profileId)return;let active=true;const db:any=createClient();db.auth.getUser().then(async({data}:{data:{user:any}})=>{if(!active||!data.user)return;const {data:profile}=await db.from("profiles").select("id,username").eq("id",data.user.id).maybeSingle();if(active){setOwnUsername(profile?.username??null);setOwnId(profile?.id??data.user.id);}});return()=>{active=false}},[profileUsername,profileId]);useEffect(()=>{let active=true;let timer:ReturnType<typeof setInterval>|undefined;const db:any=createClient();async function refreshUnread(){const {data:{user}}=await db.auth.getUser();if(!active||!user)return;const {data}=await db.from("notifications").select("id").eq("user_id",user.id).eq("is_read",false).limit(99);if(active)setUnread(data?.length??0);}refreshUnread();timer=setInterval(refreshUnread,15000);return()=>{active=false;if(timer)clearInterval(timer)}},[]);const profileHref=ownUsername?"/members/"+ownUsername:ownId?"/members/"+ownId:"/account";const allItems=[...items,{href:profileHref,label:"Profile",Icon:UserRound}];return <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dfd0b8] bg-[#fffaf0]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(48,33,29,0.08)] backdrop-blur"><div className="mx-auto flex w-full max-w-4xl items-center justify-around md:justify-center md:gap-12">{allItems.map(({href,label,Icon})=>{const active=path===href||path.startsWith(href+"/");return <Link key={href} href={href} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-2 md:px-5 md:py-3 md:text-sm ${active?"text-[#7F011F]":"text-[#806b5d]"}`}><span className="relative"><Icon size={21} strokeWidth={active?2.5:1.8}/>{label==="Alerts"&&unread>0&&<span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#7F011F] px-1 text-[9px] font-black leading-none text-white">{unread>9?"9+":unread}</span>}</span><span>{label}</span></Link>})}</div></nav>}
+import { Home, Compass, PlusSquare, MessageCircle, LayoutGrid } from "lucide-react";
+
+const items = [
+  { href: "/home", label: "Home", Icon: Home },
+  { href: "/explore", label: "Explore", Icon: Compass },
+  { href: "/create", label: "Create", Icon: PlusSquare },
+  { href: "/chats", label: "Chats", Icon: MessageCircle },
+  { href: "/more", label: "More", Icon: LayoutGrid },
+];
+
+export default function IGMSocialNav() {
+  const path = usePathname();
+  return <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dfd0b8] bg-[#fffaf0]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(48,33,29,0.08)] backdrop-blur">
+    <div className="mx-auto flex w-full max-w-4xl items-center justify-around md:justify-center md:gap-12">
+      {items.map(({ href, label, Icon }) => {
+        const active = path === href || path.startsWith(href + "/");
+        return <Link key={href} href={href} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-bold transition-colors md:flex-row md:gap-2 md:px-5 md:py-3 md:text-sm ${active ? "text-[#7F011F]" : "text-[#806b5d]"}`}>
+          <Icon size={21} strokeWidth={active ? 2.5 : 1.8}/>
+          <span>{label}</span>
+        </Link>;
+      })}
+    </div>
+  </nav>;
+}
