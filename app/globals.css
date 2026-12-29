@@ -206,16 +206,69 @@ html[data-igm-contrast="high"] body :where(p,span,small,label,a,button,h1,h2,h3,
 html[data-igm-contrast="high"] body :where(input,textarea,button,a,section,article,[role="switch"],.igm-dropdown-trigger) {
   border-width:2px !important;
 }
-html[data-igm-theme="dark"] { color-scheme:dark; }
-html[data-igm-theme="dark"] body { background:#17110f !important; color:#f8f1e7 !important; }
-html[data-igm-theme="dark"] body :where(main,section,article,aside,header,footer,nav,[class~="bg-white"],[class~="bg-[#fffdf8]"],[class~="bg-[#fffaf0]"],[class~="bg-[#faf5ea]"],[class~="bg-[#F5EBD0]"]) {
-  background-color:#211a17 !important; color:#f8f1e7 !important; border-color:#59483e !important;
+/* Complete dark palette: retain IGM's wine/gold accents while recolouring
+   light surfaces, controls, borders and muted text across existing screens. */
+html[data-igm-theme="dark"] {
+  color-scheme:dark;
+  --brand-wine:#a62b49;
+  --light-sand:#17110f;
+  --deep-espresso:#f4eadb;
+  --antique-gold:#d5ad69;
+  --milk-white:#241b18;
+  --line:#514039;
+  --muted:#c3b1a4;
+  --paper:#17110f;
+  --ink:#f4eadb;
 }
-html[data-igm-theme="dark"] body :where(input,textarea,[contenteditable="true"],.igm-dropdown-trigger,.igm-dropdown-menu,.igm-dropdown-option) {
-  background:#2b211d !important; color:#f8f1e7 !important; border-color:#806b5d !important;
+html[data-igm-theme="dark"] body {
+  background:#17110f !important;
+  color:#f4eadb !important;
 }
-html[data-igm-theme="dark"] body :where([class~="bg-[#30211D]"],[class~="bg-[#211714]"],[class~="bg-[#1b1311]"]) { background-color:#120d0b !important; }
-html[data-igm-theme="dark"] body :where([class~="text-[#30211D]"],[class~="text-[#5c463d]"],[class~="text-[#75645B]"],[class~="text-[#806b5d]"]) { color:#e8dac7 !important; }
+html[data-igm-theme="dark"] body :where(
+  [class~="bg-white"],[class~="bg-slate-50"],[class~="bg-slate-100"],
+  [class~="bg-gray-50"],[class~="bg-gray-100"],[class~="bg-stone-50"],
+  [class~="bg-stone-100"],[class~="bg-neutral-50"],[class~="bg-neutral-100"],
+  [class~="bg-[#fffdf8]"],[class~="bg-[#fffaf0]"],[class~="bg-[#faf5ea]"],
+  [class~="bg-[#F5EBD0]"],[class~="bg-[#FFFDF9]"],[class~="bg-[#FFFDF8]"],
+  [class~="bg-[#FAF5EA]"],[class~="bg-[#F0E5D1]"],[class~="bg-[#EDE1CC]"],
+  [class~="bg-[#F3E8D2]"],[class~="bg-[#e9f1e7]"],[class~="bg-red-50"],
+  [class~="bg-amber-50"],[class~="bg-emerald-50"],[class~="bg-blue-50"]
+) {
+  background-color:#241b18 !important;
+  color:#f4eadb !important;
+  border-color:#514039 !important;
+}
+html[data-igm-theme="dark"] body :where(
+  input,textarea,select,[contenteditable="true"],.auth-input,
+  .igm-dropdown-trigger,.igm-dropdown-menu,.igm-dropdown-option
+) {
+  background-color:#2b211d !important;
+  color:#f8f1e7 !important;
+  border-color:#806b5d !important;
+}
+html[data-igm-theme="dark"] body :where(.igm-dropdown-option:hover,.igm-dropdown-option.is-selected) {
+  background-color:#3b2b25 !important;
+  border-color:#d5ad69 !important;
+}
+html[data-igm-theme="dark"] body :where(
+  [class~="text-[#30211D]"],[class~="text-[#5c463d]"],
+  [class~="text-[#75645B]"],[class~="text-[#806b5d]"],
+  [class~="text-slate-950"],[class~="text-slate-900"],
+  [class~="text-slate-800"],[class~="text-slate-700"],
+  [class~="text-slate-600"],[class~="text-slate-500"]
+) { color:#e8dac7 !important; }
+html[data-igm-theme="dark"] body :where(
+  [class~="border-[#e4d6bf]"],[class~="border-[#E7DCC4]"],
+  [class~="border-[#dfd0b8]"],[class~="border-[#d8c9b2]"],
+  [class~="border-slate-100"],[class~="border-slate-200"],
+  [class~="border-slate-300"]
+) { border-color:#514039 !important; }
+html[data-igm-theme="dark"] body :where([class~="bg-[#30211D]"],[class~="bg-[#211714]"],[class~="bg-[#1b1311]"]) {
+  background-color:#100b09 !important;
+}
+html[data-igm-theme="dark"] body :where([class~="text-white"],[class~="text-[#F5EBD0]"]) {
+  color:#f8f1e7 !important;
+}
 html[data-igm-reduce-motion="true"] *,html[data-igm-reduce-motion="true"] *::before,html[data-igm-reduce-motion="true"] *::after {
   scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;
 }
