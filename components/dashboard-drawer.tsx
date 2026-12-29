@@ -4,18 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Bell, Menu, X, Settings, UserCog, CreditCard, ShieldCheck, CircleHelp, FileText, LogOut, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import SignOutButton from "@/components/sign-out-button";\nimport { useIGMLocale } from "@/components/use-igm-locale";
+import SignOutButton from "@/components/sign-out-button";
+import { useIGMLocale } from "@/components/use-igm-locale";
 
-const accountItems = [
-  { label: t("settings"), href: "/settings", Icon: Settings },
-  { label: t("accountPreferences"), href: "/account", Icon: UserCog },
-  { label: t("billing"), href: "/pricing", Icon: CreditCard },
-  { label: t("privacy"), href: "/account/verification", Icon: ShieldCheck },
-  { label: t("help"), href: "/account", Icon: CircleHelp },
-  { label: t("terms"), href: "/account", Icon: FileText },
-];
-
-export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {\n  const {t} = useIGMLocale();
+export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {
+  const {t} = useIGMLocale();
+  const accountItems = [
+    { label: t("settings"), href: "/settings", Icon: Settings },
+    { label: t("accountPreferences"), href: "/account", Icon: UserCog },
+    { label: t("billing"), href: "/pricing", Icon: CreditCard },
+    { label: t("privacy"), href: "/account/verification", Icon: ShieldCheck },
+    { label: t("help"), href: "/account", Icon: CircleHelp },
+    { label: t("terms"), href: "/account", Icon: FileText },
+  ];
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
 
