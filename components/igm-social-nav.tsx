@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, PlusSquare, MessageCircle, LayoutGrid } from "lucide-react";
+import { Home, Compass, PlusSquare, MessageCircle, LayoutGrid } from "lucide-react";\nimport { useIGMLocale } from "@/components/use-igm-locale";
 
 const items = [
-  { href: "/home", label: "Home", Icon: Home },
-  { href: "/explore", label: "Explore", Icon: Compass },
-  { href: "/create", label: "Create", Icon: PlusSquare },
-  { href: "/chats", label: "Chats", Icon: MessageCircle },
-  { href: "/more", label: "More", Icon: LayoutGrid },
+  { href: "/home", label: t("home"), Icon: Home },
+  { href: "/explore", label: t("explore"), Icon: Compass },
+  { href: "/create", label: t("create"), Icon: PlusSquare },
+  { href: "/chats", label: t("chats"), Icon: MessageCircle },
+  { href: "/more", label: t("more"), Icon: LayoutGrid },
 ];
 
 export default function IGMSocialNav(_props: { profileUsername?: string | null; profileId?: string | null } = {}) {
-  const path = usePathname();
+  const path = usePathname();\n  const {t} = useIGMLocale();
   return <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dfd0b8] bg-[#fffaf0]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(48,33,29,0.08)] backdrop-blur">
     <div className="mx-auto flex w-full max-w-4xl items-center justify-around md:justify-center md:gap-12">
       {items.map(({ href, label, Icon }) => {
