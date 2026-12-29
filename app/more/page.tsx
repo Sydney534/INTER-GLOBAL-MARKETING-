@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { interfaceMessageKey } from "@/lib/igm-i18n";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import IGMGlobeMark from "@/components/igm-globe-mark";
@@ -34,6 +35,7 @@ const toneClasses: Record<string, string> = {
 
 export default async function MorePage() {
   const t = await getTranslations("Interface");
+  const tx = (source: string) => t(interfaceMessageKey(source));
   const db: any = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
@@ -43,7 +45,7 @@ export default async function MorePage() {
     db.from("user_roles").select("role,status").eq("user_id", user.id).eq("status", "active"),
   ]);
   const profileHref = profile?.username ? "/members/" + profile.username : "/account";
-  const displayName = profile?.full_name || profile?.username || t("Your profile");
+  const displayName = profile?.full_name || profile?.username || tx("Your profile");
 
   return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-28 text-[#30211D] sm:px-6">
     <div className="mx-auto max-w-6xl">
@@ -59,9 +61,9 @@ export default async function MorePage() {
         <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#C49A55]/25"/>
         <div className="pointer-events-none absolute -right-2 -bottom-28 h-64 w-64 rounded-full border border-[#C49A55]/20"/>
         <div className="relative">
-          <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.22em] text-[#D7B77E]"><Sparkles size={14}/> {t("Your IGM directory")}</p>
-          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{t("More to explore.")}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">{t("Your tools, workspaces and opportunities — all in one place. Choose an area to get started.")}</p>
+          <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.22em] text-[#D7B77E]"><Sparkles size={14}/> {tx("Your IGM directory")}</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{tx("More to explore.")}</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">{tx("Your tools, workspaces and opportunities — all in one place. Choose an area to get started.")}</p>
         </div>
       </section>
 
@@ -70,17 +72,17 @@ export default async function MorePage() {
           {profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="h-full w-full object-cover"/> : <UserRound size={25}/>}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">{t("Your account")}</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">{tx("Your account")}</p>
           <h2 className="mt-1 truncate text-lg font-black">{displayName}</h2>
-          <p className="mt-0.5 text-xs text-[#75645B]">{(owner ? t("Founder") + " · " : "") + t("View and manage your public profile")}</p>
+          <p className="mt-0.5 text-xs text-[#75645B]">{(owner ? tx("Founder") + " · " : "") + tx("View and manage your public profile")}</p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-[#7F011F] sm:text-sm">{t("View profile")} <ArrowUpRight size={16}/></span>
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-[#7F011F] sm:text-sm">{tx("View profile")} <ArrowUpRight size={16}/></span>
       </Link>
 
       <section className="mt-8">
         <div className="mb-4 flex items-end justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">{t("IGM departments")}</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">{t("Explore features")}</h2></div>
-          <span className="rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-3 py-1.5 text-xs font-bold text-[#705c50]">{features.length} {t("areas")}</span>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">{tx("IGM departments")}</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">{tx("Explore features")}</h2></div>
+          <span className="rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-3 py-1.5 text-xs font-bold text-[#705c50]">{features.length} {tx("areas")}</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {features.map(({ title, eyebrow, description, href, Icon, tone }, index) => <Link key={href} href={href} className="group relative isolate min-h-[220px] overflow-hidden rounded-[26px] border border-[#e2d3bd] bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#C49A55] hover:shadow-xl hover:shadow-[#30211D]/10 sm:p-6">
@@ -89,11 +91,11 @@ export default async function MorePage() {
               <span className={`grid h-12 w-12 place-items-center rounded-2xl shadow-sm ${toneClasses[tone]}`}><Icon size={23} strokeWidth={1.9}/></span>
               <span className="rounded-full bg-[#F7F0E3] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.12em] text-[#806b5d]">{String(index + 1).padStart(2, "0")}</span>
             </div>
-            <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#98784e]">{t(eyebrow)}</p>
-            <h3 className="mt-1 text-xl font-black tracking-tight">{t(title)}</h3>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-[#75645B]">{t(description)}</p>
+            <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#98784e]">{tx(eyebrow)}</p>
+            <h3 className="mt-1 text-xl font-black tracking-tight">{tx(title)}</h3>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-[#75645B]">{tx(description)}</p>
             <div className="mt-5 flex items-center justify-between border-t border-[#eee5d8] pt-3 text-sm font-extrabold text-[#7F011F]">
-              <span>{t("Open")} {t(title)}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#F5EBD0] transition group-hover:translate-x-1 group-hover:bg-[#7F011F] group-hover:text-white"><ArrowUpRight size={17}/></span>
+              <span>{tx("Open")} {tx(title)}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#F5EBD0] transition group-hover:translate-x-1 group-hover:bg-[#7F011F] group-hover:text-white"><ArrowUpRight size={17}/></span>
             </div>
           </Link>)}
         </div>

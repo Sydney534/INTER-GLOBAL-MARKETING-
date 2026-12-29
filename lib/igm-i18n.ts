@@ -378,11 +378,20 @@ Object.assign(interfaceCopy.es, {"Founder":"Fundador","areas":"áreas","Open":"A
 Object.assign(interfaceCopy.pt, {"Founder":"Fundador","areas":"áreas","Open":"Abrir","Your profile":"Seu perfil","Account activity":"Atividade da conta"});
 Object.assign(interfaceCopy.ar, {"Founder":"المؤسس","areas":"أقسام","Open":"فتح","Your profile":"ملفك الشخصي","Account activity":"نشاط الحساب"});
 
+/** Convert source copy into stable next-intl message identifiers. */
+export function interfaceMessageKey(source: string): string {
+  return source.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
 /** Messages consumed by next-intl in Server and Client Components. */
 export function getIGMMessages(language: string) {
   const lang = (language in copy ? language : "en") as IGMLanguage;
+  const sourceEntries = Object.entries(interfaceCopy[lang] || {});
+  const interfaceEntries = lang === "en"
+    ? Object.keys(interfaceCopy.fr).map((source) => [interfaceMessageKey(source), source])
+    : sourceEntries.map(([source, translated]) => [interfaceMessageKey(source), translated]);
   return {
     Common: copy[lang],
-    Interface: lang === "en" ? Object.fromEntries(Object.keys(interfaceCopy.fr).map((key) => [key, key])) : interfaceCopy[lang] || {}
+    Interface: Object.fromEntries(interfaceEntries)
   };
 }
