@@ -111,3 +111,60 @@ button, input, select, textarea { font: inherit; }
   font-size: 13px !important;
   line-height: 1.5;
 }
+
+/* Compact phone-browser experience across the entire platform.
+   Desktop and tablet layouts remain unchanged. */
+@media (max-width: 640px) {
+  html { font-size: 13px; }
+  body { font-size: 13px; line-height: 1.5; }
+  .container { width: min(100% - 24px, 1160px); }
+  .section-space { padding-block: 40px; }
+
+  h1, h2, h3 {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.2 !important;
+  }
+  h1 { font-size: 1.55rem !important; }
+  h2 { font-size: 1.3rem !important; }
+  h3 { font-size: 1.12rem !important; }
+
+  [class~="text-5xl"], [class~="text-6xl"] { font-size: 1.8rem !important; line-height: 1.2 !important; }
+  [class~="text-4xl"] { font-size: 1.65rem !important; line-height: 1.2 !important; }
+  [class~="text-3xl"] { font-size: 1.5rem !important; line-height: 1.22 !important; }
+  [class~="text-2xl"] { font-size: 1.28rem !important; line-height: 1.3 !important; }
+  [class~="text-xl"] { font-size: 1.12rem !important; line-height: 1.35 !important; }
+  [class~="text-lg"] { font-size: 1rem !important; line-height: 1.4 !important; }
+  [class~="text-base"] { font-size: .95rem !important; }
+  [class~="text-sm"] { font-size: .86rem !important; line-height: 1.45 !important; }
+  [class~="text-xs"] { font-size: .78rem !important; line-height: 1.4 !important; }
+  [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"] {
+    font-size: .72rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Keep short interface copy, metadata and controls on a single compact line.
+     Long-form posts, bios and descriptions remain readable and can wrap. */
+  button, nav a, [role="button"], label, time,
+  .eyebrow, .igm-dropdown-trigger, .igm-dropdown-option-label,
+  [class~="uppercase"], [class~="tracking-widest"] {
+    white-space: nowrap;
+  }
+  button, [role="button"] { min-height: 36px; }
+  .igm-dropdown-trigger { min-height: 40px; padding: 9px 11px; font-size: .86rem; }
+  .igm-dropdown-option { padding: 9px 10px; }
+  .igm-dropdown-option-label { font-size: .86rem; }
+  .igm-dropdown-option-description { font-size: .74rem; }
+
+  [class~="p-10"], [class~="p-9"], [class~="p-8"], [class~="p-7"] { padding: 16px !important; }
+  [class~="p-6"] { padding: 14px !important; }
+  [class~="p-5"] { padding: 12px !important; }
+  [class~="py-12"] { padding-top: 28px !important; padding-bottom: 28px !important; }
+  [class~="py-8"] { padding-top: 20px !important; padding-bottom: 20px !important; }
+  [class~="mt-9"], [class~="mt-8"] { margin-top: 20px !important; }
+  [class~="mt-7"], [class~="mt-6"] { margin-top: 16px !important; }
+
+  .auth-input { padding: 11px 12px; font-size: .9rem; }
+}
