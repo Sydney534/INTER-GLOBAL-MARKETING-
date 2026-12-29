@@ -7,6 +7,7 @@ import SignOutButton from "@/components/sign-out-button";
 const groups = [
   { title: "Discover", items: [
     { label: "Home feed", href: "/home", detail: "Your IGM community" },
+    { label: "Learning & Skills Centre", href: "/learning", detail: "Courses, guided paths and tutorial collections" },
     { label: "Explore", href: "/explore", detail: "People, businesses and content" },
     { label: "Chats", href: "/chats", detail: "Messages and workroom conversations" },
     { label: "Opportunities", href: "/opportunities", detail: "Find work and earning opportunities" },
