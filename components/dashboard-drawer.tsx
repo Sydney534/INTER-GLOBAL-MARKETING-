@@ -9,7 +9,7 @@ import SignOutButton from "@/components/sign-out-button";
 export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {
   const accountItems = [
     { label: "Settings", href: "/settings", Icon: Settings },
-    { label: "Account preferences", href: "/account", Icon: UserCog },
+    { label: "Account preferences", href: "/account/preferences", Icon: UserCog },
     { label: "Subscription & billing", href: "/pricing", Icon: CreditCard },
     { label: "Privacy & security", href: "/account/verification", Icon: ShieldCheck },
     { label: "Help & support", href: "/account", Icon: CircleHelp },
