@@ -7,7 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 
 type Notification={id:string;notification_type:string;title:string;body:string;target_url:string;is_read:boolean;created_at:string};
 export default function NotificationsClient({items}:{items:Notification[]}){
- const [busy,setBusy]=useState<string|null>(null);\n const [prefs,setPrefs]=useState({messageNotifications:true,bookingNotifications:true,marketingNotifications:false});\n useEffect(()=>{const read=()=>{try{const p=JSON.parse(localStorage.getItem("igm-settings-v1")||"{}");setPrefs({messageNotifications:p.messageNotifications!==false,bookingNotifications:p.bookingNotifications!==false,marketingNotifications:p.marketingNotifications===true});}catch{}};read();window.addEventListener("igm-settings-change",read);window.addEventListener("storage",read);return()=>{window.removeEventListener("igm-settings-change",read);window.removeEventListener("storage",read)}},[]);
+ const [busy,setBusy]=useState<string|null>(null);
+ const [prefs,setPrefs]=useState({messageNotifications:true,bookingNotifications:true,marketingNotifications:false});
+ useEffect(()=>{const read=()=>{try{const p=JSON.parse(localStorage.getItem("igm-settings-v1")||"{}");setPrefs({messageNotifications:p.messageNotifications!==false,bookingNotifications:p.bookingNotifications!==false,marketingNotifications:p.marketingNotifications===true});}catch{}};read();window.addEventListener("igm-settings-change",read);window.addEventListener("storage",read);return()=>{window.removeEventListener("igm-settings-change",read);window.removeEventListener("storage",read)}},[]);
  const [error,setError]=useState("");
  const router=useRouter();
  async function markRead(id:string){
@@ -31,7 +33,8 @@ export default function NotificationsClient({items}:{items:Notification[]}){
   const {error:e}=await supabase.from("notifications").update({is_read:true}).eq("is_read",false);
   setBusy(null);if(e){setError(e.message);return;}router.refresh();
  }
- const visibleItems=items.filter(n=>{const t=(n.notification_type||"").toLowerCase();if(/message|chat/.test(t))return prefs.messageNotifications;if(/booking|service/.test(t))return prefs.bookingNotifications;if(/market|promotion|campaign|product_news/.test(t))return prefs.marketingNotifications;return true;});\n const unread=visibleItems.filter(x=>!x.is_read).length;
+ const visibleItems=items.filter(n=>{const t=(n.notification_type||"").toLowerCase();if(/message|chat/.test(t))return prefs.messageNotifications;if(/booking|service/.test(t))return prefs.bookingNotifications;if(/market|promotion|campaign|product_news/.test(t))return prefs.marketingNotifications;return true;});
+ const unread=visibleItems.filter(x=>!x.is_read).length;
  return <section className="mt-7">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm text-slate-600">{unread} unread notification{unread===1?"":"s"}</p></div><button onClick={markAll} disabled={!unread||busy!==null} className="rounded-xl border border-[#E7DCC4] bg-white px-4 py-2.5 text-sm font-bold text-[#30211D] disabled:opacity-50">{busy==="all"?"Updating...":"Mark all as read"}</button></div>
   {error&&<p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
