@@ -180,3 +180,23 @@ button, input, select, textarea { font: inherit; }
   .igm-home-header > div { flex: 0 0 auto; }
   .igm-founder-line { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
+
+
+/* Functional global settings: applied from the saved IGM preference state. */
+html[data-igm-theme="dark"] { color-scheme: dark; }
+html[data-igm-theme="dark"] body { background:#17110f !important; color:#f5ebd0 !important; }
+html[data-igm-theme="dark"] body :where(main, section, article, aside, header, footer, nav, [class~="bg-white"], [class~="bg-[#fffdf8]"], [class~="bg-[#fffaf0]"], [class~="bg-[#faf5ea]"], [class~="bg-[#F5EBD0]"]) { background-color:#211a17 !important; color:#f5ebd0 !important; border-color:#59483e !important; }
+html[data-igm-theme="dark"] body :where(p, span, label, h1, h2, h3, h4, a, button, li, small, strong, time) { color:inherit; }
+html[data-igm-theme="dark"] body :where(input, textarea, [contenteditable="true"], .igm-dropdown-trigger, .igm-dropdown-menu, .igm-dropdown-option) { background:#2b211d !important; color:#f5ebd0 !important; border-color:#665448 !important; }
+html[data-igm-theme="dark"] body :where([class~="text-[#30211D]"], [class~="text-[#5c463d]"], [class~="text-[#75645B]"], [class~="text-[#806b5d]"]) { color:#e5d8c5 !important; }
+html[data-igm-theme="dark"] body :where([class~="bg-[#30211D]"], [class~="bg-[#211714]"], [class~="bg-[#1b1311"]) { background-color:#120d0b !important; }
+html[data-igm-text-size="large"] body { font-size:110% !important; }
+html[data-igm-text-size="larger"] body { font-size:120% !important; }
+html[data-igm-text-size="large"] body :where(input, textarea, button, a, label, p, span, li), html[data-igm-text-size="larger"] body :where(input, textarea, button, a, label, p, span, li) { font-size:inherit; }
+html[data-igm-contrast="high"] body { --muted:#30211D; }
+html[data-igm-contrast="high"] body :where(p, span, small, label, a, button, h1, h2, h3, li) { text-shadow:0 0 .01px currentColor; }
+html[data-igm-contrast="high"] body :where(input, textarea, button, a, section, article, [role="switch"], .igm-dropdown-trigger) { outline-color:currentColor; border-width:2px !important; }
+html[data-igm-reduce-motion="true"] *, html[data-igm-reduce-motion="true"] *::before, html[data-igm-reduce-motion="true"] *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+html[data-igm-compact="true"] body :where(section, article) { padding-top:1rem !important; padding-bottom:1rem !important; }
+html[data-igm-save-data="true"] img, html[data-igm-save-data="true"] video { image-rendering:auto; }
+html[data-igm-muted="true"] video, html[data-igm-muted="true"] audio { } 
