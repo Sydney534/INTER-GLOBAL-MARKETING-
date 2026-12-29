@@ -1,57 +1,81 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Search, Bell, Menu, X, Settings, UserCog, CreditCard, ShieldCheck, CircleHelp, FileText, LogOut, ChevronRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import SignOutButton from "@/components/sign-out-button";
 
-const groups = [
-  { title: "Discover", items: [
-    { label: "Home feed", href: "/home", detail: "Your IGM community" },
-    { label: "Learning & Skills Centre", href: "/learning", detail: "Courses, guided paths and tutorial collections" },
-    { label: "Explore", href: "/explore", detail: "People, businesses and content" },
-    { label: "Chats", href: "/chats", detail: "Messages and workroom conversations" },
-    { label: "Opportunities", href: "/opportunities", detail: "Find work and earning opportunities" },
-    { label: "Marketplace", href: "/marketplace", detail: "Products, services and digital goods" },
-    { label: "B2B marketplace", href: "/b2b", detail: "Suppliers, wholesale and RFQs" },
-  ]},
-  { title: "Workspaces", items: [
-    { label: "Freelance workspace", href: "/freelancer", detail: "Services, clients and projects" },
-    { label: "Service bookings", href: "/service-bookings", detail: "Appointments, requests and reviews" },
-    { label: "Creator workspace", href: "/creator", detail: "Portfolio and collaborations" },
-    { label: "Business workspace", href: "/businesses", detail: "Your business profiles and campaigns" },
-    { label: "Seller workspace", href: "/seller", detail: "Storefront, listings and sales" },
-    { label: "Affiliate centre", href: "/affiliate", detail: "Campaigns and referral links" },
-    { label: "B2B activity", href: "/b2b/workspace", detail: "Enquiries, offers and orders" },
-  ]},
-  { title: "Account", items: [
-    { label: "My profile", href: "/account", detail: "Profile and public presence" },
-    { label: "Digital library", href: "/library", detail: "Your purchased downloads" },
-    { label: "Notifications", href: "/notifications", detail: "Messages and account updates" },
-    { label: "Pricing & membership", href: "/pricing", detail: "Plans and platform fees" },
-  ]},
+const accountItems = [
+  { label: "Settings", href: "/account", Icon: Settings },
+  { label: "Account preferences", href: "/account", Icon: UserCog },
+  { label: "Subscription & billing", href: "/pricing", Icon: CreditCard },
+  { label: "Privacy & security", href: "/account/verification", Icon: ShieldCheck },
+  { label: "Help & support", href: "/account", Icon: CircleHelp },
+  { label: "Terms & policies", href: "/account", Icon: FileText },
 ];
 
 export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {
-  const [open, setOpen] = useState(false); const [expanded,setExpanded]=useState("Discover");
+  const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const db: any = createClient();
+    async function refresh() {
+      const { data: { user } } = await db.auth.getUser();
+      if (!user || !active) return;
+      const { data } = await db.from("notifications").select("id").eq("user_id", user.id).eq("is_read", false).limit(99);
+      if (active) setUnread(data?.length ?? 0);
+    }
+    refresh();
+    const timer = setInterval(refresh, 20000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
+
   return <>
-    <button type="button" aria-label="Open workspace menu" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-3 py-2 text-xs font-bold text-[#30211D] shadow-sm transition hover:border-[#7F011F] sm:px-4 sm:py-2.5 sm:text-sm">
-      <span className="text-lg leading-none">☰</span><span className="hidden sm:inline">Workspace menu</span><span className="sm:hidden">Workspace</span>
-    </button>
-    {open && <div className="fixed inset-0 z-50">
-      <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 h-full w-full bg-[#211714]/55 backdrop-blur-[2px]" />
-      <aside role="dialog" aria-modal="true" aria-label="Workspace navigation" className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#e7d9c4] bg-[#F5EBD0] p-6 shadow-2xl sm:p-8">
-        <div className="flex items-start justify-between gap-4 border-b border-[#d8c9b2] pb-5">
-          <div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#7F011F]">IGM navigation</p><h2 className="mt-2 text-2xl font-black text-[#30211D]">Your workspace</h2><p className="mt-1 text-sm text-[#705c50]">Explore and manage IGM from one organised menu.</p></div>
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#d8c9b2] text-xl text-[#30211D] hover:bg-white">×</button>
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <Link href="/explore" aria-label="Search IGM" title="Search" className="relative grid h-10 w-10 place-items-center rounded-full border border-[#d8c9b2] bg-[#fffaf0] text-[#30211D] transition hover:border-[#7F011F] hover:text-[#7F011F]">
+        <Search size={19} />
+      </Link>
+      <Link href="/notifications" aria-label="Notifications" title="Notifications" className="relative grid h-10 w-10 place-items-center rounded-full border border-[#d8c9b2] bg-[#fffaf0] text-[#30211D] transition hover:border-[#7F011F] hover:text-[#7F011F]">
+        <Bell size={19} />
+        {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#7F011F] px-1 text-[9px] font-black text-white">{unread > 9 ? "9+" : unread}</span>}
+      </Link>
+      <button type="button" aria-label="Open account menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-full border border-[#d8c9b2] bg-[#fffaf0] text-[#30211D] transition hover:border-[#7F011F] hover:text-[#7F011F]">
+        <Menu size={21} />
+      </button>
+    </div>
+    {open && <div className="fixed inset-0 z-[100]">
+      <button aria-label="Close account menu" onClick={() => setOpen(false)} className="absolute inset-0 h-full w-full bg-[#160f0d]/70 backdrop-blur-sm" />
+      <aside role="dialog" aria-modal="true" aria-label="Account menu" className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-[#5a4840] bg-[#211714] p-5 text-[#F5EBD0] shadow-2xl sm:p-7">
+        <div className="mb-6 flex items-center justify-between border-b border-[#57443E] pb-5">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#C49A55]">INTER GLOBAL MARKETING</p>
+            <h2 className="mt-2 text-2xl font-black">Account menu</h2>
+          </div>
+          <button onClick={() => setOpen(false)} aria-label="Close menu" className="grid h-10 w-10 place-items-center rounded-full border border-[#6b574c] text-[#F5EBD0] transition hover:bg-white/10"><X size={20}/></button>
         </div>
-        <nav className="flex-1 py-5">
-          {groups.map(group => <section key={group.title} className="mb-3 overflow-hidden rounded-2xl border border-[#dfceb2] bg-[#fffaf0]"><button type="button" onClick={()=>setExpanded(expanded===group.title?"":group.title)} aria-expanded={expanded===group.title} className="flex w-full items-center justify-between px-4 py-4 text-left"><span className="text-sm font-extrabold text-[#30211D]">{group.title}</span><span className="text-lg text-[#7F011F]">{expanded===group.title?"−":"+"}</span></button>{expanded===group.title&&<div className="space-y-1 border-t border-[#eadfcf] p-2">{group.items.map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 transition hover:bg-[#F5EBD0]"><span className="block text-sm font-bold text-[#30211D]">{item.label}</span><span className="mt-0.5 block text-xs text-[#806b5d]">{item.detail}</span></Link>)}</div>}</section>)}
-          {(isOwner || isAdmin) && <section className="mb-6"><p className="mb-3 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#8b705d]">Restricted access</p><div className="space-y-2">
-            {isOwner && <Link href="/owner" onClick={() => setOpen(false)} className="block rounded-2xl border border-[#C49A55]/60 bg-[#30211D] px-4 py-3 text-[#F5EBD0]"><span className="block font-bold">Owner Headquarters</span><span className="mt-0.5 block text-xs text-[#e4cfaa]">Platform-wide controls</span></Link>}
-            {isAdmin && <Link href="/admin" onClick={() => setOpen(false)} className="block rounded-2xl border border-[#e2d2ba] bg-[#fffaf0] px-4 py-3"><span className="block font-bold text-[#30211D]">Administrator Review Centre</span><span className="mt-0.5 block text-xs text-[#806b5d]">Reviews and moderation</span></Link>}
-          </div></section>}
+        <nav className="overflow-hidden rounded-[26px] border border-[#493a34] bg-[#1b1311]">
+          {accountItems.map(({ label, href, Icon }) => <Link key={label} href={href} onClick={() => setOpen(false)} className="group flex min-h-[76px] items-center gap-4 px-5 py-4 transition hover:bg-white/[0.06]">
+            <Icon size={22} strokeWidth={1.9} className="shrink-0 text-[#F5EBD0]"/>
+            <span className="flex-1 text-[15px] font-semibold text-[#F5EBD0]">{label}</span>
+            <ChevronRight size={20} className="text-[#a9978d] transition group-hover:translate-x-0.5 group-hover:text-[#C49A55]"/>
+          </Link>)}
+          <div className="mx-5 border-t border-[#493a34]"/>
+          <div className="flex min-h-[76px] items-center gap-4 px-5 py-4">
+            <LogOut size={22} className="shrink-0 text-[#F5EBD0]"/>
+            <div className="flex-1"><SignOutButton /></div>
+            <ChevronRight size={20} className="text-[#a9978d]"/>
+          </div>
         </nav>
-        <div className="border-t border-[#d8c9b2] pt-5"><SignOutButton /></div>
+        {(isOwner || isAdmin) && <section className="mt-6">
+          <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#C49A55]">Restricted access</p>
+          <div className="space-y-2">
+            {isOwner && <Link href="/owner" onClick={() => setOpen(false)} className="block rounded-2xl border border-[#8f7143] bg-[#30211D] px-4 py-3"><span className="block font-bold">Owner Headquarters</span><span className="mt-1 block text-xs text-[#d9c6a7]">Platform-wide controls</span></Link>}
+            {isAdmin && <Link href="/admin" onClick={() => setOpen(false)} className="block rounded-2xl border border-[#57443E] bg-[#30211D] px-4 py-3"><span className="block font-bold">Administrator Review Centre</span><span className="mt-1 block text-xs text-[#d9c6a7]">Reviews and moderation</span></Link>}
+          </div>
+        </section>}
       </aside>
     </div>}
   </>;
