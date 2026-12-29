@@ -2,11 +2,10 @@
 
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { translateIGMText } from "@/lib/igm-i18n";
 
 const KEY = "igm-settings-v1";
 type Settings = {
-  theme?: string; language?: string; textSize?: string; contrast?: string;
+  textSize?: string; contrast?: string;
   reduceMotion?: boolean; compactLayout?: boolean; saveData?: boolean;
   mutedVideos?: boolean; videoAutoplay?: boolean; captions?: boolean;
   soundEffects?: boolean; currency?: string; dateFormat?: string; region?: string;
@@ -21,9 +20,10 @@ function readSettings(): Settings {
 
 function applySettings(settings: Settings) {
   const root = document.documentElement;
-  const theme = settings.theme === "dark" ? "dark" : settings.theme === "light" ? "light" :
-    (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  root.dataset.igmTheme = theme;
+  root.lang = "en";
+  root.dir = "ltr";
+  root.dataset.igmTheme = "light";
+  root.style.colorScheme = "light";
   root.dataset.igmTextSize = settings.textSize === "large" || settings.textSize === "larger" || settings.textSize === "extra-large" ? "large" : "medium";
   if (settings.textSize === "larger" || settings.textSize === "extra-large") root.dataset.igmTextSize = "extra-large";
   root.dataset.igmContrast = settings.contrast === "high" ? "high" : "standard";
@@ -37,46 +37,8 @@ function applySettings(settings: Settings) {
   root.dataset.igmCurrency = settings.currency || "NGN";
   root.dataset.igmDateFormat = settings.dateFormat || "DD/MM/YYYY";
   root.dataset.igmRegion = settings.region || "NG";
-  root.lang = settings.language || "en";
-  // Keep the application grid and navigation direction stable; Arabic text itself
-  // uses Unicode bidi handling and RTL input direction in the global stylesheet.
-  root.dir = "ltr";
 }
 
-
-const translatedNodes = new WeakMap<Text, string>();
-const translatedAttributes = new WeakMap<Element, Map<string, string>>();
-function translateInterface(language: string, root: ParentNode = document) {
-  if (language === "en") {
-    // Text nodes retain their original source so switching back to English is lossless.
-  }
-  const walker = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
-  let node: Node | null;
-  while ((node = walker.nextNode())) {
-    const textNode = node as Text;
-    const parent = textNode.parentElement;
-    if (!parent || parent.closest("script,style,textarea,input,[contenteditable='true'],[data-igm-user-content],article")) continue;
-    const original = translatedNodes.get(textNode) ?? textNode.nodeValue ?? "";
-    if (!translatedNodes.has(textNode)) translatedNodes.set(textNode, original);
-    const next = language === "en" ? original : translateIGMText(language, original);
-    if (textNode.nodeValue !== next) textNode.nodeValue = next;
-  }
-  const elements = root instanceof Element ? [root, ...Array.from(root.querySelectorAll("*"))] : Array.from((root as Document).querySelectorAll?.("*") ?? []);
-  for (const element of elements) {
-    if (element.closest("article,[data-igm-user-content]")) continue;
-    const attrs = ["placeholder", "title", "aria-label"];
-    let saved = translatedAttributes.get(element);
-    if (!saved) { saved = new Map(); translatedAttributes.set(element, saved); }
-    for (const attr of attrs) {
-      const value = element.getAttribute(attr);
-      if (value === null) continue;
-      if (!saved.has(attr)) saved.set(attr, value);
-      const original = saved.get(attr) || value;
-      const next = language === "en" ? original : translateIGMText(language, original);
-      if (value !== next) element.setAttribute(attr, next);
-    }
-  }
-}
 
 function playNotificationTone() {
   try {
@@ -123,14 +85,12 @@ export default function SettingsRuntime() {
     const apply = () => {
       current = readSettings();
       applySettings(current);
-      translateInterface(current.language || "en");
       document.querySelectorAll("video").forEach(node => configureVideo(node as HTMLVideoElement, current));
     };
     apply();
     const observer = new MutationObserver(records => {
       if (!current.videoAutoplay && current.mutedVideos === undefined && !current.captions) return;
       for (const record of records) for (const node of Array.from(record.addedNodes)) {
-        if (node instanceof HTMLElement || node instanceof DocumentFragment) translateInterface(current.language || "en", node);
         if (node instanceof HTMLVideoElement) configureVideo(node, current);
         if (node instanceof HTMLElement) node.querySelectorAll("video").forEach(video => configureVideo(video, current));
       }
@@ -157,18 +117,14 @@ export default function SettingsRuntime() {
     });
     const onStorage = (event: StorageEvent) => { if (event.key === KEY || event.key === null) apply(); };
     const onSettings = () => apply();
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onSystemTheme = () => { if (current.theme === "system" || !current.theme) apply(); };
     window.addEventListener("storage", onStorage);
     window.addEventListener("igm-settings-change", onSettings);
-    media.addEventListener?.("change", onSystemTheme);
     return () => {
       alive = false;
       if (notificationChannel) void db.removeChannel(notificationChannel);
       observer.disconnect();
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("igm-settings-change", onSettings);
-      media.removeEventListener?.("change", onSystemTheme);
     };
   }, []);
   return null;
