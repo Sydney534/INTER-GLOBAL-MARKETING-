@@ -16,6 +16,7 @@ const groups = [
   ]},
   { title: "Workspaces", items: [
     { label: "Freelance workspace", href: "/freelancer", detail: "Services, clients and projects" },
+    { label: "Service bookings", href: "/service-bookings", detail: "Appointments, requests and reviews" },
     { label: "Creator workspace", href: "/creator", detail: "Portfolio and collaborations" },
     { label: "Business workspace", href: "/businesses", detail: "Your business profiles and campaigns" },
     { label: "Seller workspace", href: "/seller", detail: "Storefront, listings and sales" },
