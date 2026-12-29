@@ -50,7 +50,7 @@ function configureVideo(video: HTMLVideoElement, settings: Settings) {
     video.autoplay = true;
     video.setAttribute("autoplay", "");
     video.dataset.igmAutoplayManaged = "true";
-    if (settings.saveData || settings.imageQuality === "low") return;
+    if (settings.saveData) video.preload = "none";
     void video.play().catch(() => { /* Browser policy or unavailable media can block autoplay. */ });
   } else if (video.dataset.igmAutoplayManaged === "true") {
     video.autoplay = false;
