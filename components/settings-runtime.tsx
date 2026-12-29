@@ -50,7 +50,7 @@ function translateInterface(language: string, root: ParentNode = document) {
   if (language === "en") {
     // Text nodes retain their original source so switching back to English is lossless.
   }
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
     const textNode = node as Text;
