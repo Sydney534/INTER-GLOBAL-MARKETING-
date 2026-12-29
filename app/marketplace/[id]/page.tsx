@@ -39,7 +39,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};
   const reviewerMap=new Map((reviewers??[]).map((person:any)=>[person.id,person]));
   const reviewCount=reviews?.length??0;
-  const averageRating=reviewCount?reviews!.reduce((sum,item)=>sum+item.rating,0)/reviewCount:0;
+  const averageRating=reviewCount?reviews!.reduce((sum: number,item: any)=>sum+Number(item.rating),0)/reviewCount:0;
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-950 md:px-8 md:py-12">
