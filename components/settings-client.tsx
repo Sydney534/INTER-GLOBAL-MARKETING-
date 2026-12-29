@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import IGMSelect from "@/components/igm-select";
+import { createClient } from "@/lib/supabase/client";
 import {
   ArrowLeft, Sun, Moon, Monitor, Globe2, Accessibility, Bell, Volume2,
   Newspaper, Smartphone, Star, Check, RotateCcw, Eye, Type, Keyboard,
@@ -20,7 +21,7 @@ type Preferences = {
 };
 const defaults: Preferences = {
   theme:"system",language:"en",region:"NG",dateFormat:"DD/MM/YYYY",currency:"NGN",
-  textSize:"default",contrast:"normal",reduceMotion:false,captions:true,screenReaderHints:true,
+  textSize:"medium",contrast:"normal",reduceMotion:false,captions:true,screenReaderHints:true,
   emailNotifications:true,pushNotifications:true,messageNotifications:true,bookingNotifications:true,
   marketingNotifications:false,soundEffects:true,videoAutoplay:false,mutedVideos:true,imageQuality:"standard",
   feedMode:"balanced",showSuggested:true,showSensitive:false,saveData:false,compactLayout:false
@@ -30,7 +31,7 @@ const regions=[{value:"NG",label:"Nigeria"},{value:"GH",label:"Ghana"},{value:"K
 const languages=[{value:"en",label:"English"},{value:"fr",label:"French"},{value:"es",label:"Spanish"},{value:"pt",label:"Portuguese"},{value:"ar",label:"Arabic"}];
 const currencies=[{value:"NGN",label:"Nigerian Naira (NGN)"},{value:"USD",label:"US Dollar (USD)"},{value:"GBP",label:"British Pound (GBP)"},{value:"EUR",label:"Euro (EUR)"},{value:"GHS",label:"Ghanaian Cedi (GHS)"},{value:"KES",label:"Kenyan Shilling (KES)"},{value:"ZAR",label:"South African Rand (ZAR)"}];
 const dates=[{value:"DD/MM/YYYY",label:"DD/MM/YYYY"},{value:"MM/DD/YYYY",label:"MM/DD/YYYY"},{value:"YYYY-MM-DD",label:"YYYY-MM-DD"}];
-const sizes=[{value:"default",label:"Default"},{value:"large",label:"Large"},{value:"larger",label:"Extra large"}];
+const sizes=[{value:"medium",label:"Medium"},{value:"large",label:"Large"},{value:"extra-large",label:"Extra large"}];
 const contrasts=[{value:"normal",label:"Standard"},{value:"high",label:"High contrast"}];
 const qualities=[{value:"low",label:"Data saver"},{value:"standard",label:"Standard"},{value:"high",label:"High quality"}];
 const feeds=[{value:"balanced",label:"For you — balanced mix",description:"A mix of followed accounts and recommended discoveries."},{value:"following",label:"Following first",description:"Prioritise people and pages you follow."},{value:"latest",label:"Latest first",description:"Prioritise newer posts in your feed."}];
@@ -49,11 +50,11 @@ function Toggle({label,help,checked,onChange}:{label:string;help?:string;checked
 }
 export default function SettingsClient(){
  const [p,setP]=useState<Preferences>(defaults);const [ready,setReady]=useState(false);const [saved,setSaved]=useState(false);
- const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);
+ const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);const [feedbackError,setFeedbackError]=useState("");const [feedbackBusy,setFeedbackBusy]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw)setP({...defaults,...JSON.parse(raw)});}catch{}setReady(true)},[]);
  useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));window.dispatchEvent(new Event("igm-settings-change"));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
  const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
- function saveFeedback(){if(!rating||feedback.trim().length<8)return;const item={rating,feedback:feedback.trim(),type:feedbackType,createdAt:new Date().toISOString()};try{const old=JSON.parse(localStorage.getItem("igm-app-feedback-v1")||"[]");localStorage.setItem("igm-app-feedback-v1",JSON.stringify([...old,item]));setFeedbackSaved(true);setFeedback("");setRating(0)}catch{setFeedbackSaved(false)}}
+ async function saveFeedback(){if(!rating||feedback.trim().length<8||feedbackBusy)return;setFeedbackBusy(true);setFeedbackError("");const db=createClient();const {error}=await db.from("igm_app_feedback").insert({rating,feedback:feedback.trim(),feedback_type:feedbackType});setFeedbackBusy(false);if(error){setFeedbackError("Feedback could not be sent. Please try again.");setFeedbackSaved(false);return;}setFeedbackSaved(true);setFeedback("");setRating(0)}
  function reset(){setP(defaults);setRating(0);setFeedback("");}
  return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-28 text-[#30211D] sm:px-6">
   <div className="mx-auto max-w-5xl">
@@ -61,7 +62,7 @@ export default function SettingsClient(){
    <div className="relative mt-7 overflow-hidden rounded-[30px] bg-[#30211D] p-6 text-[#F5EBD0] sm:p-9"><div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#C49A55]/25"/><p className="relative text-[10px] font-black uppercase tracking-[.22em] text-[#D7B77E]">Make IGM yours</p><h1 className="relative mt-3 text-3xl font-black sm:text-4xl">Settings</h1><p className="relative mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">Control how IGM looks, sounds and works across your experience.</p><div className="relative mt-5 flex flex-wrap items-center gap-3"><span className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">{saved?"✓ Preferences saved":"Changes save automatically on this device"}</span><button onClick={reset} className="inline-flex items-center gap-2 rounded-full border border-[#C49A55]/50 px-3 py-2 text-xs font-bold text-[#F5EBD0]"><RotateCcw size={13}/> Reset settings</button></div></div>
    <nav aria-label="Settings sections" className="my-5 flex gap-2 overflow-x-auto pb-2">{[{id:"appearance",name:"Appearance"},{id:"language",name:"Language"},{id:"accessibility",name:"Accessibility"},{id:"notifications",name:"Notifications"},{id:"sound",name:"Sound & media"},{id:"feed",name:"Feed"},{id:"experience",name:"App experience"}].map(x=><a key={x.id} href={"#"+x.id} className="shrink-0 rounded-full border border-[#ddceb6] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#5c463d] hover:border-[#C49A55]">{x.name}</a>)}</nav>
    <div className="grid gap-5">
-    <Section id="appearance" number="01" title="Appearance" description="Choose the visual style and reading size used on this device." icon={Sun}>
+    <Section id="appearance" number="01" title="Appearance" description="Choose the visual style and reading size used across IGM on this device." icon={Sun}>
      <Choice label="Theme" help="Choose a theme or follow your device setting." value={p.theme} onChange={v=>update("theme",v)} options={[{value:"system",label:"Use device setting",description:"Match your phone or computer."},{value:"light",label:"Light theme"},{value:"dark",label:"Dark theme"}]}/>
      <Choice label="Text size" value={p.textSize} onChange={v=>update("textSize",v)} options={sizes}/>
      <Choice label="Contrast" help="High contrast makes interface boundaries and text more distinct." value={p.contrast} onChange={v=>update("contrast",v)} options={contrasts}/>
@@ -72,7 +73,7 @@ export default function SettingsClient(){
      <Choice label="Country or region" value={p.region} onChange={v=>update("region",v)} options={regions}/>
      <Choice label="Date format" value={p.dateFormat} onChange={v=>update("dateFormat",v)} options={dates}/>
      <Choice label="Preferred currency display" help="This changes your preferred display choice, not actual payment or settlement currency." value={p.currency} onChange={v=>update("currency",v)} options={currencies}/>
-     <p className="rounded-xl bg-[#f7f0e3] p-3 text-xs leading-5 text-[#75645B]">Language and regional preferences are saved here. Full translation of every IGM page and automatic timezone conversion are not enabled by this setting alone.</p>
+     <p className="rounded-xl bg-[#f7f0e3] p-3 text-xs leading-5 text-[#75645B]">Your language selection sets IGM’s document language and reading direction. Translated interface coverage is being added across the platform; user-generated posts and messages remain in their original language.</p>
     </Section>
     <Section id="accessibility" number="03" title="Accessibility" description="Adjust motion, captions and assistive interface hints." icon={Accessibility}>
      <Toggle label="Reduce motion" help="Limit decorative movement and transitions where supported." checked={p.reduceMotion} onChange={v=>update("reduceMotion",v)}/>
@@ -81,7 +82,7 @@ export default function SettingsClient(){
      <Choice label="Text size" value={p.textSize} onChange={v=>update("textSize",v)} options={sizes}/>
      <Choice label="Contrast" value={p.contrast} onChange={v=>update("contrast",v)} options={contrasts}/>
     </Section>
-    <Section id="notifications" number="04" title="Notification settings" description="Choose which updates you want IGM to surface. These preferences are stored on this device." icon={Bell}>
+    <Section id="notifications" number="04" title="Notification settings" description="Choose which updates you want IGM to surface. Choose which notification types IGM should show you." icon={Bell}>
      <Toggle label="Push notifications" help="Master preference for browser or device notifications. Device permission is controlled separately by your browser." checked={p.pushNotifications} onChange={v=>update("pushNotifications",v)}/>
      <Toggle label="Email notifications" checked={p.emailNotifications} onChange={v=>update("emailNotifications",v)}/>
      <div className="border-t border-[#eee3d1] pt-4"><p className="mb-4 text-xs font-black uppercase tracking-wider text-[#98784e]">Notification types</p><div className="grid gap-4"><Toggle label="Messages" checked={p.messageNotifications} onChange={v=>update("messageNotifications",v)}/><Toggle label="Bookings and service updates" checked={p.bookingNotifications} onChange={v=>update("bookingNotifications",v)}/><Toggle label="Product news and promotions" checked={p.marketingNotifications} onChange={v=>update("marketingNotifications",v)}/></div></div>
@@ -98,16 +99,16 @@ export default function SettingsClient(){
      <Toggle label="Include suggested posts" help="Allow recommendations beyond accounts you follow." checked={p.showSuggested} onChange={v=>update("showSuggested",v)}/>
      <Toggle label="Show sensitive-content warnings" help="Keep warning screens for content marked as sensitive." checked={!p.showSensitive} onChange={v=>update("showSensitive",!v)}/>
      <Toggle label="Compact feed layout" help="Use a denser layout where supported." checked={p.compactLayout} onChange={v=>update("compactLayout",v)}/>
-     <p className="rounded-xl bg-[#f7f0e3] p-3 text-xs leading-5 text-[#75645B]">These are saved preferences. Feed ranking and content filtering will only change on screens that are connected to these settings.</p>
+     <p className="rounded-xl bg-[#f7f0e3] p-3 text-xs leading-5 text-[#75645B]">These preferences are applied to the IGM home feed. Suggested listings and verified business highlights are treated as recommendations.</p>
     </Section>
     <Section id="experience" number="07" title="App experience" description="Tell us what is working and what should improve." icon={Smartphone}>
      <div className="rounded-2xl border border-[#eadcc5] bg-[#faf5ea] p-4 sm:p-5"><p className="font-black">Rate your IGM experience</p><p className="mt-1 text-xs text-[#75645B]">Choose a rating and leave a suggestion or report an issue.</p><div className="mt-4 flex gap-2" role="group" aria-label="Rate IGM from one to five stars">{[1,2,3,4,5].map(n=><button key={n} type="button" onClick={()=>setRating(n)} aria-label={n+" stars"} className={`grid h-11 w-11 place-items-center rounded-xl border ${rating>=n?"border-[#C49A55] bg-[#C49A55] text-[#30211D]":"border-[#dfd0b8] bg-white text-[#9a8872]"}`}><Star size={20} fill={rating>=n?"currentColor":"none"}/></button>)}</div><p className="mt-2 text-xs text-[#75645B]">{rating?["","Needs improvement","Could be better","It’s okay","Very good","Excellent"][rating]:"Select a star rating"}</p>
-      <div className="mt-4 grid gap-3"><IGMSelect value={feedbackType} onChange={setFeedbackType} ariaLabel="Feedback type" options={[{value:"suggestion",label:"Suggestion"},{value:"problem",label:"Report a problem"},{value:"praise",label:"What I like"},{value:"other",label:"Other feedback"}]}/><textarea value={feedback} onChange={e=>{setFeedback(e.target.value);setFeedbackSaved(false)}} maxLength={1500} rows={4} placeholder="Tell us what you think could be better..." className="w-full resize-y rounded-2xl border border-[#dfd0b8] bg-white p-4 text-sm text-[#30211D] outline-none focus:border-[#7F011F]"/><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-[#75645B]">{feedback.length}/1500 characters</span><button type="button" disabled={!rating||feedback.trim().length<8} onClick={saveFeedback} className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Save feedback on this device</button></div>{feedbackSaved&&<p role="status" className="rounded-xl bg-[#e9f1e7] p-3 text-xs font-semibold text-[#315b35]">Feedback saved on this device. It has not been sent to IGM.</p>}</div>
+      <div className="mt-4 grid gap-3"><IGMSelect value={feedbackType} onChange={setFeedbackType} ariaLabel="Feedback type" options={[{value:"suggestion",label:"Suggestion"},{value:"problem",label:"Report a problem"},{value:"praise",label:"What I like"},{value:"other",label:"Other feedback"}]}/><textarea value={feedback} onChange={e=>{setFeedback(e.target.value);setFeedbackSaved(false)}} maxLength={1500} rows={4} placeholder="Tell us what you think could be better..." className="w-full resize-y rounded-2xl border border-[#dfd0b8] bg-white p-4 text-sm text-[#30211D] outline-none focus:border-[#7F011F]"/><div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-[#75645B]">{feedback.length}/1500 characters</span><button type="button" disabled={!rating||feedback.trim().length<8||feedbackBusy} onClick={saveFeedback} className="rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{feedbackBusy?"Sending...":"Send feedback to IGM"}</button></div>{feedbackSaved&&<p role="status" className="rounded-xl bg-[#e9f1e7] p-3 text-xs font-semibold text-[#315b35]">Feedback sent to IGM. Thank you for helping improve the platform.</p>}{feedbackError&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-800">{feedbackError}</p>}</div>
      </div>
      <div className="rounded-2xl border border-[#eadcc5] p-4"><p className="font-bold">App information</p><p className="mt-1 text-xs leading-5 text-[#75645B]">INTER GLOBAL MARKETING · A World of Opportunities</p><p className="mt-2 text-xs text-[#75645B]">If you want to share feedback with the IGM team, use Help & Support when that section is available.</p></div>
     </Section>
    </div>
-   <footer className="py-8 text-center text-xs text-[#806b5d]">Your preferences are stored locally in this browser. Clearing browser data may reset them.</footer>
+   <footer className="py-8 text-center text-xs text-[#806b5d]">Your appearance and playback preferences are saved on this device. Clearing browser data may reset them.</footer>
   </div>
  </main>
 }
