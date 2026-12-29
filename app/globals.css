@@ -21,6 +21,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: Inter, Arial, Helvetica, sans-serif;
@@ -167,4 +168,15 @@ button, input, select, textarea { font: inherit; }
   [class~="mt-7"], [class~="mt-6"] { margin-top: 16px !important; }
 
   .auth-input { padding: 11px 12px; font-size: .9rem; }
+}
+
+
+/* Keep the home header and founder identity inside the phone viewport. */
+@media (max-width: 640px) {
+  .igm-home-header { gap: 8px; min-width: 0; }
+  .igm-home-brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .igm-home-brand span { min-width: 0; overflow: hidden; }
+  .igm-home-brand b, .igm-home-brand small { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .igm-home-header > div { flex: 0 0 auto; }
+  .igm-founder-line { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }

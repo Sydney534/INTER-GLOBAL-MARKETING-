@@ -33,8 +33,8 @@ const groups = [
 export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { isOwner?: boolean; isAdmin?: boolean }) {
   const [open, setOpen] = useState(false); const [expanded,setExpanded]=useState("Discover");
   return <>
-    <button type="button" aria-label="Open workspace menu" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-4 py-2.5 text-sm font-bold text-[#30211D] shadow-sm transition hover:border-[#7F011F]">
-      <span className="text-lg leading-none">☰</span><span>Workspace menu</span>
+    <button type="button" aria-label="Open workspace menu" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-3 py-2 text-xs font-bold text-[#30211D] shadow-sm transition hover:border-[#7F011F] sm:px-4 sm:py-2.5 sm:text-sm">
+      <span className="text-lg leading-none">☰</span><span className="hidden sm:inline">Workspace menu</span><span className="sm:hidden">Workspace</span>
     </button>
     {open && <div className="fixed inset-0 z-50">
       <button aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 h-full w-full bg-[#211714]/55 backdrop-blur-[2px]" />
