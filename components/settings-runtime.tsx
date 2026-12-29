@@ -77,7 +77,7 @@ export default function SettingsRuntime() {
       }
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    let notificationChannel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
+    let notificationChannel: any = null;
     let alive = true;
     const db:any = createClient();
     void db.auth.getUser().then(({data}:any) => {
