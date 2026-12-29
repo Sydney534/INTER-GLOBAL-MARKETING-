@@ -43,6 +43,7 @@ create table if not exists public.igm_service_reviews (
 );
 create index if not exists igm_service_reviews_listing_idx on public.igm_service_reviews(listing_id,created_at desc);
 alter table public.igm_service_bookings enable row level security;
+drop policy if exists "Customers request service bookings" on public.igm_service_bookings;
 alter table public.igm_service_booking_messages enable row level security;
 alter table public.igm_service_reviews enable row level security;
 revoke all on public.igm_service_bookings,public.igm_service_booking_messages,public.igm_service_reviews from anon,authenticated;
@@ -50,10 +51,15 @@ grant select on public.igm_service_bookings to authenticated;
 grant select,insert on public.igm_service_booking_messages to authenticated;
 grant select,insert on public.igm_service_reviews to authenticated;
 grant select on public.igm_service_reviews to anon;
+drop policy if exists "Participants view service bookings" on public.igm_service_bookings;
 create policy "Participants view service bookings" on public.igm_service_bookings for select to authenticated using(customer_user_id=(select auth.uid()) or provider_user_id=(select auth.uid()));
+drop policy if exists "Booking participants read messages" on public.igm_service_booking_messages;
 create policy "Booking participants read messages" on public.igm_service_booking_messages for select to authenticated using(exists(select 1 from public.igm_service_bookings b where b.id=booking_id and (b.customer_user_id=(select auth.uid()) or b.provider_user_id=(select auth.uid()))));
+drop policy if exists "Booking participants send messages" on public.igm_service_booking_messages;
 create policy "Booking participants send messages" on public.igm_service_booking_messages for insert to authenticated with check(sender_user_id=(select auth.uid()) and exists(select 1 from public.igm_service_bookings b where b.id=booking_id and (b.customer_user_id=(select auth.uid()) or b.provider_user_id=(select auth.uid())) and b.status not in ('declined','cancelled')));
+drop policy if exists "Completed service reviews are public" on public.igm_service_reviews;
 create policy "Completed service reviews are public" on public.igm_service_reviews for select to anon,authenticated using(true);
+drop policy if exists "Customers review completed services" on public.igm_service_reviews;
 create policy "Customers review completed services" on public.igm_service_reviews for insert to authenticated with check(customer_user_id=(select auth.uid()) and exists(select 1 from public.igm_service_bookings b where b.id=igm_service_reviews.booking_id and b.listing_id=igm_service_reviews.listing_id and b.provider_user_id=igm_service_reviews.provider_user_id and b.customer_user_id=(select auth.uid()) and b.status='completed'));
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check check(notification_type = any(array['enquiry_message','order_created','order_status','seller_review','inventory_low_stock','inventory_out_of_stock','opportunity_application','opportunity_application_status','business_verification','service_booking_created','service_booking_update','service_booking_message','service_booking_review']));
@@ -84,8 +90,10 @@ begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  select * into b from public.igm_service_bookings where id=p_booking_id for update;
  if not found then raise exception 'Booking not found'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(b.provider_user_id::text,0));
  if p_action='accept' then
   if b.provider_user_id<>auth.uid() or b.status<>'pending' then raise exception 'Only the provider can accept a pending booking'; end if;
+  if b.requested_start_at<=now() then raise exception 'This requested appointment time has passed'; end if;
   if exists(select 1 from public.igm_service_bookings x where x.provider_user_id=b.provider_user_id and x.id<>b.id and x.status='accepted' and tstzrange(x.requested_start_at,x.requested_end_at,'[)') && tstzrange(b.requested_start_at,b.requested_end_at,'[)')) then raise exception 'This time overlaps another accepted booking'; end if;
   update public.igm_service_bookings set status='accepted',updated_at=now() where id=b.id;
  elsif p_action='decline' then
@@ -97,12 +105,12 @@ begin
   if exists(select 1 from public.igm_service_bookings x where x.provider_user_id=b.provider_user_id and x.id<>b.id and x.status='accepted' and tstzrange(x.requested_start_at,x.requested_end_at,'[)') && tstzrange(p_proposed_start_at,v_new_end,'[)')) then raise exception 'The proposed time overlaps another accepted booking'; end if;
   update public.igm_service_bookings set proposed_start_at=p_proposed_start_at,status='reschedule_proposed',updated_at=now() where id=b.id;
  elsif p_action='accept_reschedule' then
-  if b.customer_user_id<>auth.uid() or b.status<>'reschedule_proposed' or b.proposed_start_at is null then raise exception 'Only the customer can accept a proposed time'; end if;
+  if b.customer_user_id<>auth.uid() or b.status<>'reschedule_proposed' or b.proposed_start_at is null or b.proposed_start_at<=now() then raise exception 'Only the customer can accept a future proposed time'; end if;
   v_duration:=b.requested_end_at-b.requested_start_at;v_new_end:=b.proposed_start_at+v_duration;
   if exists(select 1 from public.igm_service_bookings x where x.provider_user_id=b.provider_user_id and x.id<>b.id and x.status='accepted' and tstzrange(x.requested_start_at,x.requested_end_at,'[)') && tstzrange(b.proposed_start_at,v_new_end,'[)')) then raise exception 'The proposed time is no longer available'; end if;
   update public.igm_service_bookings set requested_start_at=proposed_start_at,requested_end_at=v_new_end,proposed_start_at=null,status='accepted',updated_at=now() where id=b.id;
  elsif p_action='complete' then
-  if b.provider_user_id<>auth.uid() or b.status<>'accepted' then raise exception 'Only the provider can complete an accepted booking'; end if;
+  if b.provider_user_id<>auth.uid() or b.status<>'accepted' or b.requested_end_at>now() then raise exception 'Only the provider can complete an accepted appointment after its scheduled end time'; end if;
   update public.igm_service_bookings set status='completed',completed_at=now(),updated_at=now() where id=b.id;
  elsif p_action='cancel' then
   if auth.uid() not in (b.customer_user_id,b.provider_user_id) or b.status not in ('pending','accepted','reschedule_proposed') then raise exception 'This booking can no longer be cancelled'; end if;
@@ -110,8 +118,6 @@ begin
  else raise exception 'Unsupported booking action'; end if;
  return 'ok';
 end; $$;
-revoke all on function public.update_igm_service_booking(uuid,text,timestamptz) from public,anon;
-grant execute on function public.update_igm_service_booking(uuid,text,timestamptz) to authenticated;
 create or replace function public.notify_igm_service_booking()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
@@ -123,6 +129,7 @@ begin
  return new;
 end; $$;
 revoke all on function public.notify_igm_service_booking() from public,anon,authenticated;
+drop trigger if exists igm_service_booking_notify on public.igm_service_bookings;
 create trigger igm_service_booking_notify after insert or update on public.igm_service_bookings for each row execute function public.notify_igm_service_booking();
 create or replace function public.notify_igm_service_booking_message()
 returns trigger language plpgsql security definer set search_path='' as $$
@@ -133,6 +140,7 @@ begin
  return new;
 end; $$;
 revoke all on function public.notify_igm_service_booking_message() from public,anon,authenticated;
+drop trigger if exists igm_service_booking_message_notify on public.igm_service_booking_messages;
 create trigger igm_service_booking_message_notify after insert on public.igm_service_booking_messages for each row execute function public.notify_igm_service_booking_message();
 create or replace function public.notify_igm_service_review()
 returns trigger language plpgsql security definer set search_path='' as $$
@@ -141,5 +149,14 @@ begin
  return new;
 end; $$;
 revoke all on function public.notify_igm_service_review() from public,anon,authenticated;
+drop trigger if exists igm_service_review_notify on public.igm_service_reviews;
 create trigger igm_service_review_notify after insert on public.igm_service_reviews for each row execute function public.notify_igm_service_review();
-alter publication supabase_realtime add table public.igm_service_bookings,public.igm_service_booking_messages;
+do $
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='igm_service_bookings') then
+  alter publication supabase_realtime add table public.igm_service_bookings;
+ end if;
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='igm_service_booking_messages') then
+  alter publication supabase_realtime add table public.igm_service_booking_messages;
+ end if;
+end $;
