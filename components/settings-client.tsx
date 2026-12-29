@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import IGMSelect from "@/components/igm-select";
 import { createClient } from "@/lib/supabase/client";
@@ -49,10 +50,12 @@ function Toggle({label,help,checked,onChange}:{label:string;help?:string;checked
  return <div className="flex items-center justify-between gap-4"><div className="min-w-0"><p className="text-sm font-bold text-[#30211D]">{label}</p>{help&&<p className="mt-1 text-xs leading-5 text-[#75645B]">{help}</p>}</div><button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={()=>onChange(!checked)} className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition ${checked?"bg-[#7F011F]":"bg-[#cbbda8]"}`}><span className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked?"translate-x-5":"translate-x-0"}`}/></button></div>
 }
 export default function SettingsClient(){
+ const router = useRouter();
+ const previousLanguage = useRef("en");
  const [p,setP]=useState<Preferences>(defaults);const [ready,setReady]=useState(false);const [saved,setSaved]=useState(false);
  const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);const [feedbackError,setFeedbackError]=useState("");const [feedbackBusy,setFeedbackBusy]=useState(false);
- useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const restored={...defaults,...JSON.parse(raw)};if(restored.textSize==="default")restored.textSize="medium";if(restored.textSize==="larger")restored.textSize="extra-large";setP(restored)}}catch{}setReady(true)},[]);
- useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));window.dispatchEvent(new Event("igm-settings-change"));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
+ useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const restored={...defaults,...JSON.parse(raw)};if(restored.textSize==="default")restored.textSize="medium";if(restored.textSize==="larger")restored.textSize="extra-large";previousLanguage.current=restored.language || "en";setP(restored)}}catch{}setReady(true)},[]);
+ useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));document.cookie=`igm-locale=${p.language}; Path=/; Max-Age=31536000; SameSite=Lax`;window.dispatchEvent(new Event("igm-settings-change"));if(previousLanguage.current!==p.language){previousLanguage.current=p.language;router.refresh();}setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
  const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
  async function updatePushPreference(enabled:boolean){if(enabled&&"Notification" in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch{}}update("pushNotifications",enabled);}
  async function saveFeedback(){if(!rating||feedback.trim().length<8||feedbackBusy)return;setFeedbackBusy(true);setFeedbackError("");const db:any=createClient();const {data:{user}}=await db.auth.getUser();if(!user){setFeedbackBusy(false);setFeedbackError("Please sign in again before sending feedback.");return;}const {error}=await db.from("igm_app_feedback").insert({user_id:user.id,rating,feedback:feedback.trim(),feedback_type:feedbackType});setFeedbackBusy(false);if(error){setFeedbackError("Feedback could not be sent. Please try again.");setFeedbackSaved(false);return;}setFeedbackSaved(true);setFeedback("");setRating(0)}

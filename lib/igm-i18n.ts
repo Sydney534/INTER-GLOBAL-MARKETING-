@@ -370,3 +370,13 @@ export function translateIGMText(language: string, source: string): string {
   const translated = interfaceCopy[lang]?.[trimmed];
   return translated ? source.replace(trimmed, translated) : source;
 }
+
+
+/** Messages consumed by next-intl in Server and Client Components. */
+export function getIGMMessages(language: string) {
+  const lang = (language in copy ? language : "en") as IGMLanguage;
+  return {
+    Common: copy[lang],
+    Interface: interfaceCopy[lang] || {}
+  };
+}
