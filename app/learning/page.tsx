@@ -16,7 +16,7 @@ export default async function LearningPage({searchParams}:{searchParams:Promise<
  ids.length?db.from("igm_learning_lessons").select("id,course_id").in("course_id",ids):Promise.resolve({data:[]}),
  ids.length?db.from("public_member_profiles").select("id,username,full_name").in("id",[...new Set((courses??[]).map((c:any)=>c.creator_user_id))]):Promise.resolve({data:[]})
  ]);
- const enrolled=new Set((enrolments??[]).map((e:any)=>e.course_id));const done=new Set((progress??[]).map((p:any)=>p.lesson_id));const catMap=new Map((categories??[]).map((c:any)=>[c.id,c.name]));const creatorMap=new Map((creators??[]).map((p:any)=>[p.id,p]));const term=q.trim().toLowerCase();
+ const enrolled=new Set<string>((enrolments??[]).map((e:any)=>String(e.course_id)));const done=new Set<string>((progress??[]).map((p:any)=>String(p.lesson_id)));const catMap=new Map<string,string>((categories??[]).map((c:any)=>[String(c.id),String(c.name)]));const creatorMap=new Map<string,any>((creators??[]).map((p:any)=>[String(p.id),p]));const term=q.trim().toLowerCase();
  const visible=(courses??[]).filter((c:any)=>(!category||c.category_id===category)&&(!term||[c.title,c.short_description].join(" ").toLowerCase().includes(term)));
  return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-28 py-7 text-[#30211D] sm:px-6"><div className="mx-auto max-w-6xl">
  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d8c9b2] pb-4"><Link href="/home" className="text-sm font-extrabold text-[#7F011F]">← IGM Home</Link><Link href="/learning/studio" className="rounded-full bg-[#7F011F] px-4 py-2.5 text-sm font-bold text-white">Publish learning content</Link></header>
