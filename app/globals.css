@@ -276,3 +276,92 @@ html[data-igm-compact="true"] body :where(article, .igm-feed-card) { padding-top
 html[data-igm-save-data="true"] img { content-visibility:auto; }
 html[dir="rtl"] body { direction:rtl; }
 html[dir="rtl"] body input,html[dir="rtl"] body textarea { text-align:right; }
+
+
+/* Dark-mode coverage pass: catch arbitrary Tailwind hex surfaces and opacity
+   variants used throughout More, Settings, dashboards, cards and dialogs. */
+html[data-igm-theme="dark"] body [class*="bg-white"],
+html[data-igm-theme="dark"] body [class*="bg-slate-50"],
+html[data-igm-theme="dark"] body [class*="bg-slate-100"],
+html[data-igm-theme="dark"] body [class*="bg-gray-50"],
+html[data-igm-theme="dark"] body [class*="bg-gray-100"],
+html[data-igm-theme="dark"] body [class*="bg-stone-50"],
+html[data-igm-theme="dark"] body [class*="bg-neutral-50"],
+html[data-igm-theme="dark"] body [class*="bg-[#fff"],
+html[data-igm-theme="dark"] body [class*="bg-[#FFF"],
+html[data-igm-theme="dark"] body [class*="bg-[#faf"],
+html[data-igm-theme="dark"] body [class*="bg-[#FAF"],
+html[data-igm-theme="dark"] body [class*="bg-[#f5"],
+html[data-igm-theme="dark"] body [class*="bg-[#F5"],
+html[data-igm-theme="dark"] body [class*="bg-[#f0"],
+html[data-igm-theme="dark"] body [class*="bg-[#F0"],
+html[data-igm-theme="dark"] body [class*="bg-[#ede"],
+html[data-igm-theme="dark"] body [class*="bg-[#EDE"],
+html[data-igm-theme="dark"] body [class*="bg-[#e9"],
+html[data-igm-theme="dark"] body [class*="bg-[#E9"] {
+  background-color:#241b18 !important;
+  border-color:#514039 !important;
+}
+html[data-igm-theme="dark"] body [class*="text-[#30211D]"],
+html[data-igm-theme="dark"] body [class*="text-[#30211d]"],
+html[data-igm-theme="dark"] body [class*="text-[#57443E]"],
+html[data-igm-theme="dark"] body [class*="text-[#5c463d]"],
+html[data-igm-theme="dark"] body [class*="text-[#705c50]"],
+html[data-igm-theme="dark"] body [class*="text-[#75645B]"],
+html[data-igm-theme="dark"] body [class*="text-[#806b5d]"],
+html[data-igm-theme="dark"] body [class*="text-[#98784e]"],
+html[data-igm-theme="dark"] body [class*="text-slate-950"],
+html[data-igm-theme="dark"] body [class*="text-slate-900"],
+html[data-igm-theme="dark"] body [class*="text-slate-800"],
+html[data-igm-theme="dark"] body [class*="text-slate-700"],
+html[data-igm-theme="dark"] body [class*="text-slate-600"],
+html[data-igm-theme="dark"] body [class*="text-slate-500"],
+html[data-igm-theme="dark"] body [class*="text-gray-900"],
+html[data-igm-theme="dark"] body [class*="text-gray-800"],
+html[data-igm-theme="dark"] body [class*="text-gray-700"],
+html[data-igm-theme="dark"] body [class*="text-gray-600"] {
+  color:#e8dac7 !important;
+}
+html[data-igm-theme="dark"] body [class*="border-[#d"],
+html[data-igm-theme="dark"] body [class*="border-[#e"],
+html[data-igm-theme="dark"] body [class*="border-slate-"],
+html[data-igm-theme="dark"] body [class*="border-gray-"] {
+  border-color:#514039 !important;
+}
+/* Keep numbered feature markers legible when their light badge surface is darkened. */
+html[data-igm-theme="dark"] body [class*="text-[#7F011F]"],
+html[data-igm-theme="dark"] body [class*="text-[#7f011f]"] {
+  color:#e58aa0 !important;
+}
+html[data-igm-theme="dark"] body [class*="bg-[#C49A55]"],
+html[data-igm-theme="dark"] body [class*="bg-[#c49a55]"] {
+  background-color:#d5ad69 !important;
+}
+html[data-igm-theme="dark"] body [class*="bg-[#C49A55]"] [class*="text-[#30211D]"],
+html[data-igm-theme="dark"] body [class*="bg-[#c49a55]"] [class*="text-[#30211D]"] {
+  color:#211611 !important;
+}
+html[data-igm-theme="dark"] body [class*="bg-[#F5EBD0]"] [class*="text-[#7F011F]"],
+html[data-igm-theme="dark"] body [class*="bg-[#f5ebd0]"] [class*="text-[#7F011F]"] {
+  color:#e58aa0 !important;
+}
+html[data-igm-theme="dark"] body :where(.igm-dropdown-menu,.igm-dropdown-option,.igm-dropdown-trigger) {
+  background-color:#241b18 !important;
+  color:#f4eadb !important;
+  border-color:#514039 !important;
+}
+html[data-igm-theme="dark"] body :where(.igm-dropdown-option:hover,.igm-dropdown-option.is-selected) {
+  background-color:#3b2b25 !important;
+  color:#fff5e8 !important;
+}
+html[data-igm-theme="dark"] body :where(input,textarea,[contenteditable="true"])::placeholder {
+  color:#bda99a !important;
+  opacity:1;
+}
+/* Arabic copy reads right-to-left without reversing the platform's page layout. */
+html[lang="ar"] body { direction:ltr; }
+html[lang="ar"] body :where(p,h1,h2,h3,h4,label,button,a,small,li,blockquote,input,textarea,[role="option"],[role="switch"]) {
+  unicode-bidi:plaintext;
+  text-align:start;
+}
+html[lang="ar"] body :where(input,textarea) { direction:rtl; }
