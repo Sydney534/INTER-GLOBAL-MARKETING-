@@ -6,7 +6,7 @@ import IGMSocialNav from "@/components/igm-social-nav";
 export default async function ServiceBookingsPage(){
  const db:any=await createClient();const {data:{user},error}=await db.auth.getUser();if(error||!user)redirect("/login");
  const {data:bookings}=await db.from("igm_service_bookings").select("id,listing_id,provider_user_id,customer_user_id,requested_start_at,requested_end_at,proposed_start_at,timezone,service_mode,location_text,customer_note,status,price_amount,currency,created_at").order("created_at",{ascending:false}).limit(100);
- const rows=bookings??[];const listingIds=[...new Set(rows.map((x:any)=>x.listing_id))];const memberIds=[...new Set(rows.map(x=>x.provider_user_id===user.id?x.customer_user_id:x.provider_user_id))];const bookingIds=rows.map(x=>x.id);
+ const rows=bookings??[];const listingIds=[...new Set(rows.map((x:any)=>x.listing_id))];const memberIds=[...new Set(rows.map((x:any)=>x.provider_user_id===user.id?x.customer_user_id:x.provider_user_id))];const bookingIds=rows.map((x:any)=>x.id);
  const [{data:listings},{data:members},{data:messages},{data:reviews}]=await Promise.all([
   listingIds.length?db.from("marketplace_listings").select("id,title").in("id",listingIds):Promise.resolve({data:[]}),
   memberIds.length?db.from("public_member_profiles").select("id,full_name,username,avatar_url").in("id",memberIds):Promise.resolve({data:[]}),
