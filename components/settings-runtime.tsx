@@ -9,6 +9,8 @@ type Settings = {
   reduceMotion?: boolean; compactLayout?: boolean; saveData?: boolean;
   mutedVideos?: boolean; videoAutoplay?: boolean; captions?: boolean;
   soundEffects?: boolean; currency?: string; dateFormat?: string; region?: string;
+  pushNotifications?: boolean; messageNotifications?: boolean; bookingNotifications?: boolean;
+  marketingNotifications?: boolean;
 };
 
 function readSettings(): Settings {
