@@ -15,7 +15,7 @@ export default async function PublicMemberPage({params}:{params:Promise<{usernam
  const {data:viewerProfile}=viewerUser?await supabase.from("profiles").select("username").eq("id",viewerUser.id).maybeSingle():{data:null};
  let {data:profile}=await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("username",username.toLowerCase()).maybeSingle();
  // Accounts created before choosing a username remain reachable through their stable user ID.
- if(!profile && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(username)){
+ if(!profile && /^[0-9a-f-]{36}$/i.test(username)){
   const result=await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url,country_code,bio,created_at").eq("id",username).maybeSingle();
   profile=result.data;
  }
