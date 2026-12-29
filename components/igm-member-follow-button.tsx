@@ -1,0 +1,8 @@
+"use client";
+import {useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+export default function IGMMemberFollowButton({targetUserId,viewerUserId,initialFollowing=false,initialFollowerCount=0,initialFollowingCount=0,compact=false}:{targetUserId:string;viewerUserId:string;initialFollowing?:boolean;initialFollowerCount?:number;initialFollowingCount?:number;compact?:boolean}){
+ const [following,setFollowing]=useState(initialFollowing);const [followers,setFollowers]=useState(initialFollowerCount);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ async function toggle(){if(busy||targetUserId===viewerUserId)return;setBusy(true);setError("");const db=createClient() as any;const result=following?await db.from("igm_follows").delete().eq("follower_user_id",viewerUserId).eq("followed_user_id",targetUserId):await db.from("igm_follows").insert({follower_user_id:viewerUserId,followed_user_id:targetUserId});if(result.error)setError(result.error.message);else{setFollowing(!following);setFollowers(n=>Math.max(0,n+(following?-1:1)));}setBusy(false);}
+ return <div className={compact?"":"inline-flex flex-col items-start"}><button type="button" onClick={toggle} disabled={busy} aria-pressed={following} className={compact?"rounded-full border border-[#d8c9b2] px-3 py-1.5 text-[12px] font-bold text-[#7F011F] disabled:opacity-50":"rounded-full bg-[#7F011F] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"}>{busy?"Please wait…":following?"Following":"Follow"}</button>{!compact&&<span className="mt-1 text-xs text-[#75645B]">{followers.toLocaleString()} followers · {initialFollowingCount.toLocaleString()} following</span>}{error&&<span role="status" className="mt-1 text-xs text-[#7F011F]">{error}</span>}</div>;
+}
