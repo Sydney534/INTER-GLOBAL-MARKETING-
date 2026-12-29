@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import SignOutButton from "@/components/sign-out-button";
 
 const accountItems = [
-  { label: "Settings", href: "/account", Icon: Settings },
+  { label: "Settings", href: "/settings", Icon: Settings },
   { label: "Account preferences", href: "/account", Icon: UserCog },
   { label: "Subscription & billing", href: "/pricing", Icon: CreditCard },
   { label: "Privacy & security", href: "/account/verification", Icon: ShieldCheck },
