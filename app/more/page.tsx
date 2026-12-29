@@ -35,10 +35,10 @@ export default async function MorePage() {
   const db: any = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: profile }, { data: owner }, { data: badge }] = await Promise.all([
+  const [{ data: profile }, { data: owner }, { data: roles }] = await Promise.all([
     db.from("profiles").select("full_name,username,avatar_url").eq("id", user.id).maybeSingle(),
     db.from("platform_owners").select("user_id").eq("user_id", user.id).maybeSingle(),
-    db.from("public_member_verification_badges").select("badge_tier").eq("user_id", user.id).maybeSingle(),
+    db.from("user_roles").select("role,status").eq("user_id", user.id).eq("status", "active"),
   ]);
   const profileHref = profile?.username ? "/members/" + profile.username : "/account";
   const displayName = profile?.full_name || profile?.username || "Your profile";
@@ -50,7 +50,7 @@ export default async function MorePage() {
           <IGMGlobeMark size={42} className="rounded-xl bg-[#F5EBD0]"/>
           <span><b className="block text-sm">INTER GLOBAL MARKETING</b><small className="text-[10px] uppercase tracking-widest text-[#806b5d]">A World of Opportunities</small></span>
         </Link>
-        <DashboardDrawer isOwner={!!owner}/>
+        <DashboardDrawer isOwner={!!owner} isAdmin={roles?.some((role: any) => role.role === "admin") ?? false}/>
       </header>
 
       <section className="relative mt-7 overflow-hidden rounded-[30px] bg-[#30211D] p-6 text-[#F5EBD0] shadow-xl shadow-[#30211D]/10 sm:p-9">
