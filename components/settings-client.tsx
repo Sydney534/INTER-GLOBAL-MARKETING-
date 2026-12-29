@@ -6,7 +6,7 @@ import Link from "next/link";
 import IGMSelect from "@/components/igm-select";
 import { createClient } from "@/lib/supabase/client";
 import {
-  ArrowLeft, Sun, Moon, Monitor, Globe2, Accessibility, Bell, Volume2,
+  ArrowLeft, Sun, Accessibility, Bell, Volume2,
   Newspaper, Smartphone, Star, Check, RotateCcw, Eye, Type, Keyboard,
   Captions, Image as ImageIcon, ShieldCheck, ChevronDown
 } from "lucide-react";
