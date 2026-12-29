@@ -27,7 +27,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
 
   if (error || !listing) notFound();
   const {data:galleryRows}=await supabase.from("igm_listing_images").select("id,storage_path,alt_text,is_cover").eq("listing_id",listing.id).order("sort_order",{ascending:true}).order("created_at",{ascending:true});
-  const galleryImages=(galleryRows??[]).map(photo=>({...photo,url:supabase.storage.from("igm-listing-images").getPublicUrl(photo.storage_path).data.publicUrl}));
+  const galleryImages=(galleryRows??[]).map((photo:any)=>({...photo,url:supabase.storage.from("igm-listing-images").getPublicUrl(photo.storage_path).data.publicUrl}));
   const {data:promotion}=await supabase.from("seller_promotions").select("name,discount_type,discount_value,starts_at,ends_at").eq("listing_id",listing.id).eq("status","active").lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString()).maybeSingle();
   const basePrice=listing.price_amount===null?null:Number(listing.price_amount);
   const discount=promotion&&basePrice!==null?(promotion.discount_type==="percentage"?basePrice*Number(promotion.discount_value)/100:Number(promotion.discount_value)):0;
