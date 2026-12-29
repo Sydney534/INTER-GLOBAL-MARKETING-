@@ -12,7 +12,7 @@ const items = [
   { href: "/more", label: "More", Icon: LayoutGrid },
 ];
 
-export default function IGMSocialNav() {
+export default function IGMSocialNav(_props: { profileUsername?: string | null; profileId?: string | null } = {}) {
   const path = usePathname();
   return <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dfd0b8] bg-[#fffaf0]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(48,33,29,0.08)] backdrop-blur">
     <div className="mx-auto flex w-full max-w-4xl items-center justify-around md:justify-center md:gap-12">
