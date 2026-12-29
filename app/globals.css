@@ -365,3 +365,14 @@ html[lang="ar"] body :where(p,h1,h2,h3,h4,label,button,a,small,li,blockquote,inp
   text-align:start;
 }
 html[lang="ar"] body :where(input,textarea) { direction:rtl; }
+
+/* Additional light surfaces used by numbered directory badges and metadata pills. */
+html[data-igm-theme="dark"] body :where(
+ [class*="bg-[#F7F0E3]"],[class*="bg-[#f7f0e3]"],
+ [class*="bg-[#FAF5EA]"],[class*="bg-[#faf5ea]"],
+ [class*="bg-[#fffaf0]"],[class*="bg-[#FFFAF0]"],
+ [class*="bg-[#fffdf8]"],[class*="bg-[#FFFDF8]"]
+) { background-color:#2b211d !important; border-color:#514039 !important; }
+html[data-igm-theme="dark"] body :where(
+ [class*="text-[#705c50]"],[class*="text-[#806b5d]"],[class*="text-[#98784e]"]
+) { color:#d7c4ad !important; }
