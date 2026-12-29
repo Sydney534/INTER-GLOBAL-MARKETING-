@@ -17,7 +17,7 @@ const labels: Record<string,string> = {
 
 export default async function MarketplaceListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const supabase:any = await createClient();
   const [{ data: listing, error }, { data: { user } }] = await Promise.all([
     supabase.from("marketplace_listings")
       .select("id,title,summary,description,listing_type,price_amount,currency,country_code,created_at,owner_user_id,track_inventory,stock_quantity,low_stock_threshold,is_wholesale,minimum_order_quantity,wholesale_price,wholesale_unit,lead_time_days,business_id")
