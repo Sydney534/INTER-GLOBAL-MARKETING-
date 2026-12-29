@@ -53,7 +53,7 @@ export default function SettingsClient(){
  const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);const [feedbackError,setFeedbackError]=useState("");const [feedbackBusy,setFeedbackBusy]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw)setP({...defaults,...JSON.parse(raw)});}catch{}setReady(true)},[]);
  useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));window.dispatchEvent(new Event("igm-settings-change"));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
- const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
+ const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));\n async function updatePushPreference(enabled:boolean){if(enabled&&"Notification" in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch{}}update("pushNotifications",enabled);}
  async function saveFeedback(){if(!rating||feedback.trim().length<8||feedbackBusy)return;setFeedbackBusy(true);setFeedbackError("");const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user){setFeedbackBusy(false);setFeedbackError("Please sign in again before sending feedback.");return;}const {error}=await db.from("igm_app_feedback").insert({user_id:user.id,rating,feedback:feedback.trim(),feedback_type:feedbackType});setFeedbackBusy(false);if(error){setFeedbackError("Feedback could not be sent. Please try again.");setFeedbackSaved(false);return;}setFeedbackSaved(true);setFeedback("");setRating(0)}
  function reset(){setP(defaults);setRating(0);setFeedback("");}
  return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-28 text-[#30211D] sm:px-6">
@@ -83,7 +83,7 @@ export default function SettingsClient(){
      <Choice label="Contrast" value={p.contrast} onChange={v=>update("contrast",v)} options={contrasts}/>
     </Section>
     <Section id="notifications" number="04" title="Notification settings" description="Choose which updates you want IGM to surface. Choose which notification types IGM should show you." icon={Bell}>
-     <Toggle label="Push notifications" help="Master preference for browser or device notifications. Device permission is controlled separately by your browser." checked={p.pushNotifications} onChange={v=>update("pushNotifications",v)}/>
+     <Toggle label="Push notifications" help="Master preference for browser notifications. Your browser may ask for permission; device-level delivery also depends on browser support." checked={p.pushNotifications} onChange={updatePushPreference}/>
      <Toggle label="Email notifications" checked={p.emailNotifications} onChange={v=>update("emailNotifications",v)}/>
      <div className="border-t border-[#eee3d1] pt-4"><p className="mb-4 text-xs font-black uppercase tracking-wider text-[#98784e]">Notification types</p><div className="grid gap-4"><Toggle label="Messages" checked={p.messageNotifications} onChange={v=>update("messageNotifications",v)}/><Toggle label="Bookings and service updates" checked={p.bookingNotifications} onChange={v=>update("bookingNotifications",v)}/><Toggle label="Product news and promotions" checked={p.marketingNotifications} onChange={v=>update("marketingNotifications",v)}/></div></div>
     </Section>
