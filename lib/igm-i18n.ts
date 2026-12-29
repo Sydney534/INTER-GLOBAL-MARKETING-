@@ -372,6 +372,12 @@ export function translateIGMText(language: string, source: string): string {
 }
 
 
+
+Object.assign(interfaceCopy.fr, {"Founder":"Fondateur","areas":"rubriques","Open":"Ouvrir","Your profile":"Votre profil","Account activity":"Activité du compte"});
+Object.assign(interfaceCopy.es, {"Founder":"Fundador","areas":"áreas","Open":"Abrir","Your profile":"Tu perfil","Account activity":"Actividad de la cuenta"});
+Object.assign(interfaceCopy.pt, {"Founder":"Fundador","areas":"áreas","Open":"Abrir","Your profile":"Seu perfil","Account activity":"Atividade da conta"});
+Object.assign(interfaceCopy.ar, {"Founder":"المؤسس","areas":"أقسام","Open":"فتح","Your profile":"ملفك الشخصي","Account activity":"نشاط الحساب"});
+
 /** Messages consumed by next-intl in Server and Client Components. */
 export function getIGMMessages(language: string) {
   const lang = (language in copy ? language : "en") as IGMLanguage;

@@ -72,7 +72,7 @@ export default async function MorePage() {
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#98784e]">{t("Your account")}</p>
           <h2 className="mt-1 truncate text-lg font-black">{displayName}</h2>
-          <p className="mt-0.5 text-xs text-[#75645B]">{owner ? (owner ? t("Founder") + " · " : "") + t("View and manage your public profile")</p>
+          <p className="mt-0.5 text-xs text-[#75645B]">{(owner ? t("Founder") + " · " : "") + t("View and manage your public profile")}</p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-extrabold text-[#7F011F] sm:text-sm">{t("View profile")} <ArrowUpRight size={16}/></span>
       </Link>
