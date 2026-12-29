@@ -12,7 +12,7 @@ export default async function AccountPage(){
   return <main className="min-h-screen bg-slate-50 px-4 py-8 md:px-8 md:py-12"><div className="mx-auto max-w-3xl">
     <Link href="/dashboard" className="text-sm font-semibold text-slate-600">← Dashboard</Link>
     <p className="mt-8 text-xs font-bold uppercase tracking-widest text-slate-500">Account settings</p>
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-black text-slate-950">Your profile</h1><Link href={profile?.username?"/members/"+profile.username:"/home"} className="rounded-full bg-[#30211D] px-4 py-2 text-xs font-bold text-[#F5EBD0]">View public profile →</Link></div>
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-black text-slate-950">Your profile</h1><Link href={profile?.username?"/members/"+profile.username:"/members/"+user.id} className="rounded-full bg-[#30211D] px-4 py-2 text-xs font-bold text-[#F5EBD0]">View public profile →</Link></div>
     <p className="mt-2 text-sm leading-6 text-slate-600">Manage the public details and regional preferences attached to your IGM account.</p>
     <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Login email</p><p className="mt-1 break-all font-semibold text-slate-900">{user.email}</p><p className="mt-2 text-xs text-slate-500">Email changes and password security are managed separately.</p></div>
     <div className="mt-5"><Link href="/account/creative" className="inline-flex rounded-full border border-[#7F011F] px-5 py-3 text-sm font-bold text-[#7F011F]">Creative profile & portfolio →</Link></div>
