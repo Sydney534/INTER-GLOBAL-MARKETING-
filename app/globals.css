@@ -189,7 +189,7 @@ html[data-igm-theme="dark"] body :where(main, section, article, aside, header, f
 html[data-igm-theme="dark"] body :where(p, span, label, h1, h2, h3, h4, a, button, li, small, strong, time) { color:inherit; }
 html[data-igm-theme="dark"] body :where(input, textarea, [contenteditable="true"], .igm-dropdown-trigger, .igm-dropdown-menu, .igm-dropdown-option) { background:#2b211d !important; color:#f5ebd0 !important; border-color:#665448 !important; }
 html[data-igm-theme="dark"] body :where([class~="text-[#30211D]"], [class~="text-[#5c463d]"], [class~="text-[#75645B]"], [class~="text-[#806b5d]"]) { color:#e5d8c5 !important; }
-html[data-igm-theme="dark"] body :where([class~="bg-[#30211D]"], [class~="bg-[#211714]"], [class~="bg-[#1b1311"]) { background-color:#120d0b !important; }
+html[data-igm-theme="dark"] body :where([class~="bg-[#30211D]"], [class~="bg-[#211714]"], [class~="bg-[#1b1311]"] ) { background-color:#120d0b !important; }
 html[data-igm-text-size="large"] body { font-size:110% !important; }
 html[data-igm-text-size="larger"] body { font-size:120% !important; }
 html[data-igm-text-size="large"] body :where(input, textarea, button, a, label, p, span, li), html[data-igm-text-size="larger"] body :where(input, textarea, button, a, label, p, span, li) { font-size:inherit; }
