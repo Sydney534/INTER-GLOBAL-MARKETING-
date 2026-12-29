@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import IGMSelect from "@/components/igm-select";
 import { createClient } from "@/lib/supabase/client";
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 
 type Preferences = {
-  theme: string; language: string; region: string; dateFormat: string;
+  region: string; dateFormat: string;
   currency: string; textSize: string; contrast: string; reduceMotion: boolean;
   captions: boolean; screenReaderHints: boolean; emailNotifications: boolean;
   pushNotifications: boolean; messageNotifications: boolean; bookingNotifications: boolean;
@@ -21,7 +20,7 @@ type Preferences = {
   showSensitive: boolean; saveData: boolean; compactLayout: boolean;
 };
 const defaults: Preferences = {
-  theme:"system",language:"en",region:"NG",dateFormat:"DD/MM/YYYY",currency:"NGN",
+  region:"NG",dateFormat:"DD/MM/YYYY",currency:"NGN",
   textSize:"medium",contrast:"normal",reduceMotion:false,captions:true,screenReaderHints:true,
   emailNotifications:true,pushNotifications:true,messageNotifications:true,bookingNotifications:true,
   marketingNotifications:false,soundEffects:true,videoAutoplay:false,mutedVideos:true,imageQuality:"standard",
@@ -29,7 +28,6 @@ const defaults: Preferences = {
 };
 const storageKey="igm-settings-v1";
 const regions=[{value:"NG",label:"Nigeria"},{value:"GH",label:"Ghana"},{value:"KE",label:"Kenya"},{value:"ZA",label:"South Africa"},{value:"GB",label:"United Kingdom"},{value:"US",label:"United States"},{value:"CA",label:"Canada"},{value:"IN",label:"India"},{value:"AE",label:"United Arab Emirates"},{value:"OTHER",label:"Other / International"}];
-const languages=[{value:"en",label:"English"},{value:"fr",label:"French"},{value:"es",label:"Spanish"},{value:"pt",label:"Portuguese"},{value:"ar",label:"Arabic"}];
 const currencies=[{value:"NGN",label:"Nigerian Naira (NGN)"},{value:"USD",label:"US Dollar (USD)"},{value:"GBP",label:"British Pound (GBP)"},{value:"EUR",label:"Euro (EUR)"},{value:"GHS",label:"Ghanaian Cedi (GHS)"},{value:"KES",label:"Kenyan Shilling (KES)"},{value:"ZAR",label:"South African Rand (ZAR)"}];
 const dates=[{value:"DD/MM/YYYY",label:"DD/MM/YYYY"},{value:"MM/DD/YYYY",label:"MM/DD/YYYY"},{value:"YYYY-MM-DD",label:"YYYY-MM-DD"}];
 const sizes=[{value:"medium",label:"Medium"},{value:"large",label:"Large"},{value:"extra-large",label:"Extra large"}];
@@ -50,12 +48,10 @@ function Toggle({label,help,checked,onChange}:{label:string;help?:string;checked
  return <div className="flex items-center justify-between gap-4"><div className="min-w-0"><p className="text-sm font-bold text-[#30211D]">{label}</p>{help&&<p className="mt-1 text-xs leading-5 text-[#75645B]">{help}</p>}</div><button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={()=>onChange(!checked)} className={`relative h-7 w-12 shrink-0 rounded-full p-1 transition ${checked?"bg-[#7F011F]":"bg-[#cbbda8]"}`}><span className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked?"translate-x-5":"translate-x-0"}`}/></button></div>
 }
 export default function SettingsClient(){
- const router = useRouter();
- const previousLanguage = useRef("en");
  const [p,setP]=useState<Preferences>(defaults);const [ready,setReady]=useState(false);const [saved,setSaved]=useState(false);
  const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);const [feedbackError,setFeedbackError]=useState("");const [feedbackBusy,setFeedbackBusy]=useState(false);
- useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const restored={...defaults,...JSON.parse(raw)};if(restored.textSize==="default")restored.textSize="medium";if(restored.textSize==="larger")restored.textSize="extra-large";previousLanguage.current=restored.language || "en";setP(restored)}}catch{}setReady(true)},[]);
- useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));const cookieLocale=document.cookie.split("; ").find(part=>part.startsWith("igm-locale="))?.split("=")[1]||"en";document.cookie=`igm-locale=${p.language}; Path=/; Max-Age=31536000; SameSite=Lax`;window.dispatchEvent(new Event("igm-settings-change"));if(previousLanguage.current!==p.language||cookieLocale!==p.language){previousLanguage.current=p.language;router.refresh();}setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
+ useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw){const restored={...defaults,...JSON.parse(raw)};if(restored.textSize==="default")restored.textSize="medium";if(restored.textSize==="larger")restored.textSize="extra-large";setP(restored)}}catch{}setReady(true)},[]);
+ useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));window.dispatchEvent(new Event("igm-settings-change"));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
  const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
  async function updatePushPreference(enabled:boolean){if(enabled&&"Notification" in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch{}}update("pushNotifications",enabled);}
  async function saveFeedback(){if(!rating||feedback.trim().length<8||feedbackBusy)return;setFeedbackBusy(true);setFeedbackError("");const db:any=createClient();const {data:{user}}=await db.auth.getUser();if(!user){setFeedbackBusy(false);setFeedbackError("Please sign in again before sending feedback.");return;}const {error}=await db.from("igm_app_feedback").insert({user_id:user.id,rating,feedback:feedback.trim(),feedback_type:feedbackType});setFeedbackBusy(false);if(error){setFeedbackError("Feedback could not be sent. Please try again.");setFeedbackSaved(false);return;}setFeedbackSaved(true);setFeedback("");setRating(0)}
@@ -64,20 +60,12 @@ export default function SettingsClient(){
   <div className="mx-auto max-w-5xl">
    <header className="flex items-center justify-between gap-3 border-b border-[#d8c9b2] py-4"><Link href="/more" className="inline-flex items-center gap-2 text-sm font-bold text-[#7F011F]"><ArrowLeft size={17}/> More</Link><span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#806b5d]">IGM preferences</span></header>
    <div className="relative mt-7 overflow-hidden rounded-[30px] bg-[#30211D] p-6 text-[#F5EBD0] sm:p-9"><div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#C49A55]/25"/><p className="relative text-[10px] font-black uppercase tracking-[.22em] text-[#D7B77E]">Make IGM yours</p><h1 className="relative mt-3 text-3xl font-black sm:text-4xl">Settings</h1><p className="relative mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">Control how IGM looks, sounds and works across your experience.</p><div className="relative mt-5 flex flex-wrap items-center gap-3"><span className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">{saved?"✓ Preferences saved":"Changes save automatically on this device"}</span><button onClick={reset} className="inline-flex items-center gap-2 rounded-full border border-[#C49A55]/50 px-3 py-2 text-xs font-bold text-[#F5EBD0]"><RotateCcw size={13}/> Reset settings</button></div></div>
-   <nav aria-label="Settings sections" className="my-5 flex gap-2 overflow-x-auto pb-2">{[{id:"appearance",name:"Appearance"},{id:"language",name:"Language"},{id:"accessibility",name:"Accessibility"},{id:"notifications",name:"Notifications"},{id:"sound",name:"Sound & media"},{id:"feed",name:"Feed"},{id:"experience",name:"App experience"}].map(x=><a key={x.id} href={"#"+x.id} className="shrink-0 rounded-full border border-[#ddceb6] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#5c463d] hover:border-[#C49A55]">{x.name}</a>)}</nav>
+   <nav aria-label="Settings sections" className="my-5 flex gap-2 overflow-x-auto pb-2">{[{id:"appearance",name:"Appearance"},{id:"accessibility",name:"Accessibility"},{id:"notifications",name:"Notifications"},{id:"sound",name:"Sound & media"},{id:"feed",name:"Feed"},{id:"experience",name:"App experience"}].map(x=><a key={x.id} href={"#"+x.id} className="shrink-0 rounded-full border border-[#ddceb6] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#5c463d] hover:border-[#C49A55]">{x.name}</a>)}</nav>
    <div className="grid gap-5">
-    <Section id="appearance" number="01" title="Appearance" description="Choose the visual style and reading size used across IGM on this device." icon={Sun}>
-     <Choice label="Theme" help="Choose a theme or follow your device setting." value={p.theme} onChange={v=>update("theme",v)} options={[{value:"system",label:"Use device setting",description:"Match your phone or computer."},{value:"light",label:"Light theme"},{value:"dark",label:"Dark theme"}]}/>
+    <Section id="appearance" number="01" title="Appearance" description="Adjust reading size and contrast across IGM." icon={Sun}>
      <Choice label="Text size" value={p.textSize} onChange={v=>update("textSize",v)} options={sizes}/>
      <Choice label="Contrast" help="High contrast makes interface boundaries and text more distinct." value={p.contrast} onChange={v=>update("contrast",v)} options={contrasts}/>
      <div className="rounded-2xl border border-[#eee3d1] bg-[#faf5ea] p-4"><p className="text-xs font-bold uppercase tracking-wider text-[#98784e]">Preview</p><p className="mt-2 text-lg font-black">A World of Opportunities</p><p className="mt-1 text-sm text-[#75645B]">Your IGM experience, your way.</p></div>
-    </Section>
-    <Section id="language" number="02" title="Language & region" description="Set the language and regional formats used for dates and currency display." icon={Globe2}>
-     <Choice label="Display language" value={p.language} onChange={v=>update("language",v)} options={languages}/>
-     <Choice label="Country or region" value={p.region} onChange={v=>update("region",v)} options={regions}/>
-     <Choice label="Date format" value={p.dateFormat} onChange={v=>update("dateFormat",v)} options={dates}/>
-     <Choice label="Preferred currency display" help="This changes your preferred display choice, not actual payment or settlement currency." value={p.currency} onChange={v=>update("currency",v)} options={currencies}/>
-     <p className="rounded-xl bg-[#f7f0e3] p-3 text-xs leading-5 text-[#75645B]">Your language selection sets IGM’s document language and reading direction. Translated interface coverage is being added across the platform; user-generated posts and messages remain in their original language.</p>
     </Section>
     <Section id="accessibility" number="03" title="Accessibility" description="Adjust motion, captions and assistive interface hints." icon={Accessibility}>
      <Toggle label="Reduce motion" help="Limit decorative movement and transitions where supported." checked={p.reduceMotion} onChange={v=>update("reduceMotion",v)}/>
