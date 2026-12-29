@@ -51,7 +51,7 @@ export default function SettingsClient(){
  const [p,setP]=useState<Preferences>(defaults);const [ready,setReady]=useState(false);const [saved,setSaved]=useState(false);
  const [rating,setRating]=useState(0);const [feedback,setFeedback]=useState("");const [feedbackType,setFeedbackType]=useState("suggestion");const [feedbackSaved,setFeedbackSaved]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);if(raw)setP({...defaults,...JSON.parse(raw)});}catch{}setReady(true)},[]);
- useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
+ useEffect(()=>{if(!ready)return;localStorage.setItem(storageKey,JSON.stringify(p));window.dispatchEvent(new Event("igm-settings-change"));setSaved(true);const timer=window.setTimeout(()=>setSaved(false),1400);return()=>window.clearTimeout(timer)},[p,ready]);
  const update=<K extends keyof Preferences>(key:K,value:Preferences[K])=>setP(old=>({...old,[key]:value}));
  function saveFeedback(){if(!rating||feedback.trim().length<8)return;const item={rating,feedback:feedback.trim(),type:feedbackType,createdAt:new Date().toISOString()};try{const old=JSON.parse(localStorage.getItem("igm-app-feedback-v1")||"[]");localStorage.setItem("igm-app-feedback-v1",JSON.stringify([...old,item]));setFeedbackSaved(true);setFeedback("");setRating(0)}catch{setFeedbackSaved(false)}}
  function reset(){setP(defaults);setRating(0);setFeedback("");}
