@@ -37,7 +37,7 @@ function applySettings(settings: Settings) {
   root.dir = settings.language === "ar" ? "rtl" : "ltr";
 }
 
-function configureVideo(video: HTMLVideoElement, settings: Settings) {
+function playNotificationTone() {\n  try {\n    const AudioContextClass = window.AudioContext;\n    if (!AudioContextClass) return;\n    const context = new AudioContextClass();\n    const oscillator = context.createOscillator();\n    const gain = context.createGain();\n    oscillator.type = "sine"; oscillator.frequency.value = 740;\n    gain.gain.setValueAtTime(0.0001, context.currentTime);\n    gain.gain.exponentialRampToValueAtTime(0.035, context.currentTime + 0.012);\n    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.12);\n    oscillator.connect(gain); gain.connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + 0.13);\n    oscillator.onended = () => { void context.close(); };\n  } catch { /* Audio can be unavailable or blocked by the browser. */ }\n}\n\nfunction configureVideo(video: HTMLVideoElement, settings: Settings) {
   const muted = settings.mutedVideos !== false;
   video.defaultMuted = muted;
   video.muted = muted;
@@ -91,7 +91,7 @@ export default function SettingsRuntime() {
           if (/message|chat/.test(type) && p.messageNotifications === false) return;
           if (/booking|service/.test(type) && p.bookingNotifications === false) return;
           if (/market|promotion|campaign|product_news/.test(type) && p.marketingNotifications !== true) return;
-          const notice = new Notification(String(n.title || "IGM update"), {body:String(n.body || "You have a new update on IGM.")});
+          const notice = new Notification(String(n.title || "IGM update"), {body:String(n.body || "You have a new update on IGM.")});\n          if (p.soundEffects !== false) playNotificationTone();
           notice.onclick = () => { window.focus(); if (n.target_url) window.location.assign(String(n.target_url)); notice.close(); };
         }).subscribe();
     });
