@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { translateIGMText } from "@/lib/igm-i18n";
 
 const KEY = "igm-settings-v1";
 type Settings = {
@@ -37,7 +38,44 @@ function applySettings(settings: Settings) {
   root.dataset.igmDateFormat = settings.dateFormat || "DD/MM/YYYY";
   root.dataset.igmRegion = settings.region || "NG";
   root.lang = settings.language || "en";
-  root.dir = settings.language === "ar" ? "rtl" : "ltr";
+  // Keep the application grid and navigation direction stable; Arabic text itself
+  // uses Unicode bidi handling and RTL input direction in the global stylesheet.
+  root.dir = "ltr";
+}
+
+
+const translatedNodes = new WeakMap<Text, string>();
+const translatedAttributes = new WeakMap<Element, Map<string, string>>();
+function translateInterface(language: string, root: ParentNode = document) {
+  if (language === "en") {
+    // Text nodes retain their original source so switching back to English is lossless.
+  }
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const textNode = node as Text;
+    const parent = textNode.parentElement;
+    if (!parent || parent.closest("script,style,textarea,input,[contenteditable='true'],[data-igm-user-content],article")) continue;
+    const original = translatedNodes.get(textNode) ?? textNode.nodeValue ?? "";
+    if (!translatedNodes.has(textNode)) translatedNodes.set(textNode, original);
+    const next = language === "en" ? original : translateIGMText(language, original);
+    if (textNode.nodeValue !== next) textNode.nodeValue = next;
+  }
+  const elements = root instanceof Element ? [root, ...Array.from(root.querySelectorAll("*"))] : Array.from((root as Document).querySelectorAll?.("*") ?? []);
+  for (const element of elements) {
+    if (element.closest("article,[data-igm-user-content]")) continue;
+    const attrs = ["placeholder", "title", "aria-label"];
+    let saved = translatedAttributes.get(element);
+    if (!saved) { saved = new Map(); translatedAttributes.set(element, saved); }
+    for (const attr of attrs) {
+      const value = element.getAttribute(attr);
+      if (value === null) continue;
+      if (!saved.has(attr)) saved.set(attr, value);
+      const original = saved.get(attr) || value;
+      const next = language === "en" ? original : translateIGMText(language, original);
+      if (value !== next) element.setAttribute(attr, next);
+    }
+  }
 }
 
 function playNotificationTone() {
@@ -85,12 +123,14 @@ export default function SettingsRuntime() {
     const apply = () => {
       current = readSettings();
       applySettings(current);
+      translateInterface(current.language || "en");
       document.querySelectorAll("video").forEach(node => configureVideo(node as HTMLVideoElement, current));
     };
     apply();
     const observer = new MutationObserver(records => {
       if (!current.videoAutoplay && current.mutedVideos === undefined && !current.captions) return;
       for (const record of records) for (const node of Array.from(record.addedNodes)) {
+        if (node instanceof HTMLElement || node instanceof DocumentFragment) translateInterface(current.language || "en", node);
         if (node instanceof HTMLVideoElement) configureVideo(node, current);
         if (node instanceof HTMLElement) node.querySelectorAll("video").forEach(video => configureVideo(video, current));
       }
