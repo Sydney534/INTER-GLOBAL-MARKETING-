@@ -377,6 +377,6 @@ export function getIGMMessages(language: string) {
   const lang = (language in copy ? language : "en") as IGMLanguage;
   return {
     Common: copy[lang],
-    Interface: interfaceCopy[lang] || {}
+    Interface: lang === "en" ? Object.fromEntries(Object.keys(interfaceCopy.fr).map((key) => [key, key])) : interfaceCopy[lang] || {}
   };
 }
