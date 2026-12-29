@@ -37,7 +37,7 @@ export default async function MarketplaceListingPage({ params }: { params: Promi
   const {data:reviews}=await supabase.from("marketplace_reviews").select("id,buyer_user_id,rating,review_text,created_at").eq("seller_user_id",listing.owner_user_id).order("created_at",{ascending:false}).limit(20);
   const reviewerIds=[...new Set((reviews??[]).map((review:any)=>review.buyer_user_id))];
   const {data:reviewers}=reviewerIds.length?await supabase.from("public_member_profiles").select("id,username,full_name,avatar_url").in("id",reviewerIds):{data:[]};
-  const reviewerMap=new Map((reviewers??[]).map(person=>[person.id,person]));
+  const reviewerMap=new Map((reviewers??[]).map((person:any)=>[person.id,person]));
   const reviewCount=reviews?.length??0;
   const averageRating=reviewCount?reviews!.reduce((sum,item)=>sum+item.rating,0)/reviewCount:0;
 
