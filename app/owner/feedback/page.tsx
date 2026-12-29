@@ -9,10 +9,10 @@ export default async function OwnerFeedbackPage() {
   const {data:owner} = await db.from("platform_owners").select("user_id").eq("user_id",user.id).maybeSingle();
   if (!owner) redirect("/dashboard");
   const {data,error} = await db.from("igm_app_feedback").select("id,user_id,rating,feedback_type,feedback,created_at").order("created_at",{ascending:false}).limit(250);
-  const rows = data ?? [];
+  const rows: any[] = data ?? [];
   const ids = [...new Set(rows.map((r:any)=>r.user_id))];
   const {data:profiles} = ids.length ? await db.from("profiles").select("id,full_name,username").in("id",ids) : {data:[]};
-  const names = new Map((profiles??[]).map((p:any)=>[p.id,p.full_name||p.username||"IGM member"]));
+  const names = new Map<string, string>((profiles ?? []).map((p: any): [string, string] => [p.id, p.full_name || p.username || "IGM member"]));
   return <main className="min-h-screen bg-[#F5EBD0] px-4 py-8 text-[#30211D] md:px-8"><div className="mx-auto max-w-5xl">
     <Link href="/owner" className="text-sm font-bold text-[#7F011F]">← Owner Headquarters</Link>
     <header className="mt-6 rounded-3xl bg-[#30211D] p-7 text-[#F5EBD0]"><p className="text-xs font-bold uppercase tracking-widest text-[#C49A55]">Member experience</p><h1 className="mt-2 text-3xl font-black">App feedback</h1><p className="mt-2 text-sm text-[#e0d1bc]">Feedback submitted through Settings.</p></header>
