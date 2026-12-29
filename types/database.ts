@@ -418,6 +418,24 @@ export type Database = {
         Update: { id?:string; listing_id?:string; order_id?:string|null; actor_user_id?:string|null; movement_type?:string; quantity_change?:number; quantity_after?:number; note?:string|null; created_at?:string }
         Relationships: []
       }
+      igm_service_bookings: {
+        Row: { id:string; listing_id:string; provider_user_id:string; customer_user_id:string; requested_start_at:string; requested_end_at:string; proposed_start_at:string|null; timezone:string; service_mode:string; location_text:string|null; customer_note:string; status:string; price_amount:number|null; currency:string|null; completed_at:string|null; created_at:string; updated_at:string }
+        Insert: { id?:string; listing_id:string; provider_user_id:string; customer_user_id:string; requested_start_at:string; requested_end_at:string; proposed_start_at?:string|null; timezone?:string; service_mode?:string; location_text?:string|null; customer_note?:string; status?:string; price_amount?:number|null; currency?:string|null; completed_at?:string|null; created_at?:string; updated_at?:string }
+        Update: { id?:string; listing_id?:string; provider_user_id?:string; customer_user_id?:string; requested_start_at?:string; requested_end_at?:string; proposed_start_at?:string|null; timezone?:string; service_mode?:string; location_text?:string|null; customer_note?:string; status?:string; price_amount?:number|null; currency?:string|null; completed_at?:string|null; created_at?:string; updated_at?:string }
+        Relationships: []
+      }
+      igm_service_booking_messages: {
+        Row: { id:string; booking_id:string; sender_user_id:string; body:string; created_at:string }
+        Insert: { id?:string; booking_id:string; sender_user_id:string; body:string; created_at?:string }
+        Update: { id?:string; booking_id?:string; sender_user_id?:string; body?:string; created_at?:string }
+        Relationships: []
+      }
+      igm_service_reviews: {
+        Row: { id:string; booking_id:string; listing_id:string; provider_user_id:string; customer_user_id:string; rating:number; review_text:string; created_at:string }
+        Insert: { id?:string; booking_id:string; listing_id:string; provider_user_id:string; customer_user_id:string; rating:number; review_text:string; created_at?:string }
+        Update: { id?:string; booking_id?:string; listing_id?:string; provider_user_id?:string; customer_user_id?:string; rating?:number; review_text?:string; created_at?:string }
+        Relationships: []
+      }
       marketplace_reviews: {
         Row: { id:string; order_id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; rating:number; review_text:string; created_at:string }
         Insert: { id?:string; order_id:string; listing_id:string; buyer_user_id:string; seller_user_id:string; rating:number; review_text:string; created_at?:string }
@@ -616,6 +634,8 @@ export type Database = {
       owner_review_business_verification: { Args: { p_business_id:string; p_action:string; p_reason?:string|null }; Returns:string }
       owner_set_business_badge_tier: { Args: { p_business_id:string; p_badge_tier:string }; Returns:undefined }
       owner_review_marketplace_listing: { Args: { p_listing_id:string; p_action:string }; Returns:string }
+      create_igm_service_booking: { Args: { p_listing_id:string; p_start_at:string; p_end_at:string; p_timezone:string; p_service_mode:string; p_location_text:string|null; p_customer_note:string }; Returns:string }
+      update_igm_service_booking: { Args: { p_booking_id:string; p_action:string; p_proposed_start_at?:string|null }; Returns:string }
       create_marketplace_enquiry: { Args: { p_listing_id:string; p_message:string }; Returns:string }
       create_marketplace_order: { Args: { p_listing_id:string; p_quantity?:number; p_buyer_note?:string|null }; Returns:string }
       create_freelance_service_order: { Args: { p_package_id:string; p_buyer_note?:string|null }; Returns:string }
