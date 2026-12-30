@@ -510,10 +510,15 @@ export type Database = {
           bio: string | null
           country_code: string | null
           created_at: string
+          date_of_birth: string | null
+          date_format: string
           full_name: string
           id: string
+          number_format: string
           preferred_currency: string
           preferred_language: string
+          time_format: string
+          timezone: string
           updated_at: string
           username: string | null
         }
@@ -523,10 +528,15 @@ export type Database = {
           bio?: string | null
           country_code?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          date_format?: string
           full_name?: string
           id: string
+          number_format?: string
           preferred_currency?: string
           preferred_language?: string
+          time_format?: string
+          timezone?: string
           updated_at?: string
           username?: string | null
         }
@@ -535,13 +545,24 @@ export type Database = {
           bio?: string | null
           country_code?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          date_format?: string
           full_name?: string
           id?: string
+          number_format?: string
           preferred_currency?: string
           preferred_language?: string
+          time_format?: string
+          timezone?: string
           updated_at?: string
           username?: string | null
         }
+        Relationships: []
+      }
+      account_lifecycle_requests: {
+        Row: { id: string; user_id: string; request_type: string; status: string; reason: string | null; created_at: string; reviewed_at: string | null; reviewed_by: string | null }
+        Insert: { id?: string; user_id: string; request_type: string; status?: string; reason?: string | null; created_at?: string; reviewed_at?: string | null; reviewed_by?: string | null }
+        Update: { id?: string; user_id?: string; request_type?: string; status?: string; reason?: string | null; created_at?: string; reviewed_at?: string | null; reviewed_by?: string | null }
         Relationships: []
       }
       role_requests: {
