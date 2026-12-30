@@ -1,53 +1,28 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, UserRound, AtSign, BriefcaseBusiness, MessagesSquare, CalendarDays, Database, ShieldCheck, ChevronRight, Globe2 } from "lucide-react";
+import { ArrowLeft, UserRound, AtSign, BriefcaseBusiness, MessagesSquare, CalendarDays, Database, ShieldCheck, ArrowUpRight, Globe2 } from "lucide-react";
 
 const groups = [
-  { title: "Personal information", description: "Update your name, username, profile photo and public introduction.", icon: UserRound, href: "/account", action: "Manage profile" },
-  { title: "Email address", description: "Review the email currently connected to your IGM sign-in.", icon: AtSign, href: "/account/preferences/email", action: "View email details" },
-  { title: "Account type", description: "Explore the business, freelancer and seller tools available on IGM.", icon: BriefcaseBusiness, href: "/businesses", action: "Explore business tools" },
-  { title: "Communication preferences", description: "Choose the account updates and notifications you receive.", icon: MessagesSquare, href: "/settings#notifications", action: "Manage notifications" },
-  { title: "Regional preferences", description: "Country and currency are currently edited from your profile details.", icon: Globe2, action: "Available in profile editor" },
-  { title: "Date of birth", description: "Date-of-birth controls will be provided here once the account verification flow is connected.", icon: CalendarDays, action: "Not available yet" },
-  { title: "Your data", description: "Data access and export controls will be added with the secure account-data workflow.", icon: Database, action: "Not available yet" },
-  { title: "Account management", description: "Deactivation and permanent deletion require a protected confirmation flow.", icon: ShieldCheck, action: "Not available yet" },
+  { title: "Personal information", eyebrow: "Profile details", description: "Update your name, username, profile photo and public introduction.", icon: UserRound, href: "/account", action: "Manage profile", tone: "wine" },
+  { title: "Email address", eyebrow: "Sign-in details", description: "Review the email currently connected to your IGM sign-in.", icon: AtSign, href: "/account/preferences/email", action: "View email details", tone: "gold" },
+  { title: "Account type", eyebrow: "Your IGM roles", description: "Explore business, freelancer, seller and creator tools available to your account.", icon: BriefcaseBusiness, href: "/businesses", action: "Explore account tools", tone: "espresso" },
+  { title: "Communication preferences", eyebrow: "Updates & alerts", description: "Choose the account updates and notifications you receive.", icon: MessagesSquare, href: "/settings#notifications", action: "Manage notifications", tone: "wine" },
+  { title: "Regional preferences", eyebrow: "Location & formats", description: "Set your country, currency, time zone, date and number formats.", icon: Globe2, href: "/account/preferences/regional", action: "Manage regional settings", tone: "gold" },
+  { title: "Date of birth", eyebrow: "Private information", description: "Add or update the birth date associated with your private account details.", icon: CalendarDays, href: "/account/preferences/birthday", action: "Manage date of birth", tone: "espresso" },
+  { title: "Your data", eyebrow: "Privacy & access", description: "Review your account records and download the data covered by your export.", icon: Database, href: "/account/preferences/data", action: "View and download data", tone: "wine" },
+  { title: "Account management", eyebrow: "Security & status", description: "Sign out across devices or submit an account deactivation or deletion request.", icon: ShieldCheck, href: "/account/preferences/management", action: "Manage account", tone: "gold" },
 ];
-
+const tones:Record<string,string>={wine:"bg-[#7F011F] text-white",gold:"bg-[#C49A55] text-[#30211D]",espresso:"bg-[#30211D] text-[#F5EBD0]"};
 export default async function AccountPreferencesPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  const { data: profile } = await supabase.from("profiles").select("full_name,username").eq("id", user.id).maybeSingle();
-  const displayName = profile?.full_name || profile?.username || "IGM member";
-  return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-24 text-[#30211D] sm:px-6">
-    <div className="mx-auto max-w-5xl">
-      <header className="flex items-center justify-between gap-3 border-b border-[#d8c9b2] py-4">
-        <Link href="/more" className="inline-flex items-center gap-2 text-sm font-bold text-[#7F011F]"><ArrowLeft size={17}/> More</Link>
-        <span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#806b5d]">Account centre</span>
-      </header>
-      <section className="relative mt-7 overflow-hidden rounded-[30px] bg-[#30211D] p-6 text-[#F5EBD0] sm:p-9">
-        <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#C49A55]/25"/>
-        <p className="relative text-[10px] font-black uppercase tracking-[.22em] text-[#D7B77E]">Your account · {displayName}</p>
-        <h1 className="relative mt-3 text-3xl font-black sm:text-4xl">Account preferences</h1>
-        <p className="relative mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">Manage your identity, contact details, account configuration and personal data across IGM.</p>
-        <div className="relative mt-5 flex flex-wrap gap-2">
-          <span className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">Signed in</span>
-          <span className="rounded-full border border-[#C49A55]/40 bg-[#C49A55]/10 px-3 py-2 text-xs font-semibold text-[#E8D1A7]">English interface</span>
-        </div>
-      </section>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {groups.map(({title,description,icon:Icon,href,action}) => <section key={title} className="flex min-h-[178px] flex-col rounded-[24px] border border-[#e4d6bf] bg-[#fffdf8] p-5 shadow-[0_8px_28px_rgba(48,33,29,.045)]">
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#7F011F] text-[#F5EBD0]"><Icon size={20}/></span>
-            <div className="min-w-0 flex-1"><h2 className="font-black text-[#30211D]">{title}</h2><p className="mt-2 text-sm leading-6 text-[#75645B]">{description}</p></div>
-          </div>
-          <div className="mt-auto pt-5">
-            {href ? <Link href={href} className="inline-flex items-center gap-2 text-sm font-extrabold text-[#7F011F] hover:underline">{action}<ChevronRight size={16}/></Link> : <span className="text-xs font-bold text-[#8b7969]">{action}</span>}
-          </div>
-        </section>)}
-      </div>
-      <p className="mt-6 rounded-2xl border border-[#e4d6bf] bg-[#fffaf0] p-4 text-xs leading-6 text-[#75645B]">Security-sensitive actions such as changing your sign-in details, exporting account records, or deleting your account must use verified flows. These controls will not be simulated with local-only switches.</p>
-    </div>
-  </main>;
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const {data:profile}=await supabase.from("profiles").select("full_name,username").eq("id",user.id).maybeSingle();
+ const displayName=profile?.full_name||profile?.username||"IGM member";
+ return <main className="min-h-screen bg-[#F5EBD0] px-4 pb-24 text-[#30211D] sm:px-6"><div className="mx-auto max-w-6xl">
+  <header className="flex items-center justify-between gap-3 border-b border-[#d8c9b2] py-4"><Link href="/more" className="inline-flex items-center gap-2 text-sm font-bold text-[#7F011F]"><ArrowLeft size={17}/> More</Link><span className="text-xs font-extrabold uppercase tracking-[.16em] text-[#806b5d]">Account centre</span></header>
+  <section className="relative mt-7 overflow-hidden rounded-[30px] bg-[#30211D] p-6 text-[#F5EBD0] shadow-xl shadow-[#30211D]/10 sm:p-9"><div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#C49A55]/25"/><div className="pointer-events-none absolute -right-2 -bottom-28 h-64 w-64 rounded-full border border-[#C49A55]/20"/><div className="relative"><p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-[#D7B77E]">Your account · {displayName}</p><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Account preferences</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-[#e0d1bc]">Manage your identity, contact details, account configuration and personal data across IGM.</p><div className="mt-5 flex flex-wrap gap-2"><span className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold">Signed in</span><span className="rounded-full border border-[#C49A55]/40 bg-[#C49A55]/10 px-3 py-2 text-xs font-semibold text-[#E8D1A7]">English interface</span></div></div></section>
+  <section className="mt-8"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#7F011F]">Account controls</p><h2 className="mt-1 text-2xl font-black sm:text-3xl">Manage your details</h2></div><span className="rounded-full border border-[#d8c9b2] bg-[#fffaf0] px-3 py-1.5 text-xs font-bold text-[#705c50]">{groups.length} sections</span></div>
+  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{groups.map(({title,eyebrow,description,icon:Icon,href,action,tone},index)=><Link key={href} href={href} className="group relative isolate flex min-h-[220px] flex-col overflow-hidden rounded-[26px] border border-[#e2d3bd] bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#C49A55] hover:shadow-xl hover:shadow-[#30211D]/10 sm:p-6"><div className="pointer-events-none absolute -right-9 -top-10 -z-10 h-36 w-36 rounded-full bg-[#F5EBD0] opacity-70 transition duration-300 group-hover:scale-125"/><div className="flex items-start justify-between gap-3"><span className={`grid h-12 w-12 place-items-center rounded-2xl shadow-sm ${tones[tone]}`}><Icon size={23} strokeWidth={1.9}/></span><span className="rounded-full bg-[#F7F0E3] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.12em] text-[#806b5d]">{String(index+1).padStart(2,"0")}</span></div><p className="mt-5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#98784e]">{eyebrow}</p><h3 className="mt-1 text-xl font-black tracking-tight">{title}</h3><p className="mt-2 max-w-sm text-sm leading-6 text-[#75645B]">{description}</p><div className="mt-auto flex items-center justify-between border-t border-[#eee5d8] pt-3 text-sm font-extrabold text-[#7F011F]"><span>{action}</span><span className="grid h-8 w-8 place-items-center rounded-full bg-[#F5EBD0] transition group-hover:translate-x-1 group-hover:bg-[#7F011F] group-hover:text-white"><ArrowUpRight size={17}/></span></div></Link>)}</div></section>
+  <p className="mt-6 rounded-2xl border border-[#e4d6bf] bg-[#fffaf0] p-4 text-xs leading-6 text-[#75645B]">Account data is private. Security-sensitive actions use authenticated requests and review rather than pretend-success controls.</p>
+ </div></main>;
 }
