@@ -548,6 +548,7 @@ export type Database = {
           country_code?: string | null
           created_at?: string
           date_of_birth?: string | null
+          privacy_settings?: Json
           date_format?: string
           full_name?: string
           id?: string
