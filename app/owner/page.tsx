@@ -8,6 +8,7 @@ import OwnerAnalyticsClient from "@/components/owner-analytics-client";
 import OwnerAuditLogsClient from "@/components/owner-audit-logs-client";
 import OwnerFinanceClient from "@/components/owner-finance-client";
 import OwnerMemberVerificationClient from "@/components/owner-member-verification-client";
+import OwnerContentReportsClient from "@/components/owner-content-reports-client";
 
 export default async function OwnerPage() {
   const supabase:any = await createClient();
@@ -44,6 +45,21 @@ export default async function OwnerPage() {
 
   const { data: digitalAssets } = await supabase.from("marketplace_digital_assets").select("id,listing_id,file_name,file_size_bytes").in("listing_id", ((listingsResult.data ?? []) as any[]).filter((item:any) => item.listing_type === "digital_product").map((item:any) => item.id));
 
+  const { data: contentReportRows } = await supabase.from("igm_content_reports").select("id,reporter_user_id,target_type,target_id,reason,details,status,created_at").order("created_at", { ascending: false }).limit(300);
+  const reportRows = contentReportRows ?? [];
+  const reportUserIds = [...new Set(reportRows.flatMap((report: any) => [report.reporter_user_id, ...(report.target_type === "account" ? [report.target_id] : [])]))];
+  const reportPostIds = reportRows.filter((report: any) => report.target_type === "post").map((report: any) => report.target_id);
+  const [{ data: reportProfiles }, { data: reportPosts }] = await Promise.all([
+    reportUserIds.length ? supabase.from("profiles").select("id,full_name,username").in("id", reportUserIds) : Promise.resolve({ data: [] }),
+    reportPostIds.length ? supabase.from("igm_posts").select("id,content").in("id", reportPostIds) : Promise.resolve({ data: [] })
+  ]);
+  const contentReports = reportRows.map((report: any) => {
+    const reporter = (reportProfiles ?? []).find((profile: any) => profile.id === report.reporter_user_id);
+    const targetProfile = report.target_type === "account" ? (reportProfiles ?? []).find((profile: any) => profile.id === report.target_id) : null;
+    const post = report.target_type === "post" ? (reportPosts ?? []).find((item: any) => item.id === report.target_id) : null;
+    return { ...report, reporter_name: reporter?.full_name || (reporter?.username ? "@" + reporter.username : "IGM member"), target_name: targetProfile ? (targetProfile.full_name || (targetProfile.username ? "@" + targetProfile.username : "IGM account")) : "Post " + report.target_id.slice(0, 8), post_content: post?.content ?? null };
+  });
+
   const profiles = profilesResult.data ?? [];
   const memberVerificationRequests=(memberVerificationResult.data??[]).map((r:any)=>({...r,full_name:profiles.find((p:any)=>p.id===r.user_id)?.full_name??null,username:profiles.find((p:any)=>p.id===r.user_id)?.username??null}));
   const admins = (rolesResult.data ?? []).map((role: any) => ({
@@ -78,6 +94,7 @@ export default async function OwnerPage() {
       <div className="mt-6 flex flex-wrap gap-3"><Link href="/owner/b2b" className="inline-flex rounded-full bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review B2B reports →</Link><Link href="/owner/affiliates" className="inline-flex rounded-full bg-[#7F011F] px-5 py-3 text-sm font-bold text-white">Review affiliate campaigns →</Link><Link href="/owner/creators" className="inline-flex rounded-full border border-[#C49A55] bg-[#30211D] px-5 py-3 text-sm font-bold text-white">Review creator campaigns →</Link><Link href="/owner/feedback" className="inline-flex rounded-full border border-[#C49A55] bg-white px-5 py-3 text-sm font-bold text-[#7F011F]">View app feedback →</Link></div>
       <div className="mt-12 space-y-14">
         <OwnerMemberVerificationClient requests={memberVerificationRequests}/>
+        <OwnerContentReportsClient reports={contentReports}/>
         <OwnerAnalyticsClient members={analyticsMembersResult.data ?? []} orders={ordersResult.data ?? []} enquiries={enquiriesResult.data ?? []} listings={analyticsListingsResult.data ?? []} />
         <OwnerFinanceClient entries={financeResult.data ?? []} />
         <OwnerAuditLogsClient logs={auditLogsResult.data ?? []} />
