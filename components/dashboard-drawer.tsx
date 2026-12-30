@@ -11,7 +11,7 @@ export default function DashboardDrawer({ isOwner = false, isAdmin = false }: { 
     { label: "Settings", href: "/settings", Icon: Settings },
     { label: "Account preferences", href: "/account/preferences", Icon: UserCog },
     { label: "Subscription & billing", href: "/pricing", Icon: CreditCard },
-    { label: "Privacy & security", href: "/account/verification", Icon: ShieldCheck },
+    { label: "Privacy & security", href: "/privacy-security", Icon: ShieldCheck },
     { label: "Help & support", href: "/account", Icon: CircleHelp },
     { label: "Terms & policies", href: "/account", Icon: FileText },
   ];
