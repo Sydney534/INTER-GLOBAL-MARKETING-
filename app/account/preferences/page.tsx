@@ -5,10 +5,10 @@ import { ArrowLeft, UserRound, AtSign, BriefcaseBusiness, MessagesSquare, Calend
 
 const groups = [
   { title: "Personal information", description: "Update your name, username, profile photo and public introduction.", icon: UserRound, href: "/account", action: "Manage profile" },
-  { title: "Email address", description: "Review the email address connected to your IGM sign-in.", icon: AtSign, href: "/account", action: "View account details" },
+  { title: "Email address", description: "Review the email currently connected to your IGM sign-in.", icon: AtSign, href: "/account/preferences/email", action: "View email details" },
   { title: "Account type", description: "Explore the business, freelancer and seller tools available on IGM.", icon: BriefcaseBusiness, href: "/businesses", action: "Explore business tools" },
   { title: "Communication preferences", description: "Choose the account updates and notifications you receive.", icon: MessagesSquare, href: "/settings#notifications", action: "Manage notifications" },
-  { title: "Regional preferences", description: "Manage your country and preferred currency in your profile.", icon: Globe2, href: "/account", action: "Manage region" },
+  { title: "Regional preferences", description: "Country and currency are currently edited from your profile details.", icon: Globe2, action: "Available in profile editor" },
   { title: "Date of birth", description: "Date-of-birth controls will be provided here once the account verification flow is connected.", icon: CalendarDays, action: "Not available yet" },
   { title: "Your data", description: "Data access and export controls will be added with the secure account-data workflow.", icon: Database, action: "Not available yet" },
   { title: "Account management", description: "Deactivation and permanent deletion require a protected confirmation flow.", icon: ShieldCheck, action: "Not available yet" },
