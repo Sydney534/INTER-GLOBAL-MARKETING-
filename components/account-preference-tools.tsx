@@ -3,9 +3,9 @@ import { useState } from "react";
 import IGMSelect from "@/components/igm-select";
 import { createClient } from "@/lib/supabase/client";
 
-const countries=[{value:"NG",label:"Nigeria"},{value:"GH",label:"Ghana"},{value:"KE",label:"Kenya"},{value:"ZA",label:"South Africa"},{value:"GB",label:"United Kingdom"},{value:"US",label:"United States"},{value:"CA",label:"Canada"},{value:"IN",label:"India"},{value:"AE",label:"United Arab Emirates"},{value:"OTHER",label:"Other / International"}];
+const countries=[{value:"NG",label:"Nigeria"},{value:"GH",label:"Ghana"},{value:"KE",label:"Kenya"},{value:"ZA",label:"South Africa"},{value:"GB",label:"United Kingdom"},{value:"US",label:"United States"},{value:"CA",label:"Canada"},{value:"IN",label:"India"},{value:"AE",label:"United Arab Emirates"},{value:"AU",label:"Australia"}];
 const currencies=[{value:"NGN",label:"Nigerian Naira (NGN)"},{value:"USD",label:"US Dollar (USD)"},{value:"GBP",label:"British Pound (GBP)"},{value:"EUR",label:"Euro (EUR)"},{value:"GHS",label:"Ghanaian Cedi (GHS)"},{value:"KES",label:"Kenyan Shilling (KES)"},{value:"ZAR",label:"South African Rand (ZAR)"}];
-const zones=["Africa/Lagos","Africa/Accra","Africa/Nairobi","Africa/Johannesburg","Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Asia/Dubai","Asia/Kolkata","Asia/Singapore","Australia/Sydney"].map(value=>({value,label:value.replaceAll("_"," ")}));
+const zones=["Africa/Lagos","Africa/Accra","Africa/Nairobi","Africa/Johannesburg","Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Asia/Dubai","Asia/Kolkata","Asia/Singapore","Australia/Sydney"].map(value=>({value,label:value.replace(/_/g," ")}));
 const dateFormats=[{value:"DD/MM/YYYY",label:"DD/MM/YYYY"},{value:"MM/DD/YYYY",label:"MM/DD/YYYY"},{value:"YYYY-MM-DD",label:"YYYY-MM-DD"}];
 const timeFormats=[{value:"24-hour",label:"24-hour (14:30)"},{value:"12-hour",label:"12-hour (2:30 PM)"}];
 const numberFormats=[{value:"1,234.56",label:"1,234.56"},{value:"1.234,56",label:"1.234,56"},{value:"1 234,56",label:"1 234,56"}];
